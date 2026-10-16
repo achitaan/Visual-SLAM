@@ -101,6 +101,10 @@ def _mapping_config_from_args(args):
             args, 'stereo_map_frontend_seed_fallback', False),
         bundle_solver_accuracy=args.bundle_solver_accuracy,
         bundle_landmark_policy=getattr(args, 'bundle_landmark_policy', 'bounded_fixed'),
+        bundle_jacobian=getattr(args, 'bundle_jacobian', 'finite_difference'),
+        bundle_selection=getattr(args, 'bundle_selection', 'recent'),
+        bundle_max_residual_rows=getattr(args, 'bundle_max_residual_rows', 6000),
+        bundle_execution=getattr(args, 'bundle_execution', 'synchronous'),
         stereo_bundle_gauge_mode=getattr(args, 'stereo_bundle_gauge_mode', 'veto'),
         stereo_bundle_holdout_guard=getattr(args, 'stereo_bundle_holdout_guard', False))
 
@@ -129,6 +133,8 @@ def main():
     parser.add_argument("--disable-bundle", action="store_true")
     parser.add_argument("--loop-mode", choices=["off", "live", "offline"], default="live")
     parser.add_argument("--feature-cache", type=Path, help="Optional diagnostic cache; excludes timings from official performance claims")
+    parser.add_argument('--fast-supported-rows', action='store_true', help='Skip redundant singleton geometry comparisons')
+    parser.add_argument('--compact-ownership', action='store_true', help='Use equivalent scalar ownership claims')
     parser.add_argument('--matching-backend', choices=['cpu', 'cuda', 'auto'], default='cpu')
     parser.add_argument('--stereo-depth-policy', choices=['supported', 'verified_fallback', 'verified_all'], default='supported')
     parser.add_argument('--stereo-map-depth-policy', choices=['inherit', 'verified'], default='inherit',
@@ -163,6 +169,10 @@ def main():
     parser.add_argument('--bundle-landmark-policy', choices=['bounded_fixed', 'joint_tracks'],
                         default='bounded_fixed',
                         help='Experimental joint tracks optimize capped-out landmark XYZ using their existing image observations')
+    parser.add_argument('--bundle-jacobian', choices=['finite_difference', 'analytic'], default='finite_difference')
+    parser.add_argument('--bundle-selection', choices=['recent', 'recent_budgeted', 'connected'], default='recent')
+    parser.add_argument('--bundle-max-residual-rows', type=int, default=6000)
+    parser.add_argument('--bundle-execution', choices=['synchronous', 'snapshot', 'background'], default='synchronous')
     parser.add_argument('--stereo-bundle-gauge-mode', choices=['veto', 'canonical_two_bridge'], default='veto',
                         help='Experimental finite gauge convention for certified two-bridge stereo graphs')
     parser.add_argument('--stereo-bundle-holdout-guard', action='store_true',
@@ -402,7 +412,9 @@ def main():
         right = None
     camera = StereoCamera(vo.stereo, vo.Q, vo.baseline) if args.stereo else None
     performance = PerformanceConfig(retrieval=args.retrieval, matching_backend=args.matching_backend,
-                                    cpu_optimizations=not args.no_cpu_optimizations, profile=args.profile is not None)
+                                    cpu_optimizations=not args.no_cpu_optimizations, profile=args.profile is not None,
+                                    compact_ownership=getattr(args, "compact_ownership", False),
+                                    fast_supported_rows=getattr(args, "fast_supported_rows", False))
     bundle_diagnostic_writer = None
     if args.bundle_diagnostics_dir is not None:
         from bundle_diagnostics import BundleDiagnosticsWriter
@@ -459,6 +471,8 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     last_image = None
     online_poses = []
+    publication_latencies = []
+    tracking_latencies = []
     try:
         for i in range(len(paths)):
             if budget.remaining <= max(2, min(30, (args.max_wall_seconds or 0) * .1)):
@@ -478,16 +492,20 @@ def main():
                     }
                     break
             try:
+                frame_started = time.perf_counter()
                 with slam.profile.measure("image_loading"):
                     left_image = loader(i)
                     right_image = right[i] if right is not None else None
             except (OSError, ValueError) as error:
                 interruption = {"reason": "interrupted_input_error", "next_frame": i, "error_type": type(error).__name__, "input_name": Path(paths[i]).name}
                 break
+            tracking_started = time.perf_counter()
             emitted_pose, info = slam.process(
                 i, left_image, right_image
             )
+            tracking_latencies.append(time.perf_counter() - tracking_started)
             online_poses.append(np.array(emitted_pose,dtype=float,copy=True))
+            publication_latencies.append(time.perf_counter() - frame_started)
             last_image = left_image
             if observer:
                 observer.publish(slam, i, left_image, info)
@@ -579,6 +597,19 @@ def main():
     report["source_sha256"] = source_hashes
     report["evaluator_sha256"] = hashlib.sha256(evaluator_source).hexdigest()
     report["stage_timings"] = slam.profile.report()
+    report["pose_latency"] = {
+        "convention": "Serial input-read start to immutable pose publication; no sensor-rate replay",
+        "frames": len(publication_latencies),
+        "publication_ms": dict(zip(("p50", "p95", "p99"),
+            np.percentile(publication_latencies, [50, 95, 99]).astype(float) * 1000)) if publication_latencies else {},
+        "tracking_ms": dict(zip(("p50", "p95", "p99"),
+            np.percentile(tracking_latencies, [50, 95, 99]).astype(float) * 1000)) if tracking_latencies else {},
+    }
+    write_json(args.output / "pose-latency.json", {
+        "frame_ids": list(range(len(publication_latencies))),
+        "publication_seconds": publication_latencies,
+        "tracking_seconds": tracking_latencies,
+    })
     report["stage_timing_semantics"] = "Inclusive timings; nested stages overlap"
     report['performance_configuration'] = performance.__dict__
     report['random_seed'] = args.seed

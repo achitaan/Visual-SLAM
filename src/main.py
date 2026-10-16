@@ -116,6 +116,10 @@ def _mapping_config_from_args(args):
                              args, 'stereo_map_frontend_seed_fallback', False),
                          bundle_solver_accuracy=args.bundle_solver_accuracy,
                          bundle_landmark_policy=getattr(args, 'bundle_landmark_policy', 'bounded_fixed'),
+                         bundle_jacobian=getattr(args, 'bundle_jacobian', 'finite_difference'),
+                         bundle_selection=getattr(args, 'bundle_selection', 'recent'),
+                         bundle_max_residual_rows=getattr(args, 'bundle_max_residual_rows', 6000),
+                         bundle_execution=getattr(args, 'bundle_execution', 'synchronous'),
                          stereo_bundle_gauge_mode=getattr(args, 'stereo_bundle_gauge_mode', 'veto'))
 
 def main() -> None:
@@ -132,6 +136,8 @@ def main() -> None:
     parser.add_argument("--stereo", action="store_true")
     parser.add_argument("--opencv-threads", type=int, default=1, help="Bound OpenCV worker memory (default: 1)")
     parser.add_argument("--slam", action="store_true")
+    parser.add_argument('--fast-supported-rows', action='store_true', help='Skip redundant singleton geometry comparisons')
+    parser.add_argument('--compact-ownership', action='store_true', help='Use equivalent scalar ownership claims')
     parser.add_argument('--matching-backend', choices=['cpu', 'cuda', 'auto'], default='cpu')
     parser.add_argument('--stereo-depth-policy', choices=['supported', 'verified_fallback', 'verified_all'], default='supported')
     parser.add_argument('--stereo-map-depth-policy', choices=['inherit', 'verified'], default='inherit',
@@ -161,6 +167,10 @@ def main() -> None:
                         help='Retain individually validated old landmark observations after an independently accepted stereo pose fails only spatial coverage')
     parser.add_argument('--bundle-solver-accuracy', choices=['default', 'precise'], default='default',
                         help='Default keeps current policy; precise applies tight LSMR tolerances to all bundle solves')
+    parser.add_argument('--bundle-jacobian', choices=['finite_difference', 'analytic'], default='finite_difference')
+    parser.add_argument('--bundle-selection', choices=['recent', 'recent_budgeted', 'connected'], default='recent')
+    parser.add_argument('--bundle-max-residual-rows', type=int, default=6000)
+    parser.add_argument('--bundle-execution', choices=['synchronous', 'snapshot', 'background'], default='synchronous')
     parser.add_argument('--bundle-landmark-policy', choices=['bounded_fixed', 'joint_tracks'],
                         default='bounded_fixed',
                         help='Experimental joint tracks optimize capped-out landmark XYZ using their existing image observations')
@@ -219,6 +229,10 @@ def main() -> None:
         parser.error('--stereo-mapping-observation-retention requires --slam --stereo and an independent stereo reference path')
     if args.bundle_solver_accuracy != 'default' and not args.slam:
         parser.error('--bundle-solver-accuracy precise requires --slam')
+    if not args.slam and (args.bundle_jacobian != 'finite_difference'
+                         or args.bundle_selection != 'recent'
+                         or args.bundle_execution != 'synchronous'):
+        parser.error('Experimental bundle options require --slam')
     if args.bundle_landmark_policy == 'joint_tracks' and not (args.slam and args.stereo):
         parser.error('--bundle-landmark-policy joint_tracks requires --slam --stereo')
     if args.bundle_landmark_policy == 'joint_tracks' and (
@@ -311,7 +325,9 @@ def main() -> None:
     last_payload = None
     stereo_camera=StereoCamera(vo.stereo,vo.Q,vo.baseline) if use_stereo else None
     performance = PerformanceConfig(retrieval=args.retrieval, matching_backend=args.matching_backend,
-                                    cpu_optimizations=not args.no_cpu_optimizations, profile=args.profile is not None)
+                                    cpu_optimizations=not args.no_cpu_optimizations, profile=args.profile is not None,
+                                    compact_ownership=getattr(args, "compact_ownership", False),
+                                    fast_supported_rows=getattr(args, "fast_supported_rows", False))
     bundle_diagnostic_writer = None
     if args.bundle_diagnostics_dir is not None:
         from bundle_diagnostics import BundleDiagnosticsWriter

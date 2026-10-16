@@ -181,12 +181,39 @@ class MappingConfig:
     stereo_physical_match_pool: bool = False
     bundle_solver_accuracy: str = "default"
     bundle_landmark_policy: str = "bounded_fixed"
+    bundle_jacobian: str = "finite_difference"
+    bundle_selection: str = "recent"
+    bundle_max_residual_rows: int = 6000
+    bundle_execution: str = "synchronous"
     stereo_bundle_gauge_mode: str = "veto"
     stereo_bundle_holdout_guard: bool = False
     stereo_verified_reference_retry: bool = False
 
     def __post_init__(self):
         object.__setattr__(self, "features", validate_feature_budget(self.features))
+        if self.bundle_jacobian not in ("finite_difference", "analytic"):
+            raise ValueError("bundle_jacobian must be finite_difference or analytic")
+        if self.bundle_selection not in ("recent", "recent_budgeted", "connected"):
+            raise ValueError("Invalid bundle_selection")
+        if (type(self.bundle_max_residual_rows) is not int
+                or self.bundle_max_residual_rows < 1):
+            raise ValueError("bundle_max_residual_rows must be a positive integer")
+        if self.bundle_execution not in ("synchronous", "snapshot", "background"):
+            raise ValueError("Invalid bundle_execution")
+        if self.bundle_selection != "recent" and (
+                self.bundle_landmark_policy != "bounded_fixed"
+                or self.stereo_owned_image_bundle or self.stereo_source_history_bundle
+                or self.stereo_retained_source_observations
+                or self.stereo_bundle_gauge_mode != "veto"):
+            raise ValueError("Bounded selection requires the original image-world bundle")
+        if self.bundle_execution != "synchronous" and (
+                not self.bundle_enabled or self.loop_mode != "off"
+                or self.bundle_landmark_policy != "bounded_fixed"
+                or self.stereo_owned_image_bundle or self.stereo_source_history_bundle
+                or self.stereo_retained_source_observations
+                or self.stereo_bundle_holdout_guard
+                or self.stereo_bundle_gauge_mode != "veto"):
+            raise ValueError("Snapshot bundle requires enabled original bundle with loops off")
         if self.stereo_bundle_holdout_guard and (
                 not self.stereo_pose_arbitration or not self.bundle_enabled
                 or self.stereo_owned_image_bundle or self.stereo_source_history_bundle
@@ -277,6 +304,8 @@ class SharedSlam:
                 "Stereo input must contain calibration and disparity computation only"
             )
         self.config = config or MappingConfig()
+        if self.config.bundle_execution != "synchronous" and bundle_diagnostic_writer is not None:
+            raise ValueError("Snapshot bundle does not support live diagnostic callbacks")
         if stereo is None and self.config.bundle_landmark_policy == "joint_tracks":
             raise ValueError("Joint landmark tracks currently require calibrated stereo")
         if stereo is None and getattr(self.config, "stereo_bundle_holdout_guard", False):
@@ -372,6 +401,12 @@ class SharedSlam:
         self.profile = StageProfile(detailed=self.performance.profile)
         self.loop_worker = LiveLoopWorker(self.K, self.map.metric, mode=self.config.loop_mode,
                                           performance=self.performance, profiler=self.profile, matcher=self.matcher)
+        self.bundle_worker = None
+        self._pending_bundle_frame = None
+        self._pending_bundle_kwargs = None
+        if self.config.bundle_execution == "background":
+            from bundle_worker import BundleWorker
+            self.bundle_worker = BundleWorker()
         self.retrieval = KeyframeRetrieval()
         self.retrieval_index = KeyframeIndex() if self.performance.retrieval == 'indexed' else None
         for name in ("_extract", "_track", "_keyframe", "_relocalize", "_keyframe_stereo_reference"):
@@ -2028,7 +2063,7 @@ class SharedSlam:
         return groups, row_groups
 
     @classmethod
-    def _unique_supported_feature_rows(cls, pixels, points, right_u):
+    def _unique_supported_feature_rows(cls, pixels, points, right_u, *, singleton_fast=False):
         """Return one row per pixel only when aliased metric readings agree."""
         pixels = np.asarray(pixels, np.float32).reshape(-1, 2)
         points = np.asarray(points, float).reshape(-1, 3)
@@ -2038,6 +2073,13 @@ class SharedSlam:
         groups, _ = cls._physical_pixel_groups(pixels)
         selected = []
         for members in groups:
+            # A finite singleton is exactly close to itself. Keep the original
+            # tolerance/reduction path for aliases; no threshold is changed.
+            if singleton_fast and len(members) == 1:
+                row = members[0]
+                if np.isfinite(points[row]).all() and np.isfinite(right_u[row]):
+                    selected.append(row)
+                continue
             values = points[members]
             rights = right_u[members]
             finite = np.isfinite(values).all(axis=1) & np.isfinite(rights)
@@ -2324,6 +2366,7 @@ class SharedSlam:
     def _landmark_pixel_identity_conflicts(self, landmarks):
         """Find distinct LMs claiming one exact pixel in one keyframe."""
         claims = {}
+        compact = getattr(getattr(self, "performance", None), "compact_ownership", False)
         conflicts = set()
         cached_keyframes = set()
         # Inspect stored detector rows, not just the candidate subset. A
@@ -2380,15 +2423,27 @@ class SharedSlam:
                         and self._physical_pixel_key is _ORIGINAL_PHYSICAL_PIXEL_KEY):
                     key = observation._identity_key
                     if key is not None:
-                        claims.setdefault((int(keyframe_id), key), set()).add(int(landmark.id))
+                        if compact:
+                            identity, owner = (int(keyframe_id), key), int(landmark.id)
+                            first = claims.setdefault(identity, owner)
+                            if first != owner:
+                                conflicts.update((first, owner))
+                        else:
+                            claims.setdefault((int(keyframe_id), key), set()).add(int(landmark.id))
                     continue
                 pixel = np.asarray(observation.pixel, np.float32).reshape(-1)
                 if pixel.shape == (2,) and np.isfinite(pixel).all():
-                    claims.setdefault((int(keyframe_id), self._physical_pixel_key(pixel)), set()).add(
-                        int(landmark.id)
-                    )
-        conflicts.update(landmark_id for identifiers in claims.values()
-                         if len(identifiers) > 1 for landmark_id in identifiers)
+                    identity = (int(keyframe_id), self._physical_pixel_key(pixel))
+                    owner = int(landmark.id)
+                    if compact:
+                        first = claims.setdefault(identity, owner)
+                        if first != owner:
+                            conflicts.update((first, owner))
+                    else:
+                        claims.setdefault(identity, set()).add(owner)
+        if not compact:
+            conflicts.update(landmark_id for identifiers in claims.values()
+                             if len(identifiers) > 1 for landmark_id in identifiers)
         return conflicts
 
     @classmethod
@@ -5757,6 +5812,9 @@ class SharedSlam:
             raise ValueError(
                 "Frames must arrive in consecutive order, starting at zero"
             )
+        # One-frame handoff: image loading/publication can overlap the solve;
+        # commit before tracking reads any geometry for the next frame.
+        self._drain_bundle()
         self._process_frame_token = int(index)
         self._descriptor_association_retry_snapshot = None
         self.loop_worker.poll(self.map)
@@ -5838,7 +5896,8 @@ class SharedSlam:
             "frame": index,
             "features": len(pixels),
             "valid_stereo_depth": int(
-                len(self._unique_supported_feature_rows(pixels, points, right_u))
+                len(self._unique_supported_feature_rows(pixels, points, right_u,
+                    singleton_fast=self.performance.fast_supported_rows))
                 if self.stereo is not None
                 else np.isfinite(points).all(axis=1).sum()
             ),
@@ -5855,7 +5914,8 @@ class SharedSlam:
         status = "initializing" if not self.map.landmarks else "lost"
         if not self.map.keyframes:
             if self.stereo is not None:
-                valid = self._unique_supported_feature_rows(pixels, points, right_u)
+                valid = self._unique_supported_feature_rows(pixels, points, right_u,
+                    singleton_fast=self.performance.fast_supported_rows)
                 if len(valid) >= 30 and coverage(pixels[valid], size) >= 4:
                     if frontend_seed_payload is None:
                         anchor = self._keyframe(
@@ -6664,6 +6724,13 @@ class SharedSlam:
                         "optimized": self.performance.cpu_optimizations,
                         "solver_accuracy": self.config.bundle_solver_accuracy,
                     }
+                    if self.config.bundle_jacobian != "finite_difference":
+                        bundle_kwargs["jacobian_mode"] = self.config.bundle_jacobian
+                    if self.performance.profile:
+                        bundle_kwargs["profile_solver"] = True
+                    if self.config.bundle_selection != "recent":
+                        bundle_kwargs["selection_policy"] = self.config.bundle_selection
+                        bundle_kwargs["max_residual_rows"] = self.config.bundle_max_residual_rows
                     if getattr(self.config, "stereo_bundle_gauge_mode", "veto") != "veto":
                         bundle_kwargs["gauge_mode"] = self.config.stereo_bundle_gauge_mode
                     if self.config.bundle_landmark_policy != "bounded_fixed":
@@ -6892,12 +6959,7 @@ class SharedSlam:
                                     "accepted": False, "reason": "guard_construction_failed", "error_type": kind
                                 }
                             )
-                    report = local_bundle_adjustment(
-                        self.map,
-                        self.K,
-                        self.stereo.baseline if self.stereo is not None else 0.0,
-                        **bundle_kwargs,
-                    )
+                    report = self._run_bundle(bundle_kwargs, index)
                     bundle_called = True
                     if diagnostic_capture:
                         try:
@@ -6997,6 +7059,11 @@ class SharedSlam:
         # Bound the tracking working set, not the persistent map. Old, valid
         # landmarks remain available to geometric relocalization and loop correction.
         dropped = {i:l for i,l in self.map.landmarks.items() if l.misses >= 5}
+        if dropped and self.bundle_worker is not None and self.bundle_worker.pending:
+            # Pruning conflicts with the just-prepared read set. Complete it
+            # before deleting anything rather than discarding required BA.
+            self._drain_bundle()
+            pose = self.map.poses[-1].copy()
         self.map.landmarks = {
             i: l for i, l in self.map.landmarks.items() if l.misses < 5
         }
@@ -7052,8 +7119,60 @@ class SharedSlam:
         )
         return pose, info
 
+    def _run_bundle(self, bundle_kwargs, frame):
+        baseline = self.stereo.baseline if self.stereo else 0.0
+        mode = self.config.bundle_execution
+        if mode == "synchronous":
+            return local_bundle_adjustment(self.map, self.K, baseline, **bundle_kwargs)
+        if self.bundle_diagnostic_writer is not None:
+            raise ValueError("Snapshot bundle does not support live diagnostic callbacks")
+        from bundle_worker import prepare_bundle, solve_bundle, commit_bundle
+        try:
+            if mode == "background":
+                if not self.bundle_worker.submit(self.map, self.K, baseline, **bundle_kwargs):
+                    raise RuntimeError("Background bundle handoff still has pending work")
+                self._pending_bundle_frame = frame
+                self._pending_bundle_kwargs = dict(bundle_kwargs)
+                return {"applied": False, "reason": "background_pending", "frame": frame}
+            snapshot = prepare_bundle(self.map, self.K, baseline, **bundle_kwargs)
+        except ValueError as error:
+            # Snapshot limits do not authorize dropping a requested solve.
+            report = local_bundle_adjustment(self.map, self.K, baseline, **bundle_kwargs)
+            report["snapshot_fallback_reason"] = str(error)
+            return report
+        candidate = solve_bundle(snapshot)
+        return commit_bundle(self.map, candidate, self.K, baseline,
+                             disparity_offset=bundle_kwargs.get("disparity_offset", 0.0))
+
+    def _drain_bundle(self):
+        if self.bundle_worker is None or not self.bundle_worker.pending:
+            return
+        baseline = self.stereo.baseline if self.stereo else 0.0
+        offset = self.stereo.disparity_offset if self.stereo else 0.0
+        with self.profile.measure("bundle_boundary_wait"):
+            report = self.bundle_worker.drain(self.map, self.K, baseline,
+                                               disparity_offset=offset)
+        if report is not None:
+            self.bundle_reports.append({"frame": self._pending_bundle_frame, **report})
+            if report.get("discarded"):
+                # A failed job is evidence, not permission to drop mapping work.
+                retry = local_bundle_adjustment(self.map, self.K, baseline,
+                                                **self._pending_bundle_kwargs)
+                self.bundle_reports.append({"frame": self._pending_bundle_frame,
+                    **retry, "recomputed_after": report.get("reason")})
+        self._pending_bundle_frame = None
+        self._pending_bundle_kwargs = None
+
     def close(self, finish=True):
-        self.loop_worker.close(self.map, finish=finish)
+        try:
+            if self.bundle_worker is not None and finish:
+                self._drain_bundle()
+        finally:
+            try:
+                if self.bundle_worker is not None:
+                    self.bundle_worker.close(finish=False)
+            finally:
+                self.loop_worker.close(self.map, finish=finish)
 
     def map_state(self):
         return {

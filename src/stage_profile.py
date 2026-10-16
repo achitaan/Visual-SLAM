@@ -80,6 +80,7 @@ class StageProfile:
                     "sample_count": int(len(samples)),
                     "median_ms": float(np.median(samples) * 1000) if len(samples) else None,
                     "p95_ms": float(np.percentile(samples, 95) * 1000) if len(samples) else None,
+                    "p99_ms": float(np.percentile(samples, 99) * 1000) if len(samples) else None,
                 }
             return {
                 "enabled": self.enabled,

@@ -16,6 +16,8 @@ class PerformanceConfig:
     matching_backend: str = "cpu"
     cpu_optimizations: bool = True
     profile: bool = False
+    compact_ownership: bool = False
+    fast_supported_rows: bool = False
 
     def __post_init__(self):
         if self.retrieval not in ("current", "indexed", "exhaustive"):

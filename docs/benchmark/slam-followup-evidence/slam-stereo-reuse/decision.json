@@ -1,0 +1,44 @@
+{
+  "status": "not_promoted_mixed_runtime",
+  "results": [
+    {
+      "case": "reuse-04-80-s0",
+      "checks": {
+        "poses.txt": true,
+        "online-poses.txt": true,
+        "sparse.ply": true,
+        "tracking_without_reuse_statistics": true,
+        "keyframes_and_observations": true,
+        "BA_acceptance": true
+      },
+      "all_exact": true,
+      "whole_case_speedup_percent": 2.065448675651782,
+      "reuse_statistics": {
+        "queries": 20264,
+        "searches": 16449,
+        "hits": 3815,
+        "peak_entries": 1372
+      }
+    },
+    {
+      "case": "reuse-01-350-s0",
+      "checks": {
+        "poses.txt": true,
+        "online-poses.txt": true,
+        "sparse.ply": true,
+        "tracking_without_reuse_statistics": true,
+        "keyframes_and_observations": true,
+        "BA_acceptance": true
+      },
+      "all_exact": true,
+      "whole_case_speedup_percent": -3.7787406161408965,
+      "reuse_statistics": {
+        "queries": 218624,
+        "searches": 184792,
+        "hits": 33832,
+        "peak_entries": 1409
+      }
+    }
+  ],
+  "advancement": "Both screens must be exact and faster.01 was3.78% slower; no unchanged seed/full sweep."
+}

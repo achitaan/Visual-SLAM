@@ -1,0 +1,34 @@
+{
+  "created_utc": "2026-10-16T20:01:40.817794+00:00",
+  "branch": "codex/slam-stereo-reuse",
+  "source_commit": "f137734",
+  "hypothesis": "Sparse stereo consumes55.62 inclusive seconds in original01/350 profile. Repeated exact image queries may be redundant; reuse them within owned immutable frames while preserving all CPU decisions.",
+  "control": "Fast-supported-rows, original precise LSMR, bounded_fixed, recent window, loops off.",
+  "candidate": "Identical with --reuse-stereo-queries;12000 cached decisions per frame maximum, CPU oracle fallback at capacity or mutable inputs.",
+  "screen": [
+    "04/80 seed0",
+    "01/350 seed0"
+  ],
+  "prerequisites": "499 passed,2 optional skipped. Exact CPU differential cases include fractional/subpixel coordinates,texture/occlusion/repeated peaks/near ties,borders,nonfinite queries,config/bounds identities,capacity fallback and frame/image invalidation.",
+  "accuracy_gates": {
+    "require_exact": "Corrected and online poses, sparse map bytes, tracking excluding new cache-stat field, BA acceptance/reasons, logical stereo counters. No new losses or omitted original frames.",
+    "nonexact_policy": "Investigate any discrepancy; no arithmetic-tolerance relaxation for this reuse refactor."
+  },
+  "speed_gate": "Positive repeatable whole-case improvement, not only query/kernel speed. Report p50/p95/p99 and any regression>5%. Include image ownership-copy and cache setup cost.",
+  "advancement": "If both screens exact and faster, seeds1/2 on04/80 and01/350; then full01/full04 accuracy and timing comparisons as cumulative budget/storage permit. Full01 checks later failure interval. Historical full controls may establish equality only, never causal speed.",
+  "resource_limits": {
+    "original_benchmark_budget_s": 14400,
+    "previously_spent_s": 10343.373883400049,
+    "remaining_s": 4056.6261165999513,
+    "disk_reserve_bytes": 1610612736,
+    "combined_artifact_cap_bytes": 2147483648,
+    "serial_heavy_runs": true
+  },
+  "storage": "Both arms write into this NTFS-compressed campaign directory; exports included in whole-case clock. No files/datasets/results deleted. Old result compression is lossless; sample hash checked. Logical artifact cap still2GiB.",
+  "nonclaims": [
+    "No new geometry or measurement information. Cache reuse does not grant additional physical-observation ownership.",
+    "Defaultoff; no production promotion or independent review yet.",
+    "CPU oracle reused; no CuPy adoption.",
+    "No feature cache; OS page cache uncontrolled."
+  ]
+}

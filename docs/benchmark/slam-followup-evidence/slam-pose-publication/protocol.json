@@ -1,0 +1,40 @@
+{
+  "created_utc": "2026-10-16T17:15:54.156457-04:00",
+  "branch": "codex/slam-pose-publication",
+  "source_commit": "b0dc287c48f881e325b34d73a524f70ad59c9d32",
+  "hypothesis": "A current-frame immutable pose can be published before synchronous local BA without changing any internal/final map state. Test online accuracy separately; no claim of greater throughput or concurrent tracking.",
+  "evidence": "Unit event-order test reaches actual tracking/keyframe/local-BA path; immutable packets,held/initialization fallback,consumer errors,outside-lock callback and real CLI JSONL tests.",
+  "control": "Original custom mapper with fast-supported-rows,precise LSMR,bounded_fixed,recent window,loops off; process-return publication.",
+  "candidate": "Same with --pose-publication before_bundle. One current-frame packet after map.record and before local BA; early-return paths publish at process return. Internal correction/prediction/cache behavior unchanged.",
+  "prerequisites": "495 tests passed,2 optional skips; source frozen before all cases.",
+  "screen": [
+    "early04/80s0",
+    "control04/80s0",
+    "control01/350s0",
+    "early01/350s0"
+  ],
+  "accuracy_gates": {
+    "new_losses_allowed": 0,
+    "relative_regression_limit": 0.02,
+    "absolute_tolerance_floor": 1E-06,
+    "metrics": "All corrected/online aligned and raw ATE,translation/rotation drift; report RPE and recovery.",
+    "primary_improvement_target": 0.05,
+    "primary_metric": "01 translation drift"
+  },
+  "resource_limits": {
+    "original_benchmark_budget_s": 14400,
+    "previously_spent_s": 13440.87288340006,
+    "remaining_s": 959.1271165999406,
+    "disk_reserve_bytes": 1610612736,
+    "combined_artifact_cap_bytes": 2147483648,
+    "serial_heavy_runs": true
+  },
+  "bounds": "No new thread,queue,discard,stale-result allowance or deferred solve. Consumer synchronous. Whole-case clock includes mapping and shutdown. Next frame still blocked by preceding BA; serial-read latency excludes an external sensor queue.",
+  "advancement": "Final poses/process-return poses/map/tracking/BA decisions must match exactly. All corrected/online accuracy gates unchanged. Report publication p50/p95/p99 vs unchanged processing latency and whole-case time. No claim of real-time/streaming throughput. Further seeds/full cases require budget.",
+  "storage": "Both arms use existing no-export-images output convention; all original frame poses,map and observations retained. NTFS compressed.100MiB per-case admission headroom based on preceding no-image cases;1.5GiB reserve and2GiB combined logical cap unchanged.",
+  "nonclaims": [
+    "No independent review or production promotion yet.",
+    "Publication is before local BA,after synchronous keyframe construction.",
+    "No concurrent tracking or sensor-rate replay."
+  ]
+}

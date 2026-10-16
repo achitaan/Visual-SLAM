@@ -1,0 +1,31 @@
+{
+  "created_utc": "2026-10-16T21:10:56.877358+00:00",
+  "source_commit": "9b902ff",
+  "kind": "diagnostic_cached_operand_probe",
+  "capture": "Replay original04/80seed0 with fast rows,precise bounded LSMR,loops off. Side-effect-only wrappers copy actual first map matcher operands at frames20,40,70. No state/decision changes; require exact original poses,online poses,sparse map before using operands.",
+  "compare": [
+    "existing Torch CUDA",
+    "shared tiles",
+    "certified rejection pruning",
+    "both"
+  ],
+  "oracle": "Every actual result must exactly equal OpenCV CPU mutual ratio matches. All arrays frozen and retained with hashes.",
+  "timing": "One first call in warm context,8 warm repetitions per arm and case,counterbalanced order seed9339,synchronized complete matching wall clock including transfers/CPU checks. Capture replay is diagnostic; never use it as uncached whole-case timing.",
+  "advancement": "An exact variant with at least20% lower median matching time on all3real mapper banks qualifies for a fresh whole-case screen. Negative results stop that unchanged speed variant.",
+  "proof_scope": "Rejection certificate uses existing per-squared-distance error envelope. It skips only already rejected GPU ratios with signed margin>2*bound; all accepted/uncertain/cancellation-sensitive rows retain CPU arbitration as needed. No acceptance thresholds changed.",
+  "resource_limits": {
+    "original_benchmark_budget_s": 14400,
+    "previously_spent_s": 12534.810883400083,
+    "remaining_s": 1865.1891165999168,
+    "disk_reserve_bytes": 1610612736,
+    "combined_artifact_cap_bytes": 2147483648,
+    "serial_heavy_runs": true
+  },
+  "owned_timeout_s": 180,
+  "artifact_forecast_bytes": 67108864,
+  "nonclaims": [
+    "Not an uncached pipeline speed result.",
+    "Torch pool peaks share one process; no CuPy is loaded.",
+    "No extra delegated calls or independent promotion review."
+  ]
+}

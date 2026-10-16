@@ -1,0 +1,19 @@
+{
+  "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+  "executable": "C:\\Users\\Achita\\.codex\\worktrees\\e824\\VSLAM\\.venv-performance-gpu\\Scripts\\python.exe",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "packages": {
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "torch": "2.7.1+cu126"
+  },
+  "opencv": "5.0.0",
+  "gpu": "NVIDIA GeForce GTX 1660 SUPER, 581.95, 6144 MiB",
+  "baseline_environment_modified": false,
+  "pipeline_threads": {
+    "opencv": 1,
+    "OPENBLAS_NUM_THREADS": 1,
+    "MKL_NUM_THREADS": 1,
+    "OMP_NUM_THREADS": 1
+  }
+}

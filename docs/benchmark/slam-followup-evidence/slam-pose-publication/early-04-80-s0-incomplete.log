@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "C:\Users\Achita\Documents\ChatGPT\VSLAM\.worktrees\slam-pose-publication\scripts\evaluate_shared_slam.py", line 755, in <module>
+    main()
+  File "C:\Users\Achita\Documents\ChatGPT\VSLAM\.worktrees\slam-pose-publication\scripts\evaluate_shared_slam.py", line 305, in main
+    raise OSError(
+OSError: Insufficient space to start: free space must cover the export reserve

@@ -1,0 +1,43 @@
+{
+  "created_utc": "2026-10-16T20:19:33.876814+00:00",
+  "branch": "codex/slam-features",
+  "source_commit": "b891374",
+  "hypothesis": "Original01/350 profile includes48.85s SIFT extraction and28.6s matching. OpenCV ORB with explicit binary contracts may improve total speed and correspondence geometry; custom tracking,mapping,recovery and BA retained.",
+  "control": "1500 SIFT features, fast-supported-rows, precise LSMR,bounded_fixed,recent windows,loops off, original calibrated stereo policies.",
+  "candidate": "Same with --feature-backend orb. OpenCV ORB WTA_K2 defaults;32-byte uint8 descriptors,Hamming forward/mutual ratio0.7 and binary-bit retrieval sketch. No detector/ratio tuning after results.",
+  "prerequisites": "494 tests passed,2 optional skipped. Manufactured metric stereo motion,descriptor metric/dtype/width,empty banks,binary retrieval,cache invalidation and unsupported modes tested. Export-only flag help verified; existing export_run supports include_imagesFalse.",
+  "reference": "https://docs.opencv.org/4.x/db/d95/classcv_1_1ORB.html",
+  "dependency_review": "Existing OpenCV5.0.0 dependency only; no added packages,weights,service or complete SLAM engine. Standalone frozen VO remains SIFT.",
+  "prior_failed_work": "Read feature-replacement-decision.json (rejected SIFT VO threshold) and spatial-feature-acquisition-decision.json (stopped acquisition geometry screen). This distinct fixed ORB family experiment changes descriptors/metric explicitly; no spatial allocator,semantic mask or learned depth.",
+  "screen": [
+    "orb04/80s0",
+    "control04/80s0",
+    "control01/350s0",
+    "orb01/350s0"
+  ],
+  "accuracy_gates": {
+    "new_losses_allowed": 0,
+    "relative_regression_limit": 0.02,
+    "absolute_tolerance_floor": 1e-06,
+    "metrics": "All corrected/online aligned and raw ATE,translation/rotation drift; report RPE and recovery.",
+    "primary_improvement_target": 0.05,
+    "primary_metric": "01 translation drift"
+  },
+  "advancement": "Both screens must pass nonregression,meaningful repeated accuracy/speed gains and no new losses before seed/full promotion. Sequence01/04 development data. No post-result feature-count,ratio or gate rescue.",
+  "feature_specific_checks": "Report actual features,track/landmark survival,subpixel coordinates,held/lost intervals and camera/map geometry. Pairwise match count is insufficient.",
+  "resource_limits": {
+    "original_benchmark_budget_s": 14400,
+    "previously_spent_s": 11073.982883400045,
+    "remaining_s": 3326.0171165999545,
+    "disk_reserve_bytes": 1610612736,
+    "combined_artifact_cap_bytes": 2147483648,
+    "serial_heavy_runs": true
+  },
+  "storage": "NTFS-compressed output directory for both arms. --no-export-images in both arms retains original dataset PNGs without copying; full original-frame pose coverage,point map and observation exports remain. Exports still timed. No old files deleted.48 selected old JSON hashes and mtimes verified after lossless compression.",
+  "nonclaims": [
+    "No ORB-SLAM3 use; own estimator retained.",
+    "No native runtime causal comparison,streaming or real-time claim.",
+    "Independent review pending; no extra delegated calls.",
+    "Featurecache off; OS cache and unrelated applications uncontrolled."
+  ]
+}

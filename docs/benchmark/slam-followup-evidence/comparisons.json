@@ -1,0 +1,382 @@
+[
+  {
+    "campaign": "slam-solver",
+    "name": "schur-04-80-s0",
+    "sequence": "04",
+    "control": "control-04-80-s0",
+    "relative_change_percent": {
+      "ate_rmse_m": 24.823299538723443,
+      "raw_ate_rmse_m": 10.551891249892066,
+      "translation_percent": 15.157560796767555,
+      "rotation_deg_per_m": 17.695298324556298,
+      "online_ate_rmse_m": 1.2398950805503128,
+      "online_raw_ate_rmse_m": 7.815009675048734,
+      "online_translation_percent": 12.553403694819787,
+      "online_rotation_deg_per_m": 11.68116977396001
+    },
+    "runtime_change_percent": -13.412658510664688,
+    "accuracy_gate_failures": [
+      "ate_rmse_m",
+      "raw_ate_rmse_m",
+      "translation_percent",
+      "rotation_deg_per_m",
+      "online_raw_ate_rmse_m",
+      "online_translation_percent",
+      "online_rotation_deg_per_m"
+    ],
+    "accuracy_nonregression_pass": false
+  },
+  {
+    "campaign": "slam-solver",
+    "name": "schur-01-350-s0",
+    "sequence": "01",
+    "control": "control-01-350-s0",
+    "relative_change_percent": {
+      "ate_rmse_m": 1.932739371294856,
+      "raw_ate_rmse_m": -30.05380755864494,
+      "translation_percent": -9.69081081085591,
+      "rotation_deg_per_m": -8.067469484038082,
+      "online_ate_rmse_m": 1.7481016734203214,
+      "online_raw_ate_rmse_m": -30.066875110642467,
+      "online_translation_percent": -9.952987694522776,
+      "online_rotation_deg_per_m": -7.857655104898242
+    },
+    "runtime_change_percent": -15.900278773399135,
+    "accuracy_gate_failures": [],
+    "accuracy_nonregression_pass": true
+  },
+  {
+    "campaign": "slam-accuracy",
+    "name": "guard-04-80-s0",
+    "sequence": "04",
+    "control": "control-04-80-s0",
+    "relative_change_percent": {
+      "ate_rmse_m": 211.18915640097703,
+      "raw_ate_rmse_m": 164.73566298502357,
+      "translation_percent": 206.71241953854684,
+      "rotation_deg_per_m": 227.3793271508714,
+      "online_ate_rmse_m": 219.0512129075211,
+      "online_raw_ate_rmse_m": 145.6109712088574,
+      "online_translation_percent": 192.8955983892586,
+      "online_rotation_deg_per_m": 222.64088240738283
+    },
+    "runtime_change_percent": 7.604662004678064,
+    "accuracy_gate_failures": [
+      "ate_rmse_m",
+      "raw_ate_rmse_m",
+      "translation_percent",
+      "rotation_deg_per_m",
+      "online_ate_rmse_m",
+      "online_raw_ate_rmse_m",
+      "online_translation_percent",
+      "online_rotation_deg_per_m"
+    ],
+    "accuracy_nonregression_pass": false
+  },
+  {
+    "campaign": "slam-joint",
+    "name": "joint-04-80-s0",
+    "sequence": "04",
+    "control": "control-04-80-s0",
+    "relative_change_percent": {
+      "ate_rmse_m": 5.981580720387036,
+      "raw_ate_rmse_m": -3.318758409068434,
+      "translation_percent": -11.73625295374544,
+      "rotation_deg_per_m": -44.02511826609417,
+      "online_ate_rmse_m": 7.9367006630406856,
+      "online_raw_ate_rmse_m": -3.9531717338191164,
+      "online_translation_percent": -12.212714153781901,
+      "online_rotation_deg_per_m": -42.45634463972736
+    },
+    "runtime_change_percent": 1.8648371420345367,
+    "accuracy_gate_failures": [
+      "ate_rmse_m",
+      "online_ate_rmse_m"
+    ],
+    "accuracy_nonregression_pass": false
+  },
+  {
+    "campaign": "slam-joint",
+    "name": "joint-01-350-s0",
+    "sequence": "01",
+    "control": "control-01-350-s0",
+    "relative_change_percent": {
+      "ate_rmse_m": 4.703429910926671,
+      "raw_ate_rmse_m": -33.737902714832856,
+      "translation_percent": -9.478111202813855,
+      "rotation_deg_per_m": -12.257938090431242,
+      "online_ate_rmse_m": 4.628015950818165,
+      "online_raw_ate_rmse_m": -33.7540391469321,
+      "online_translation_percent": -9.390825906302847,
+      "online_rotation_deg_per_m": -11.64533276343025
+    },
+    "runtime_change_percent": 3.189881643922554,
+    "accuracy_gate_failures": [
+      "ate_rmse_m",
+      "online_ate_rmse_m"
+    ],
+    "accuracy_nonregression_pass": false
+  },
+  {
+    "campaign": "slam-joint-schur",
+    "name": "joint_schur-04-80-s0",
+    "sequence": "04",
+    "control": "control-04-80-s0",
+    "relative_change_percent": {
+      "ate_rmse_m": 85.94079113123378,
+      "raw_ate_rmse_m": 28.317896739171356,
+      "translation_percent": 56.634248418032975,
+      "rotation_deg_per_m": 47.251994003842704,
+      "online_ate_rmse_m": 48.94340607254875,
+      "online_raw_ate_rmse_m": 23.810123740796385,
+      "online_translation_percent": 47.71231433193543,
+      "online_rotation_deg_per_m": 35.18875324518829
+    },
+    "runtime_change_percent": -15.17095140454976,
+    "accuracy_gate_failures": [
+      "ate_rmse_m",
+      "raw_ate_rmse_m",
+      "translation_percent",
+      "rotation_deg_per_m",
+      "online_ate_rmse_m",
+      "online_raw_ate_rmse_m",
+      "online_translation_percent",
+      "online_rotation_deg_per_m"
+    ],
+    "accuracy_nonregression_pass": false
+  },
+  {
+    "campaign": "slam-stereo-reuse",
+    "name": "reuse-04-80-s0",
+    "sequence": "04",
+    "control": "control-04-80-s0",
+    "relative_change_percent": {
+      "ate_rmse_m": 0.0,
+      "raw_ate_rmse_m": 0.0,
+      "translation_percent": 0.0,
+      "rotation_deg_per_m": 0.0,
+      "online_ate_rmse_m": 0.0,
+      "online_raw_ate_rmse_m": 0.0,
+      "online_translation_percent": 0.0,
+      "online_rotation_deg_per_m": 0.0
+    },
+    "runtime_change_percent": -2.065448675651782,
+    "accuracy_gate_failures": [],
+    "accuracy_nonregression_pass": true
+  },
+  {
+    "campaign": "slam-stereo-reuse",
+    "name": "reuse-01-350-s0",
+    "sequence": "01",
+    "control": "control-01-350-s0",
+    "relative_change_percent": {
+      "ate_rmse_m": 0.0,
+      "raw_ate_rmse_m": 0.0,
+      "translation_percent": 0.0,
+      "rotation_deg_per_m": 0.0,
+      "online_ate_rmse_m": 0.0,
+      "online_raw_ate_rmse_m": 0.0,
+      "online_translation_percent": 0.0,
+      "online_rotation_deg_per_m": 0.0
+    },
+    "runtime_change_percent": 3.7787406161408965,
+    "accuracy_gate_failures": [],
+    "accuracy_nonregression_pass": true
+  },
+  {
+    "campaign": "slam-features",
+    "name": "orb-04-80-s0",
+    "sequence": "04",
+    "control": "control-04-80-s0",
+    "relative_change_percent": {
+      "ate_rmse_m": 268.8454089729001,
+      "raw_ate_rmse_m": 187.83074253904024,
+      "translation_percent": 150.24197712695047,
+      "rotation_deg_per_m": 9.392521766295193,
+      "online_ate_rmse_m": 292.8898538043732,
+      "online_raw_ate_rmse_m": 164.65447738201416,
+      "online_translation_percent": 138.96904384563996,
+      "online_rotation_deg_per_m": 7.809188987614313
+    },
+    "runtime_change_percent": 0.7794462606737218,
+    "accuracy_gate_failures": [
+      "ate_rmse_m",
+      "raw_ate_rmse_m",
+      "translation_percent",
+      "rotation_deg_per_m",
+      "online_ate_rmse_m",
+      "online_raw_ate_rmse_m",
+      "online_translation_percent",
+      "online_rotation_deg_per_m"
+    ],
+    "accuracy_nonregression_pass": false
+  },
+  {
+    "campaign": "slam-features",
+    "name": "orb-01-350-s0",
+    "sequence": "01",
+    "control": "control-01-350-s0",
+    "relative_change_percent": {
+      "ate_rmse_m": 1330.1339065737393,
+      "raw_ate_rmse_m": 445.8983755666512,
+      "translation_percent": 737.5191930398178,
+      "rotation_deg_per_m": 3.0750084782497966,
+      "online_ate_rmse_m": 1327.6635865275894,
+      "online_raw_ate_rmse_m": 445.86420413941283,
+      "online_translation_percent": 738.8559655933541,
+      "online_rotation_deg_per_m": 2.89919415480413
+    },
+    "runtime_change_percent": 14.06018619028302,
+    "accuracy_gate_failures": [
+      "ate_rmse_m",
+      "raw_ate_rmse_m",
+      "translation_percent",
+      "rotation_deg_per_m",
+      "online_ate_rmse_m",
+      "online_raw_ate_rmse_m",
+      "online_translation_percent",
+      "online_rotation_deg_per_m",
+      "new_lost_frames"
+    ],
+    "accuracy_nonregression_pass": false
+  },
+  {
+    "campaign": "slam-xfeat",
+    "name": "xfeat-04-80-s0",
+    "sequence": "04",
+    "control": "control-04-80-s0",
+    "relative_change_percent": {
+      "ate_rmse_m": 90.8818073112969,
+      "raw_ate_rmse_m": 4.699301216652785,
+      "translation_percent": -35.970157082314756,
+      "rotation_deg_per_m": 10.2497899706546,
+      "online_ate_rmse_m": 153.59067232265198,
+      "online_raw_ate_rmse_m": 3.2748388747047663,
+      "online_translation_percent": -33.256468157265985,
+      "online_rotation_deg_per_m": 1.163156367809881
+    },
+    "runtime_change_percent": -18.015606410463324,
+    "accuracy_gate_failures": [
+      "ate_rmse_m",
+      "raw_ate_rmse_m",
+      "rotation_deg_per_m",
+      "online_ate_rmse_m",
+      "online_raw_ate_rmse_m"
+    ],
+    "accuracy_nonregression_pass": false
+  },
+  {
+    "campaign": "slam-xfeat",
+    "name": "xfeat-01-350-s0",
+    "sequence": "01",
+    "control": "control-01-350-s0",
+    "relative_change_percent": {
+      "ate_rmse_m": 1304.9168607162264,
+      "raw_ate_rmse_m": 439.7502014778488,
+      "translation_percent": 728.28973586255,
+      "rotation_deg_per_m": -41.95859013677921,
+      "online_ate_rmse_m": 1302.3860948924385,
+      "online_raw_ate_rmse_m": 439.72422827861016,
+      "online_translation_percent": 729.7021035754319,
+      "online_rotation_deg_per_m": -41.4525140375038
+    },
+    "runtime_change_percent": -16.95139163677002,
+    "accuracy_gate_failures": [
+      "ate_rmse_m",
+      "raw_ate_rmse_m",
+      "translation_percent",
+      "online_ate_rmse_m",
+      "online_raw_ate_rmse_m",
+      "online_translation_percent",
+      "new_lost_frames"
+    ],
+    "accuracy_nonregression_pass": false
+  },
+  {
+    "campaign": "slam-grouped-matching",
+    "name": "groups-04-80-s0",
+    "sequence": "04",
+    "control": "control-04-80-s0",
+    "relative_change_percent": {
+      "ate_rmse_m": 45.14387095408505,
+      "raw_ate_rmse_m": -11.186918997921058,
+      "translation_percent": -21.74368584228462,
+      "rotation_deg_per_m": 34.780007154658456,
+      "online_ate_rmse_m": 60.311153992752175,
+      "online_raw_ate_rmse_m": -12.025419125916237,
+      "online_translation_percent": -13.06316964799974,
+      "online_rotation_deg_per_m": 32.79336605442704
+    },
+    "runtime_change_percent": 37.17817810520818,
+    "accuracy_gate_failures": [
+      "ate_rmse_m",
+      "rotation_deg_per_m",
+      "online_ate_rmse_m",
+      "online_rotation_deg_per_m"
+    ],
+    "accuracy_nonregression_pass": false
+  },
+  {
+    "campaign": "slam-grouped-matching",
+    "name": "groups-01-350-s0",
+    "sequence": "01",
+    "control": "control-01-350-s0",
+    "relative_change_percent": {
+      "ate_rmse_m": 0.8379245408450364,
+      "raw_ate_rmse_m": -6.717498907468277,
+      "translation_percent": -3.0243494121402037,
+      "rotation_deg_per_m": 12.04002290235553,
+      "online_ate_rmse_m": 0.49734070500175864,
+      "online_raw_ate_rmse_m": -6.75178735048414,
+      "online_translation_percent": -2.8290471771432735,
+      "online_rotation_deg_per_m": 12.646816931388894
+    },
+    "runtime_change_percent": 37.11048439295603,
+    "accuracy_gate_failures": [
+      "rotation_deg_per_m",
+      "online_rotation_deg_per_m"
+    ],
+    "accuracy_nonregression_pass": false
+  },
+  {
+    "campaign": "slam-pose-publication",
+    "name": "early-04-80-s0-retry1",
+    "sequence": "04",
+    "control": "control-04-80-s0",
+    "relative_change_percent": {
+      "ate_rmse_m": 0.0,
+      "raw_ate_rmse_m": 0.0,
+      "translation_percent": 0.0,
+      "rotation_deg_per_m": 0.0,
+      "online_ate_rmse_m": 2.393109007479688,
+      "online_raw_ate_rmse_m": 2.1155890044399106,
+      "online_translation_percent": 0.0,
+      "online_rotation_deg_per_m": 0.0
+    },
+    "runtime_change_percent": -7.461653174231364,
+    "accuracy_gate_failures": [
+      "online_ate_rmse_m",
+      "online_raw_ate_rmse_m"
+    ],
+    "accuracy_nonregression_pass": false
+  },
+  {
+    "campaign": "slam-pose-publication",
+    "name": "early-01-350-s0",
+    "sequence": "01",
+    "control": "control-01-350-s0",
+    "relative_change_percent": {
+      "ate_rmse_m": 0.0,
+      "raw_ate_rmse_m": 0.0,
+      "translation_percent": 0.0,
+      "rotation_deg_per_m": 0.0,
+      "online_ate_rmse_m": 0.0009789073012189675,
+      "online_raw_ate_rmse_m": -0.001050564751181593,
+      "online_translation_percent": 0.017357490234282125,
+      "online_rotation_deg_per_m": -0.3057312189284511
+    },
+    "runtime_change_percent": -0.8628841238636054,
+    "accuracy_gate_failures": [],
+    "accuracy_nonregression_pass": true
+  }
+]

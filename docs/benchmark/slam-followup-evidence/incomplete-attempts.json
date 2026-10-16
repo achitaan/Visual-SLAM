@@ -1,0 +1,16 @@
+[
+  {
+    "campaign": "slam-joint-schur",
+    "name": "control-01-350-s0",
+    "status": "interrupted_low_disk_space",
+    "owned_seconds": 86.625,
+    "actual_frames": 100
+  },
+  {
+    "campaign": "slam-pose-publication",
+    "name": "early-04-80-s0",
+    "status": "failed",
+    "owned_seconds": 1.2809999999881256,
+    "actual_frames": null
+  }
+]

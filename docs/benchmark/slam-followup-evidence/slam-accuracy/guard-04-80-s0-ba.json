@@ -1,0 +1,1022 @@
+[
+  {
+    "frame": 14,
+    "applied": false,
+    "initial_cost": 137.24238113470585,
+    "final_cost": 9.777399884538427,
+    "evaluations": 26,
+    "solver_success": true,
+    "fixed_keyframes": [
+      0
+    ],
+    "observation_components": 1,
+    "unsupported_local_cameras": [],
+    "image_pose_observability": {
+      "status": "observable",
+      "reason": null,
+      "scope": "original_image_world_chart_only",
+      "pose_columns": 12,
+      "rank": 12,
+      "nullity": 0,
+      "singular_values": [
+        6307.255295532449,
+        4263.421422778226,
+        2216.346140045055,
+        1366.0422867146124,
+        1062.6115248062615,
+        464.65074642681293,
+        15.540573086020512,
+        9.270992877084135,
+        8.782978950917018,
+        7.2182549708354165,
+        3.94923083665621,
+        2.14055557815195
+      ],
+      "tolerance": 5.517938520415788e-10,
+      "per_point_rank_histogram": {
+        "3": 126
+      },
+      "active_row_count": 772,
+      "elapsed_s": 0.033602300012717023
+    },
+    "solver_accuracy_requested": "precise",
+    "solver_accuracy_effective": "precise_lsmr",
+    "solver_inner_options": {
+      "atol": 1e-12,
+      "btol": 1e-12,
+      "maxiter": 500
+    },
+    "solver_jacobian_requested": "finite_difference",
+    "solver_jacobian_effective": "finite_difference",
+    "solver_jacobian_fallback_reason": null,
+    "held_out_observations": 0,
+    "held_out_initial_cost": 0.0,
+    "held_out_final_cost": 0.0,
+    "affected_initial_cost": 137.24238113470585,
+    "affected_final_cost": 9.777399884538427,
+    "optimized_landmarks": 126,
+    "anchor_propagated_single_view_landmarks": 1440,
+    "max_camera_translation_change": 0.24322503553832264,
+    "independent_stereo_motion_checks": 2,
+    "max_stereo_motion_translation_error_m": 0.2302929164028379,
+    "max_stereo_motion_rotation_error_deg": 0.21351821437678853,
+    "stereo_holdout_validation": {
+      "accepted": false,
+      "reason": "reserved_support_degraded",
+      "before": {
+        "cost": 1.2659937890871644,
+        "inliers": 129,
+        "cells": 9,
+        "eligible": true,
+        "reason": "accepted_support"
+      },
+      "candidate": {
+        "cost": 2.454594882246578,
+        "inliers": 96,
+        "cells": 5,
+        "eligible": true,
+        "reason": "accepted_support"
+      },
+      "certificate": {
+        "source_frame": 13,
+        "target_frame": 14,
+        "holdout_count": 143,
+        "objective_row_count": 259,
+        "map_revision": 10,
+        "geometry_revision": 7
+      }
+    },
+    "reason": "stereo_holdout_validation_rejected"
+  },
+  {
+    "frame": 20,
+    "applied": false,
+    "initial_cost": 216.31762496327477,
+    "final_cost": 13.9262223381169,
+    "evaluations": 26,
+    "solver_success": true,
+    "fixed_keyframes": [
+      0
+    ],
+    "observation_components": 1,
+    "unsupported_local_cameras": [],
+    "image_pose_observability": {
+      "status": "observable",
+      "reason": null,
+      "scope": "original_image_world_chart_only",
+      "pose_columns": 18,
+      "rank": 18,
+      "nullity": 0,
+      "singular_values": [
+        7554.029031704174,
+        5683.512310541428,
+        5412.03086369266,
+        2817.5170385348697,
+        1559.2450309922513,
+        1175.5316884114595,
+        813.0515816957596,
+        548.2929294216544,
+        258.05079459851106,
+        18.513462459842064,
+        11.658409394391384,
+        9.425553041371412,
+        8.739305488999635,
+        6.490574396938695,
+        5.038481014060389,
+        3.910513633866145,
+        2.658935619132672,
+        1.4464848250834446
+      ],
+      "tolerance": 1.0466547885686693e-09,
+      "per_point_rank_histogram": {
+        "3": 191
+      },
+      "active_row_count": 1197,
+      "elapsed_s": 0.04263770001125522
+    },
+    "solver_accuracy_requested": "precise",
+    "solver_accuracy_effective": "precise_lsmr",
+    "solver_inner_options": {
+      "atol": 1e-12,
+      "btol": 1e-12,
+      "maxiter": 591
+    },
+    "solver_jacobian_requested": "finite_difference",
+    "solver_jacobian_effective": "finite_difference",
+    "solver_jacobian_fallback_reason": null,
+    "held_out_observations": 0,
+    "held_out_initial_cost": 0.0,
+    "held_out_final_cost": 0.0,
+    "affected_initial_cost": 216.31762496327477,
+    "affected_final_cost": 13.9262223381169,
+    "optimized_landmarks": 191,
+    "anchor_propagated_single_view_landmarks": 2043,
+    "max_camera_translation_change": 0.5605086233636918,
+    "independent_stereo_motion_checks": 3,
+    "max_stereo_motion_translation_error_m": 0.2668972525541936,
+    "max_stereo_motion_rotation_error_deg": 0.22814017586685933,
+    "stereo_holdout_validation": {
+      "accepted": false,
+      "reason": "reserved_support_degraded",
+      "before": {
+        "cost": 6.573752173143575,
+        "inliers": 102,
+        "cells": 8,
+        "eligible": true,
+        "reason": "accepted_support"
+      },
+      "candidate": {
+        "cost": 10.559869945727115,
+        "inliers": 57,
+        "cells": 4,
+        "eligible": true,
+        "reason": "accepted_support"
+      },
+      "certificate": {
+        "source_frame": 19,
+        "target_frame": 20,
+        "holdout_count": 113,
+        "objective_row_count": 402,
+        "map_revision": 13,
+        "geometry_revision": 9
+      }
+    },
+    "reason": "stereo_holdout_validation_rejected"
+  },
+  {
+    "frame": 25,
+    "applied": false,
+    "initial_cost": 232.32985824438097,
+    "final_cost": 16.679950175768425,
+    "evaluations": 30,
+    "solver_success": false,
+    "fixed_keyframes": [
+      0
+    ],
+    "observation_components": 1,
+    "unsupported_local_cameras": [],
+    "image_pose_observability": {
+      "status": "observable",
+      "reason": null,
+      "scope": "original_image_world_chart_only",
+      "pose_columns": 24,
+      "rank": 24,
+      "nullity": 0,
+      "singular_values": [
+        9203.134071089187,
+        8135.4919497551855,
+        7310.033311456556,
+        5922.351318548005,
+        5404.624273732437,
+        3466.2163384766945,
+        1753.5015497833676,
+        1481.6197735574438,
+        1084.6409354377233,
+        769.4086739597944,
+        652.0788400313376,
+        199.92708730318776,
+        33.16005430192257,
+        32.63631536408076,
+        23.51261927655908,
+        19.81491588233174,
+        16.982096981708533,
+        11.950850342367094,
+        8.618654602048998,
+        8.018848002423749,
+        5.228224521468959,
+        4.426929528172324,
+        2.5787302235697447,
+        1.5260917109006655
+      ],
+      "tolerance": 1.724719290940707e-09,
+      "per_point_rank_histogram": {
+        "3": 200
+      },
+      "active_row_count": 1444,
+      "elapsed_s": 0.0673151999944821
+    },
+    "solver_accuracy_requested": "precise",
+    "solver_accuracy_effective": "precise_lsmr",
+    "solver_inner_options": {
+      "atol": 1e-12,
+      "btol": 1e-12,
+      "maxiter": 624
+    },
+    "solver_jacobian_requested": "finite_difference",
+    "solver_jacobian_effective": "finite_difference",
+    "solver_jacobian_fallback_reason": null,
+    "held_out_observations": 51,
+    "held_out_initial_cost": 59.27302762409211,
+    "held_out_final_cost": 40.78982987567878,
+    "affected_initial_cost": 291.6028858684731,
+    "affected_final_cost": 57.4697800514472,
+    "optimized_landmarks": 200,
+    "anchor_propagated_single_view_landmarks": 2688,
+    "max_camera_translation_change": 0.37043532218039316,
+    "independent_stereo_motion_checks": 4,
+    "max_stereo_motion_translation_error_m": 0.18852605332682718,
+    "max_stereo_motion_rotation_error_deg": 0.21213170654269983,
+    "stereo_holdout_validation": {
+      "accepted": false,
+      "reason": "reserved_support_degraded",
+      "before": {
+        "cost": 3.3322157343325154,
+        "inliers": 140,
+        "cells": 8,
+        "eligible": true,
+        "reason": "accepted_support"
+      },
+      "candidate": {
+        "cost": 3.70604452675141,
+        "inliers": 118,
+        "cells": 6,
+        "eligible": true,
+        "reason": "accepted_support"
+      },
+      "certificate": {
+        "source_frame": 24,
+        "target_frame": 25,
+        "holdout_count": 154,
+        "objective_row_count": 487,
+        "map_revision": 17,
+        "geometry_revision": 12
+      }
+    },
+    "reason": "stereo_holdout_validation_rejected"
+  },
+  {
+    "frame": 33,
+    "applied": false,
+    "initial_cost": 236.7203737439021,
+    "final_cost": 17.50264546459105,
+    "evaluations": 28,
+    "solver_success": true,
+    "fixed_keyframes": [
+      0,
+      1
+    ],
+    "observation_components": 1,
+    "unsupported_local_cameras": [],
+    "image_pose_observability": {
+      "status": "observable",
+      "reason": null,
+      "scope": "original_image_world_chart_only",
+      "pose_columns": 24,
+      "rank": 24,
+      "nullity": 0,
+      "singular_values": [
+        9736.72201151509,
+        8312.672221814537,
+        7347.799402254017,
+        6599.276461621118,
+        5134.920820021275,
+        3857.269199215361,
+        1757.2202239505111,
+        1461.3995394424658,
+        1334.094441388453,
+        1049.7338721661895,
+        799.959406610217,
+        204.73906351720962,
+        38.498099841271056,
+        34.89528188078591,
+        26.104890122817935,
+        22.229918707483428,
+        16.989009557878525,
+        14.961920926137914,
+        14.206186098117318,
+        10.672157355530477,
+        7.551746364954134,
+        5.411729657177266,
+        3.5212256088804263,
+        2.150407651957391
+      ],
+      "tolerance": 1.8787663487188885e-09,
+      "per_point_rank_histogram": {
+        "3": 200
+      },
+      "active_row_count": 1469,
+      "elapsed_s": 0.057208299986086786
+    },
+    "solver_accuracy_requested": "precise",
+    "solver_accuracy_effective": "precise_lsmr",
+    "solver_inner_options": {
+      "atol": 1e-12,
+      "btol": 1e-12,
+      "maxiter": 624
+    },
+    "solver_jacobian_requested": "finite_difference",
+    "solver_jacobian_effective": "finite_difference",
+    "solver_jacobian_fallback_reason": null,
+    "held_out_observations": 64,
+    "held_out_initial_cost": 55.4036362945602,
+    "held_out_final_cost": 44.98281911683822,
+    "affected_initial_cost": 292.1240100384623,
+    "affected_final_cost": 62.48546458142927,
+    "optimized_landmarks": 200,
+    "anchor_propagated_single_view_landmarks": 2479,
+    "max_camera_translation_change": 0.4536462217194414,
+    "independent_stereo_motion_checks": 4,
+    "max_stereo_motion_translation_error_m": 0.2419514142882004,
+    "max_stereo_motion_rotation_error_deg": 0.25548859893427656,
+    "stereo_holdout_validation": {
+      "accepted": false,
+      "reason": "reserved_support_degraded",
+      "before": {
+        "cost": 0.3252684484423717,
+        "inliers": 121,
+        "cells": 8,
+        "eligible": true,
+        "reason": "accepted_support"
+      },
+      "candidate": {
+        "cost": 0.9170380747017743,
+        "inliers": 93,
+        "cells": 5,
+        "eligible": true,
+        "reason": "accepted_support"
+      },
+      "certificate": {
+        "source_frame": 32,
+        "target_frame": 33,
+        "holdout_count": 136,
+        "objective_row_count": 500,
+        "map_revision": 25,
+        "geometry_revision": 19
+      }
+    },
+    "reason": "stereo_holdout_validation_rejected"
+  },
+  {
+    "frame": 38,
+    "applied": false,
+    "initial_cost": 223.23030889583694,
+    "final_cost": 25.33738321875419,
+    "evaluations": 30,
+    "solver_success": false,
+    "fixed_keyframes": [
+      0,
+      1,
+      2
+    ],
+    "observation_components": 1,
+    "unsupported_local_cameras": [],
+    "image_pose_observability": {
+      "status": "observable",
+      "reason": null,
+      "scope": "original_image_world_chart_only",
+      "pose_columns": 24,
+      "rank": 24,
+      "nullity": 0,
+      "singular_values": [
+        10867.69756550786,
+        8585.541651470212,
+        7215.3557400912105,
+        6382.278648457702,
+        5333.098281464447,
+        4344.1428607266935,
+        1874.6031205305305,
+        1591.4269683373736,
+        1405.837110169829,
+        1157.2722091145995,
+        807.5587138111346,
+        272.8816552657774,
+        37.82421932996926,
+        34.682066110538,
+        31.539475086635807,
+        28.049879940795964,
+        23.229843860685374,
+        16.819753394493716,
+        12.291256618057101,
+        11.762296007666597,
+        8.741757531416484,
+        7.612368549785475,
+        4.515628897645791,
+        2.0674145150565524
+      ],
+      "tolerance": 2.215238296162928e-09,
+      "per_point_rank_histogram": {
+        "3": 200
+      },
+      "active_row_count": 1518,
+      "elapsed_s": 0.05149640000308864
+    },
+    "solver_accuracy_requested": "precise",
+    "solver_accuracy_effective": "precise_lsmr",
+    "solver_inner_options": {
+      "atol": 1e-12,
+      "btol": 1e-12,
+      "maxiter": 624
+    },
+    "solver_jacobian_requested": "finite_difference",
+    "solver_jacobian_effective": "finite_difference",
+    "solver_jacobian_fallback_reason": null,
+    "held_out_observations": 83,
+    "held_out_initial_cost": 77.19788074838212,
+    "held_out_final_cost": 46.87500033062801,
+    "affected_initial_cost": 300.42818964421906,
+    "affected_final_cost": 72.2123835493822,
+    "optimized_landmarks": 200,
+    "anchor_propagated_single_view_landmarks": 2407,
+    "max_camera_translation_change": 0.46379793110957407,
+    "independent_stereo_motion_checks": 4,
+    "max_stereo_motion_translation_error_m": 0.19305614076642713,
+    "max_stereo_motion_rotation_error_deg": 0.44652061429849155,
+    "stereo_holdout_validation": {
+      "accepted": false,
+      "reason": "reserved_support_degraded",
+      "before": {
+        "cost": 0.3446327727134659,
+        "inliers": 118,
+        "cells": 9,
+        "eligible": true,
+        "reason": "accepted_support"
+      },
+      "candidate": {
+        "cost": 0.5666906098905684,
+        "inliers": 107,
+        "cells": 8,
+        "eligible": true,
+        "reason": "accepted_support"
+      },
+      "certificate": {
+        "source_frame": 37,
+        "target_frame": 38,
+        "holdout_count": 130,
+        "objective_row_count": 520,
+        "map_revision": 30,
+        "geometry_revision": 23
+      }
+    },
+    "reason": "stereo_holdout_validation_rejected"
+  },
+  {
+    "frame": 43,
+    "applied": false,
+    "initial_cost": 209.9697274716209,
+    "final_cost": 22.54711483061743,
+    "evaluations": 30,
+    "solver_success": false,
+    "fixed_keyframes": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "observation_components": 1,
+    "unsupported_local_cameras": [],
+    "image_pose_observability": {
+      "status": "observable",
+      "reason": null,
+      "scope": "original_image_world_chart_only",
+      "pose_columns": 24,
+      "rank": 24,
+      "nullity": 0,
+      "singular_values": [
+        10308.139866480964,
+        8514.659791491613,
+        7061.291881469953,
+        6114.538336076295,
+        4982.122279407501,
+        3632.0210350980133,
+        2023.7685484504786,
+        1674.1381914478293,
+        1371.4850856199619,
+        960.3378429640372,
+        869.2637458506254,
+        385.9439038352325,
+        60.30563240368488,
+        44.03463086104102,
+        39.85027891259374,
+        32.17274042110663,
+        27.871409691626983,
+        22.42505289441773,
+        20.315900556454334,
+        12.232657828042726,
+        11.361684202558823,
+        9.794989323660424,
+        6.261497559399174,
+        2.359422647156292
+      ],
+      "tolerance": 1.973003219669998e-09,
+      "per_point_rank_histogram": {
+        "3": 200
+      },
+      "active_row_count": 1462,
+      "elapsed_s": 0.07349789998261258
+    },
+    "solver_accuracy_requested": "precise",
+    "solver_accuracy_effective": "precise_lsmr",
+    "solver_inner_options": {
+      "atol": 1e-12,
+      "btol": 1e-12,
+      "maxiter": 624
+    },
+    "solver_jacobian_requested": "finite_difference",
+    "solver_jacobian_effective": "finite_difference",
+    "solver_jacobian_fallback_reason": null,
+    "held_out_observations": 79,
+    "held_out_initial_cost": 76.29253380013552,
+    "held_out_final_cost": 61.07818125672942,
+    "affected_initial_cost": 286.2622612717564,
+    "affected_final_cost": 83.62529608734685,
+    "optimized_landmarks": 200,
+    "anchor_propagated_single_view_landmarks": 2448,
+    "max_camera_translation_change": 0.18286787237366592,
+    "independent_stereo_motion_checks": 4,
+    "max_stereo_motion_translation_error_m": 0.07694823432107294,
+    "max_stereo_motion_rotation_error_deg": 0.1284126248985334,
+    "stereo_holdout_validation": {
+      "accepted": false,
+      "reason": "reserved_support_degraded",
+      "before": {
+        "cost": 0.35044608885358536,
+        "inliers": 98,
+        "cells": 8,
+        "eligible": true,
+        "reason": "accepted_support"
+      },
+      "candidate": {
+        "cost": 0.5258348059834678,
+        "inliers": 88,
+        "cells": 7,
+        "eligible": true,
+        "reason": "accepted_support"
+      },
+      "certificate": {
+        "source_frame": 42,
+        "target_frame": 43,
+        "holdout_count": 106,
+        "objective_row_count": 502,
+        "map_revision": 34,
+        "geometry_revision": 26
+      }
+    },
+    "reason": "stereo_holdout_validation_rejected"
+  },
+  {
+    "frame": 51,
+    "applied": false,
+    "initial_cost": 180.16363440893153,
+    "final_cost": 21.5232004276707,
+    "evaluations": 30,
+    "solver_success": false,
+    "fixed_keyframes": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "observation_components": 1,
+    "unsupported_local_cameras": [],
+    "image_pose_observability": {
+      "status": "observable",
+      "reason": null,
+      "scope": "original_image_world_chart_only",
+      "pose_columns": 24,
+      "rank": 24,
+      "nullity": 0,
+      "singular_values": [
+        9993.37606272443,
+        8138.134230093899,
+        7238.716889323356,
+        6785.28218745666,
+        4720.244679272029,
+        4178.396144770943,
+        2339.199834926701,
+        1444.7457356890861,
+        1193.6442185415822,
+        1129.7447507470904,
+        904.5638344524721,
+        350.39009728367097,
+        68.11056128544115,
+        36.166249205849915,
+        34.548013767353176,
+        26.912499566597454,
+        22.328720648661484,
+        18.51440324367497,
+        14.52391764519407,
+        10.62630878690117,
+        8.40720454140318,
+        5.4764095167961795,
+        3.8638472866710547,
+        2.1312333582465763
+      ],
+      "tolerance": 1.895004854716534e-09,
+      "per_point_rank_histogram": {
+        "3": 200
+      },
+      "active_row_count": 1454,
+      "elapsed_s": 0.0699161000084132
+    },
+    "solver_accuracy_requested": "precise",
+    "solver_accuracy_effective": "precise_lsmr",
+    "solver_inner_options": {
+      "atol": 1e-12,
+      "btol": 1e-12,
+      "maxiter": 624
+    },
+    "solver_jacobian_requested": "finite_difference",
+    "solver_jacobian_effective": "finite_difference",
+    "solver_jacobian_fallback_reason": null,
+    "held_out_observations": 72,
+    "held_out_initial_cost": 76.19677299911537,
+    "held_out_final_cost": 56.32971012412874,
+    "affected_initial_cost": 256.3604074080469,
+    "affected_final_cost": 77.85291055179944,
+    "optimized_landmarks": 200,
+    "anchor_propagated_single_view_landmarks": 2437,
+    "max_camera_translation_change": 0.21536863909733864,
+    "independent_stereo_motion_checks": 4,
+    "max_stereo_motion_translation_error_m": 0.08890132715528087,
+    "max_stereo_motion_rotation_error_deg": 0.17022437273859659,
+    "stereo_holdout_validation": {
+      "accepted": false,
+      "reason": "reserved_support_degraded",
+      "before": {
+        "cost": 0.5404074312524813,
+        "inliers": 113,
+        "cells": 7,
+        "eligible": true,
+        "reason": "accepted_support"
+      },
+      "candidate": {
+        "cost": 1.4618821929290313,
+        "inliers": 90,
+        "cells": 4,
+        "eligible": true,
+        "reason": "accepted_support"
+      },
+      "certificate": {
+        "source_frame": 50,
+        "target_frame": 51,
+        "holdout_count": 116,
+        "objective_row_count": 498,
+        "map_revision": 40,
+        "geometry_revision": 31
+      }
+    },
+    "reason": "stereo_holdout_validation_rejected"
+  },
+  {
+    "frame": 59,
+    "applied": false,
+    "initial_cost": 166.54399535804134,
+    "final_cost": 18.36184235031524,
+    "evaluations": 30,
+    "solver_success": false,
+    "fixed_keyframes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "observation_components": 1,
+    "unsupported_local_cameras": [],
+    "image_pose_observability": {
+      "status": "observable",
+      "reason": null,
+      "scope": "original_image_world_chart_only",
+      "pose_columns": 24,
+      "rank": 24,
+      "nullity": 0,
+      "singular_values": [
+        9435.55523673839,
+        8104.671337747842,
+        8033.226622072498,
+        5982.875145525338,
+        5606.094492897319,
+        4139.775107133651,
+        2138.0336026932246,
+        1311.8519705504252,
+        1232.8709073727905,
+        1060.793775984257,
+        709.2603836397321,
+        286.88664456295265,
+        98.13866732018451,
+        42.00197113305979,
+        29.518195317058566,
+        20.99025015428963,
+        18.583105831979058,
+        10.378726236331815,
+        7.9297289634247425,
+        5.542875175667937,
+        5.0578262885483305,
+        4.34894413620965,
+        1.9253681176736455,
+        1.4319576070626665
+      ],
+      "tolerance": 1.7913225852453525e-09,
+      "per_point_rank_histogram": {
+        "3": 200
+      },
+      "active_row_count": 1455,
+      "elapsed_s": 0.048675699974410236
+    },
+    "solver_accuracy_requested": "precise",
+    "solver_accuracy_effective": "precise_lsmr",
+    "solver_inner_options": {
+      "atol": 1e-12,
+      "btol": 1e-12,
+      "maxiter": 624
+    },
+    "solver_jacobian_requested": "finite_difference",
+    "solver_jacobian_effective": "finite_difference",
+    "solver_jacobian_fallback_reason": null,
+    "held_out_observations": 63,
+    "held_out_initial_cost": 56.262070876071014,
+    "held_out_final_cost": 46.91995844537508,
+    "affected_initial_cost": 222.80606623411236,
+    "affected_final_cost": 65.28180079569032,
+    "optimized_landmarks": 200,
+    "anchor_propagated_single_view_landmarks": 2623,
+    "max_camera_translation_change": 0.15997564777892193,
+    "independent_stereo_motion_checks": 4,
+    "max_stereo_motion_translation_error_m": 0.1816361152405264,
+    "max_stereo_motion_rotation_error_deg": 0.17856466076930785,
+    "stereo_holdout_validation": {
+      "accepted": false,
+      "reason": "reserved_support_degraded",
+      "before": {
+        "cost": 0.8952126303474504,
+        "inliers": 129,
+        "cells": 5,
+        "eligible": true,
+        "reason": "accepted_support"
+      },
+      "candidate": {
+        "cost": 1.4777105658765814,
+        "inliers": 111,
+        "cells": 5,
+        "eligible": true,
+        "reason": "accepted_support"
+      },
+      "certificate": {
+        "source_frame": 58,
+        "target_frame": 59,
+        "holdout_count": 138,
+        "objective_row_count": 494,
+        "map_revision": 46,
+        "geometry_revision": 36
+      }
+    },
+    "reason": "stereo_holdout_validation_rejected"
+  },
+  {
+    "frame": 67,
+    "applied": false,
+    "initial_cost": 170.28156611262818,
+    "final_cost": 44.551377166943865,
+    "evaluations": 30,
+    "solver_success": false,
+    "fixed_keyframes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "observation_components": 1,
+    "unsupported_local_cameras": [],
+    "image_pose_observability": {
+      "status": "observable",
+      "reason": null,
+      "scope": "original_image_world_chart_only",
+      "pose_columns": 24,
+      "rank": 24,
+      "nullity": 0,
+      "singular_values": [
+        10145.923259522964,
+        7940.415389104845,
+        7287.968287503707,
+        5630.161324404933,
+        5344.787742529435,
+        3741.9146783505084,
+        1716.1068463150848,
+        1383.7502371154962,
+        1053.5733513089926,
+        954.6468908644921,
+        700.334350857594,
+        255.85951612903244,
+        50.89711624592845,
+        38.81499695559024,
+        26.758538164949776,
+        11.330116391157965,
+        9.209263696296286,
+        8.465873529233395,
+        5.765104154005743,
+        4.755905836431266,
+        3.939571962406499,
+        3.3643537634987473,
+        1.5948620146794483,
+        1.09696341322798
+      ],
+      "tolerance": 1.910414698452872e-09,
+      "per_point_rank_histogram": {
+        "3": 200
+      },
+      "active_row_count": 1448,
+      "elapsed_s": 0.044419099984224886
+    },
+    "solver_accuracy_requested": "precise",
+    "solver_accuracy_effective": "precise_lsmr",
+    "solver_inner_options": {
+      "atol": 1e-12,
+      "btol": 1e-12,
+      "maxiter": 624
+    },
+    "solver_jacobian_requested": "finite_difference",
+    "solver_jacobian_effective": "finite_difference",
+    "solver_jacobian_fallback_reason": null,
+    "held_out_observations": 50,
+    "held_out_initial_cost": 51.28078021971224,
+    "held_out_final_cost": 48.82132536710209,
+    "affected_initial_cost": 221.56234633234044,
+    "affected_final_cost": 93.37270253404596,
+    "optimized_landmarks": 200,
+    "anchor_propagated_single_view_landmarks": 2781,
+    "max_camera_translation_change": 0.24150842194342106,
+    "independent_stereo_motion_checks": 4,
+    "max_stereo_motion_translation_error_m": 0.1379382577325049,
+    "max_stereo_motion_rotation_error_deg": 0.10100022482987968,
+    "stereo_holdout_validation": {
+      "accepted": false,
+      "reason": "reserved_support_degraded",
+      "before": {
+        "cost": 0.37779076786793747,
+        "inliers": 126,
+        "cells": 6,
+        "eligible": true,
+        "reason": "accepted_support"
+      },
+      "candidate": {
+        "cost": 0.797601013283476,
+        "inliers": 105,
+        "cells": 4,
+        "eligible": true,
+        "reason": "accepted_support"
+      },
+      "certificate": {
+        "source_frame": 66,
+        "target_frame": 67,
+        "holdout_count": 136,
+        "objective_row_count": 490,
+        "map_revision": 53,
+        "geometry_revision": 42
+      }
+    },
+    "reason": "stereo_holdout_validation_rejected"
+  },
+  {
+    "frame": 74,
+    "applied": false,
+    "initial_cost": 185.35267823875293,
+    "final_cost": 15.621047337080896,
+    "evaluations": 30,
+    "solver_success": false,
+    "fixed_keyframes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "observation_components": 1,
+    "unsupported_local_cameras": [],
+    "image_pose_observability": {
+      "status": "observable",
+      "reason": null,
+      "scope": "original_image_world_chart_only",
+      "pose_columns": 24,
+      "rank": 24,
+      "nullity": 0,
+      "singular_values": [
+        9510.67602127305,
+        7133.429789320915,
+        6882.486195836787,
+        5774.2332707118985,
+        4398.75082727151,
+        3848.7489023971652,
+        1475.6395866344176,
+        1328.6308283298492,
+        1106.8475939256066,
+        983.4032882914254,
+        735.8698787598003,
+        241.9141983068814,
+        32.26606188481286,
+        18.366866709217916,
+        16.170072694854714,
+        15.842375182077335,
+        9.915908862810586,
+        8.88546354328489,
+        7.659118608078862,
+        5.444558416538252,
+        4.092232532554426,
+        3.4945045533957306,
+        1.527809724267493,
+        1.2270044418859525
+      ],
+      "tolerance": 1.7274477371656782e-09,
+      "per_point_rank_histogram": {
+        "3": 200
+      },
+      "active_row_count": 1418,
+      "elapsed_s": 0.05544039999949746
+    },
+    "solver_accuracy_requested": "precise",
+    "solver_accuracy_effective": "precise_lsmr",
+    "solver_inner_options": {
+      "atol": 1e-12,
+      "btol": 1e-12,
+      "maxiter": 624
+    },
+    "solver_jacobian_requested": "finite_difference",
+    "solver_jacobian_effective": "finite_difference",
+    "solver_jacobian_fallback_reason": null,
+    "held_out_observations": 44,
+    "held_out_initial_cost": 29.566707949585705,
+    "held_out_final_cost": 18.820636405381347,
+    "affected_initial_cost": 214.91938618833865,
+    "affected_final_cost": 34.441683742462246,
+    "optimized_landmarks": 200,
+    "anchor_propagated_single_view_landmarks": 2797,
+    "max_camera_translation_change": 0.32132656304082374,
+    "independent_stereo_motion_checks": 4,
+    "max_stereo_motion_translation_error_m": 0.22742303368314085,
+    "max_stereo_motion_rotation_error_deg": 0.1640761373608862,
+    "stereo_holdout_validation": {
+      "accepted": false,
+      "reason": "reserved_support_degraded",
+      "before": {
+        "cost": 0.21698350956873275,
+        "inliers": 126,
+        "cells": 7,
+        "eligible": true,
+        "reason": "accepted_support"
+      },
+      "candidate": {
+        "cost": 0.570720633296657,
+        "inliers": 115,
+        "cells": 6,
+        "eligible": true,
+        "reason": "accepted_support"
+      },
+      "certificate": {
+        "source_frame": 73,
+        "target_frame": 74,
+        "holdout_count": 136,
+        "objective_row_count": 480,
+        "map_revision": 60,
+        "geometry_revision": 48
+      }
+    },
+    "reason": "stereo_holdout_validation_rejected"
+  }
+]

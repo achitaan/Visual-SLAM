@@ -1,0 +1,105 @@
+{
+  "target": "Current-frame image keypoints/descriptors feed the unchanged custom metric SLAM; no trained pose/depth predictor.",
+  "baseline_eda": [
+    {
+      "sequence": "04",
+      "frames": 80,
+      "frame_coverage_complete": true,
+      "states": {
+        "tracking": 80
+      },
+      "feature_counts": {
+        "n": 80,
+        "min": 1500,
+        "median": 1500,
+        "max": 1501
+      },
+      "valid_stereo_depth_counts": {
+        "n": 80,
+        "min": 921,
+        "median": 992,
+        "max": 1109
+      },
+      "inlier_counts": {
+        "n": 80,
+        "min": 0,
+        "median": 131,
+        "max": 509
+      },
+      "metrics": {
+        "frames": 80,
+        "ate_alignment": "se3",
+        "alignment_scale": 1.0,
+        "ate_rmse_m": 0.0788969814594352,
+        "raw_ate_rmse_m": 0.296705855913963,
+        "segment_count": 1,
+        "translation_percent": 0.4115093426481621,
+        "rotation_deg_per_m": 0.004079078918350533
+      },
+      "online_metrics": {
+        "frames": 80,
+        "ate_alignment": "se3",
+        "alignment_scale": 1.0,
+        "ate_rmse_m": 0.07695280290334354,
+        "raw_ate_rmse_m": 0.3198090911424611,
+        "segment_count": 1,
+        "translation_percent": 0.43092155307364777,
+        "rotation_deg_per_m": 0.004138986050747127
+      }
+    },
+    {
+      "sequence": "01",
+      "frames": 350,
+      "frame_coverage_complete": true,
+      "states": {
+        "tracking": 350
+      },
+      "feature_counts": {
+        "n": 350,
+        "min": 1246,
+        "median": 1500,
+        "max": 1502
+      },
+      "valid_stereo_depth_counts": {
+        "n": 350,
+        "min": 500,
+        "median": 971,
+        "max": 1179
+      },
+      "inlier_counts": {
+        "n": 350,
+        "min": 0,
+        "median": 86,
+        "max": 428
+      },
+      "metrics": {
+        "frames": 350,
+        "ate_alignment": "se3",
+        "alignment_scale": 1.0,
+        "ate_rmse_m": 7.226751736106373,
+        "raw_ate_rmse_m": 23.139133569194378,
+        "segment_count": 140,
+        "translation_percent": 4.368836721600409,
+        "rotation_deg_per_m": 0.009795564408481295
+      },
+      "online_metrics": {
+        "frames": 350,
+        "ate_alignment": "se3",
+        "alignment_scale": 1.0,
+        "ate_rmse_m": 7.240053880115548,
+        "raw_ate_rmse_m": 23.14051373481234,
+        "segment_count": 140,
+        "translation_percent": 4.361581641032548,
+        "rotation_deg_per_m": 0.00976702217924064
+      }
+    }
+  ],
+  "missingness": "Both declared prefixes have all original frames; no input-read failure in controls. Pixel arrays and stereo calibration are checked in existing reader/geometry gates.",
+  "pretraining": "Official frozen XFeat weights, upstream documents MegaDepth+COCO20k. No training or target-derived normalization on KITTI. Full pretraining image overlap cannot be independently ruled out.",
+  "split": "01 and04 are development sequences already inspected. Reserve a different sequence for generalization if a candidate passes; no random frame split. No untouched-data or production-readiness claim from screens.",
+  "metrics": "SE3 aligned and raw ATE plus metric segment drift and RPE assess geometry; losses/held intervals and complete frame coverage assess robustness; uncached whole-case and publication latency assess speed. Fixed stereo scale.",
+  "uncertainty": "One-seed screen is exploratory, not statistical evidence. Repeat seeds and timing variability before promotion; frames are not independent replicates.",
+  "prediction_chain": "Dataset PNG/calibration -> per-current-image frozen XFeat -> original independent stereo image verification and correspondence contracts -> own tracking/mapping/BA -> evaluator-only ground truth after shutdown. No model deployment or online adaptation.",
+  "source_commit": "e92685f57f8318b18725c5c8c0bd28c7fe188d9a",
+  "weights_sha256": "0f5187fd7bedd26c7fe6acc9685444493a165a35ecc087b33c2db3627f3ea10b"
+}

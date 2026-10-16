@@ -1,0 +1,364 @@
+{
+  "capture_seconds": 54.30814730000566,
+  "capture_exact": {
+    "poses.txt": true,
+    "online-poses.txt": true,
+    "sparse.ply": true
+  },
+  "cases": [
+    {
+      "frame": 20,
+      "first_shape": [
+        1042,
+        128
+      ],
+      "second_shape": [
+        1501,
+        128
+      ],
+      "landmark_groups": 790,
+      "same_LM_nearest_two_queries": 69,
+      "row_ratio_rejected_same_LM_queries": 60,
+      "accepted_pairs": 103,
+      "operand_sha256": "587e5658c96bfba587ee7b9d0bdc885517e662530d1398de79266a978d5f7003",
+      "all_arms_exact_CPU": true,
+      "arms": {
+        "original": {
+          "first_call_warm_context_ms": 32.745900010922924,
+          "samples_ms": [
+            29.595600004540756,
+            16.216499992879108,
+            5.892399989534169,
+            5.0063999951817095,
+            4.4861999922432005,
+            5.789699993329123,
+            6.248300021979958,
+            5.930200015427545
+          ],
+          "median_ms": 5.911300002480857,
+          "p95_ms": 24.912915000459172,
+          "CPU_recheck_rows": 189,
+          "CPU_recheck_batches": 36,
+          "certified_rejected_rows": 0,
+          "torch_allocated_peak_mb": 22.6904296875,
+          "torch_reserved_peak_mb": 44.0
+        },
+        "tiles": {
+          "first_call_warm_context_ms": 40.72020002058707,
+          "samples_ms": [
+            26.731599995400757,
+            27.17709998250939,
+            5.188700015423819,
+            5.8031000080518425,
+            5.802400002721697,
+            4.361700004665181,
+            5.9640000108629465,
+            5.930600018473342
+          ],
+          "median_ms": 5.866850013262592,
+          "p95_ms": 27.021174987021368,
+          "CPU_recheck_rows": 189,
+          "CPU_recheck_batches": 36,
+          "certified_rejected_rows": 0,
+          "torch_allocated_peak_mb": 22.6904296875,
+          "torch_reserved_peak_mb": 44.0
+        },
+        "certified": {
+          "first_call_warm_context_ms": 30.61729998444207,
+          "samples_ms": [
+            28.969800012419,
+            29.189499997301027,
+            4.856900020968169,
+            4.917000012937933,
+            4.710400011390448,
+            4.091200011316687,
+            4.346800007624552,
+            5.408800003351644
+          ],
+          "median_ms": 4.886950016953051,
+          "p95_ms": 29.112605002592318,
+          "CPU_recheck_rows": 9,
+          "CPU_recheck_batches": 9,
+          "certified_rejected_rows": 180,
+          "torch_allocated_peak_mb": 22.6904296875,
+          "torch_reserved_peak_mb": 44.0
+        },
+        "both": {
+          "first_call_warm_context_ms": 27.04380001523532,
+          "samples_ms": [
+            26.791299984324723,
+            5.1472999912220985,
+            7.064699981128797,
+            5.48340001842007,
+            4.01659999624826,
+            3.860199998598546,
+            4.807199991773814,
+            6.104000000050291
+          ],
+          "median_ms": 5.315350004821084,
+          "p95_ms": 19.88698998320614,
+          "CPU_recheck_rows": 9,
+          "CPU_recheck_batches": 9,
+          "certified_rejected_rows": 180,
+          "torch_allocated_peak_mb": 22.6904296875,
+          "torch_reserved_peak_mb": 44.0
+        }
+      }
+    },
+    {
+      "frame": 40,
+      "first_shape": [
+        1600,
+        128
+      ],
+      "second_shape": [
+        1500,
+        128
+      ],
+      "landmark_groups": 1208,
+      "same_LM_nearest_two_queries": 46,
+      "row_ratio_rejected_same_LM_queries": 38,
+      "accepted_pairs": 137,
+      "operand_sha256": "3fb781a4cf0e89cdb5cc57259516d5027ea87582fa75f33c14d3fd154ae00eb2",
+      "all_arms_exact_CPU": true,
+      "arms": {
+        "original": {
+          "first_call_warm_context_ms": 7.950900006107986,
+          "samples_ms": [
+            10.621800000080839,
+            6.5814999979920685,
+            7.624799996847287,
+            8.296799991512671,
+            7.625500002177432,
+            8.395400014705956,
+            7.533399999374524,
+            7.570200017653406
+          ],
+          "median_ms": 7.6251499995123595,
+          "p95_ms": 9.842560005199628,
+          "CPU_recheck_rows": 369,
+          "CPU_recheck_batches": 36,
+          "certified_rejected_rows": 0,
+          "torch_allocated_peak_mb": 22.6904296875,
+          "torch_reserved_peak_mb": 44.0
+        },
+        "tiles": {
+          "first_call_warm_context_ms": 7.817100005922839,
+          "samples_ms": [
+            7.517899997765198,
+            7.551000016974285,
+            6.4242999942507595,
+            7.233799988171086,
+            10.185499995714054,
+            7.274600007804111,
+            6.570800003828481,
+            7.363800017628819
+          ],
+          "median_ms": 7.319200012716465,
+          "p95_ms": 9.263425003155133,
+          "CPU_recheck_rows": 369,
+          "CPU_recheck_batches": 36,
+          "certified_rejected_rows": 0,
+          "torch_allocated_peak_mb": 22.6904296875,
+          "torch_reserved_peak_mb": 44.0
+        },
+        "certified": {
+          "first_call_warm_context_ms": 7.267399982083589,
+          "samples_ms": [
+            6.246299977647141,
+            6.082300009438768,
+            6.33079998078756,
+            7.76359997689724,
+            5.8367999736219645,
+            5.986200005281717,
+            6.024700007401407,
+            6.81839999742806
+          ],
+          "median_ms": 6.164299993542954,
+          "p95_ms": 7.432779984083026,
+          "CPU_recheck_rows": 45,
+          "CPU_recheck_batches": 27,
+          "certified_rejected_rows": 324,
+          "torch_allocated_peak_mb": 22.6904296875,
+          "torch_reserved_peak_mb": 44.0
+        },
+        "both": {
+          "first_call_warm_context_ms": 6.018899992341176,
+          "samples_ms": [
+            5.868800013558939,
+            6.024599977536127,
+            6.264800002099946,
+            6.510700011858717,
+            6.1836000240873545,
+            7.209800009150058,
+            5.443999980343506,
+            6.417900003725663
+          ],
+          "median_ms": 6.22420001309365,
+          "p95_ms": 6.9651150100980885,
+          "CPU_recheck_rows": 45,
+          "CPU_recheck_batches": 27,
+          "certified_rejected_rows": 324,
+          "torch_allocated_peak_mb": 22.6904296875,
+          "torch_reserved_peak_mb": 44.0
+        }
+      }
+    },
+    {
+      "frame": 70,
+      "first_shape": [
+        1816,
+        128
+      ],
+      "second_shape": [
+        1500,
+        128
+      ],
+      "landmark_groups": 1403,
+      "same_LM_nearest_two_queries": 67,
+      "row_ratio_rejected_same_LM_queries": 53,
+      "accepted_pairs": 215,
+      "operand_sha256": "6090c7e150c3c251ac482a6ba0e7286da2a27b14dee82a6e62c510e184024507",
+      "all_arms_exact_CPU": true,
+      "arms": {
+        "original": {
+          "first_call_warm_context_ms": 7.993100007297471,
+          "samples_ms": [
+            7.757400016998872,
+            7.7037999872118235,
+            7.425200019497424,
+            6.196599977556616,
+            6.329800002276897,
+            7.432599988533184,
+            6.095099990488961,
+            6.380999984685332
+          ],
+          "median_ms": 6.903100002091378,
+          "p95_ms": 7.738640006573405,
+          "CPU_recheck_rows": 414,
+          "CPU_recheck_batches": 36,
+          "certified_rejected_rows": 0,
+          "torch_allocated_peak_mb": 22.6904296875,
+          "torch_reserved_peak_mb": 44.0
+        },
+        "tiles": {
+          "first_call_warm_context_ms": 7.311299996217713,
+          "samples_ms": [
+            7.762699999148026,
+            7.808299997122958,
+            6.62569998530671,
+            6.344000023091212,
+            6.577399995876476,
+            6.354800018016249,
+            6.583300011698157,
+            6.625499983783811
+          ],
+          "median_ms": 6.604399997740984,
+          "p95_ms": 7.792339997831732,
+          "CPU_recheck_rows": 414,
+          "CPU_recheck_batches": 36,
+          "certified_rejected_rows": 0,
+          "torch_allocated_peak_mb": 22.6904296875,
+          "torch_reserved_peak_mb": 44.0
+        },
+        "certified": {
+          "first_call_warm_context_ms": 6.883399997605011,
+          "samples_ms": [
+            6.322600005660206,
+            6.31019999855198,
+            5.546800006413832,
+            5.2986000082455575,
+            5.344400007743388,
+            5.643000011332333,
+            5.675699998391792,
+            6.587000010767952
+          ],
+          "median_ms": 5.659350004862063,
+          "p95_ms": 6.494460008980241,
+          "CPU_recheck_rows": 90,
+          "CPU_recheck_batches": 18,
+          "certified_rejected_rows": 324,
+          "torch_allocated_peak_mb": 22.6904296875,
+          "torch_reserved_peak_mb": 44.0
+        },
+        "both": {
+          "first_call_warm_context_ms": 6.506999983685091,
+          "samples_ms": [
+            6.389199988916516,
+            6.552399980137125,
+            6.156699993880466,
+            5.494199984241277,
+            5.501100007677451,
+            6.164799997350201,
+            6.428099994082004,
+            5.87749999249354
+          ],
+          "median_ms": 6.160749995615333,
+          "p95_ms": 6.508894985017832,
+          "CPU_recheck_rows": 90,
+          "CPU_recheck_batches": 18,
+          "certified_rejected_rows": 324,
+          "torch_allocated_peak_mb": 22.6904296875,
+          "torch_reserved_peak_mb": 44.0
+        }
+      }
+    }
+  ],
+  "source_unchanged": true,
+  "source": {
+    "bundle_diagnostics.py": "d83cda819356ad57b3e4db6d03425e8648a5b0f3b7afac66d692b44ce392329b",
+    "bundle_gauge.py": "1baee03cafaa68b3c41a8e773467e79a83d4586547d0092d286e31d1b8ed6885",
+    "bundle_jacobian.py": "dee0a69fb4cc96a5a93b6e080d2cd5942938786a05a56b97a37fcc62fbe773a1",
+    "bundle_selection.py": "3e6421cfc72d75cf6e0428c39b5a6b98cf5c59989a3fe3ccb52ceee9eeb44a35",
+    "bundle_solver.py": "6a979caf2c72b27a5ace449c915d977c9643998b6becbd292a8581422ff63738",
+    "bundle_worker.py": "b37475b1a4ea80271f2fb886d9fa7b8f1dd879c28384d8e73b9e7b7b576d6fe7",
+    "CameraCalib.py": "708a3f97895f7ff9371866d0fa217e717e7b049695229941202a7b5d5c07dd70",
+    "config.py": "0c363b09e433fb361c575bd70dc7a71e53cf06b3ed34bdc85f431778ae01f2e3",
+    "descriptor_matching.py": "9d4cc8fffb486e1bec6c8d6e59d1edf83b1ac29bf68ad42f0d5512543408a2a9",
+    "descriptor_tiles.py": "56d19588b65a4a3ef7ca91a917d729bc1b5beeafcca3dd14296db950c58ae20e",
+    "euroc.py": "aa63bfa8ab58be1fe779172e9f518141789030360cb56641310e802bfb2d04f9",
+    "euroc_metrics.py": "81207aaeb00531d13b5a92be78c72db1cd1d8f34147fce0dfc4b0a4c298448c3",
+    "eval_kitti.py": "c1a1f9cd191e23823b29a84f8986520d128d63aa1455093cf20f7da93edb1b24",
+    "eval_pose_graph.py": "dbc7fee233a34e4ac26b5444b6dc33b961e454350806a7b1998fc5cf8729e10d",
+    "feature_cache.py": "ed5197838331bcfe3118fc0bfcaf14ee8b6a114eeb0ec4cf5240cb6367366ae2",
+    "image_sequence.py": "e22fc1df133a9582679f852f098180fb9db7817593ff891fc39765e413504527",
+    "keyframe_index.py": "4af8e0a254f8a36f0d32a2f8d2a4272fd3390526abbf5c44b1c0a504055adf63",
+    "keyframe_retrieval.py": "b307ac24d2a6a429726a5913eba94321f656008f4a5af55673f12867c80554e8",
+    "kitti.py": "7079d1d68d11820e2404008e4787e724149ee1e4b80c20f4ef781810296a6917",
+    "live_loops.py": "34eee7d85cfd1e68db75592a7575989e6e1d5f58551e52fd1cc7d0dcde32e194",
+    "local_bundle.py": "e682dffdc112d26bbe998a406337c28ad05385393bcb1cb587b122582304786c",
+    "LoopClosure.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "loop_geometry.py": "a35d29df709dc401c54ddb236c0042bbb96efec55b77c909a0ea1972fdceceb6",
+    "main.py": "645747ac3911718e7d6e829db21e18a257c97a5284074c1d5c28bd4a2b0dfc63",
+    "map.py": "b18e602f50958dd18b05d2ad7d1957010a691490fe16bb30b537bcafbe683b5a",
+    "mapping_geometry.py": "7206f1474cc995d04990ca7a62f7c6f21d4016db9d8a0944d7e0b6d750ed5413",
+    "metrics.py": "bbe036ecaf6f7639156c4095e3e8a256374a3c9c555b3207c062bcb57b02f71b",
+    "owned_observation.py": "a54f9d3ba87f6de3998a9a10511429a0ac95797e65aca41c575f88978f80083b",
+    "performance.py": "5c74e4298a3409962c28736689fcef1d64b2baf20b7b8565698a6f24c481da64",
+    "pose_graph.py": "868e106c61dbcc3d46b891a49475871abc485204a172363b6df3eb2726871b8c",
+    "pose_observability.py": "ed3f1240c6a05b33d57d95e1ff71034796bea5945b9a64cc21d2f187b566e052",
+    "reconstruction.py": "93926241c60f2c78fcc638fe2f01dc836e1ac7c73bc3f1b092827ff841ea53f3",
+    "shared_slam.py": "65401b2e83de7af2810f6b277de3838c767e1dbe7abb0545ca2bd0b982a71560",
+    "SLAM.py": "7ff290fa4d6317ab1c29658a4ac0cc313fa4a6973e06bb956d95645ef35e5bb6",
+    "slam_backend.py": "f438ba11ec7f081d4f33ea0040169116f4d2c10df97e0415c1694c72e60f08a0",
+    "slam_state.py": "3f46300f48b6a8e590192a799657fad3ac2d2ebe84e433b4397264fb8d1ac471",
+    "stage_profile.py": "419b3a635df657c0190c7628ea7b50cb0a4cf3f266ba432d1059885ec1605c17",
+    "StereoVisualOdometry.py": "60fcf475d952af8a6d2e575ac916c9f8665feef5d9d4789e71f0538ab0387988",
+    "stereo_bundle_validation.py": "4cf7ccc12e6c39709beb13f280e2edfca2b5e5e099ccb7b73136234f7bdffb00",
+    "stereo_depth.py": "ea91b05a94a22d37a3f61fe269a6e274bf9d1774d2393cefee9d4fb2fcf64f92",
+    "stereo_depth_accelerated.py": "f767d9033cc00e2cb5d60feaf610b5401945528626aff3947ed16de465f95d8b",
+    "stereo_depth_reuse.py": "6fde7d3bb4b89dace405e61f2dae98cec82527bf59e2702c29ec2f44fa16c085",
+    "stereo_pose_arbitration.py": "ac88c2d1acadb3219a08e906a0a72f4db40d2448ccd3eab578eb0f1fdc347a75",
+    "stereo_training_factors.py": "a84c5cfaad2600b0e39d283f66742544a87475b4388e6795af8e0dd11bd3ca98",
+    "stereo_two_view_bundle.py": "839d1569b129eade5da4d403c452f6715dcee09e848ef438db00fb2e6176924c",
+    "telemetry.py": "438a4c8d14f293b3e9591c08bb1e61477b30a72ec3c49d660fa7f2f17d255328",
+    "tracking_diagnostics.py": "ef7063efe1a2211d3c544e2fe012d5c4795439ef8d4df7465842dbc647cdfeea",
+    "VisualOdometry.py": "bfb9b2b9b85569b521589d8c8a7e42b17247454effb4728fa41e8fbe6d599739",
+    "__init__.py": "408f77bfe9253dd4f17ec413680c67fdbb0009c40b3c874acb2f9b4ac0965478"
+  },
+  "wrapper_sha256": "4c0bfd0b2ad7340456e279768c273f48ba2711ad9f7662c17fa297fc06160101",
+  "elapsed_s": 56.343731100001605,
+  "timing_kind": "cached mapper operands; full matching callbacks include CPU checks,transfers,synchronization. Capture replay is diagnostic only.",
+  "cold_limit": "First-call timings are in an already warm CUDA context,not library/process cold start.",
+  "memory_limit": "Torch pool peaks share one process;reserved pool is not reset between arms. No CuPy is loaded."
+}

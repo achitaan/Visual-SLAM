@@ -1,0 +1,30 @@
+{
+  "repository": "https://github.com/verlab/accelerated_features",
+  "commit": "e92685f57f8318b18725c5c8c0bd28c7fe188d9a",
+  "files": {
+    "modules/xfeat.py": {
+      "sha256": "385ccd31d095b0d4176b04e982088b85321b11ade4324f83b097ee6524f2a6e7",
+      "bytes": 13472
+    },
+    "modules/model.py": {
+      "sha256": "d9a665f18fcea5eaf3e278925e1a92103afcba9051e05b2334f3daa29f411964",
+      "bytes": 4542
+    },
+    "modules/interpolator.py": {
+      "sha256": "d63a6163eb6fff81e8720231f62537a42a69fccb44dc8851b04de5115daab4da",
+      "bytes": 1175
+    },
+    "LICENSE": {
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    "requirements.txt": {
+      "sha256": "a2e3f506b40a43e978f72e9be482dd10de1c46d1e837a9d7e19fa7c0916303ae",
+      "bytes": 75
+    },
+    "README.md": {
+      "sha256": "9f05c442c4ef0ced48deefb51307f65e8d14f72b14fb3fd65e8f75bfd3e321a5",
+      "bytes": 16588
+    }
+  }
+}

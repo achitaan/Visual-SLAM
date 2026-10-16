@@ -1,0 +1,285 @@
+{
+  "sequence": "01",
+  "dataset": "kitti",
+  "frames": 350,
+  "stereo": true,
+  "translation_scale": "metric",
+  "states": {
+    "tracking": 242,
+    "relocalized": 1,
+    "lost": 107
+  },
+  "lost_frames": 107,
+  "initializing_frames": 0,
+  "relocalized_frames": 1,
+  "initialization_frame": 0,
+  "keyframes": 72,
+  "landmarks": 56191,
+  "elapsed_s": 344.522068899998,
+  "processing_fps": 1.0159000876707032,
+  "peak_memory_mb": 918.21484375,
+  "loops": 0,
+  "loop_events": [],
+  "configuration": {
+    "features": 1500,
+    "min_inliers": 15,
+    "keyframe_interval": 10,
+    "max_landmarks": 2000,
+    "bundle_window": 5,
+    "bundle_enabled": true,
+    "loop_mode": "off",
+    "retrieval_candidates": 8,
+    "stereo_feature_contrast_threshold": 0.02,
+    "stereo_depth_policy": "verified_fallback",
+    "stereo_map_depth_policy": "verified",
+    "stereo_map_frontend_seed_fallback": false,
+    "stereo_pose_arbitration": true,
+    "stereo_descriptor_association_retry": true,
+    "stereo_raw_reference_retry": true,
+    "stereo_owned_image_bundle": false,
+    "stereo_source_history_bundle": false,
+    "stereo_retained_source_observations": false,
+    "stereo_mapping_observation_retention": false,
+    "stereo_two_view_refinement": false,
+    "stereo_two_view_solver": "sparse_lsmr",
+    "stereo_physical_match_pool": false,
+    "bundle_solver_accuracy": "precise",
+    "bundle_landmark_policy": "bounded_fixed",
+    "bundle_jacobian": "finite_difference",
+    "bundle_selection": "recent",
+    "bundle_max_residual_rows": 6000,
+    "bundle_execution": "synchronous",
+    "stereo_bundle_gauge_mode": "veto",
+    "stereo_bundle_holdout_guard": false,
+    "stereo_verified_reference_retry": true,
+    "feature_backend": "orb"
+  },
+  "features": 1500,
+  "bundle_solver_accuracy": "precise",
+  "stereo_owned_image_bundle": false,
+  "stereo_source_history_bundle": false,
+  "stereo_retained_source_observations": false,
+  "stereo_mapping_observation_retention": false,
+  "stereo_descriptor_association_retry": true,
+  "stereo_physical_match_pool": false,
+  "coverage": "partial",
+  "ground_truth_used_for_estimation": false,
+  "export_images_requested": false,
+  "source_sha256": {
+    "bundle_diagnostics.py": "d83cda819356ad57b3e4db6d03425e8648a5b0f3b7afac66d692b44ce392329b",
+    "bundle_gauge.py": "1baee03cafaa68b3c41a8e773467e79a83d4586547d0092d286e31d1b8ed6885",
+    "bundle_jacobian.py": "dee0a69fb4cc96a5a93b6e080d2cd5942938786a05a56b97a37fcc62fbe773a1",
+    "bundle_selection.py": "3e6421cfc72d75cf6e0428c39b5a6b98cf5c59989a3fe3ccb52ceee9eeb44a35",
+    "bundle_solver.py": "6a979caf2c72b27a5ace449c915d977c9643998b6becbd292a8581422ff63738",
+    "bundle_worker.py": "b37475b1a4ea80271f2fb886d9fa7b8f1dd879c28384d8e73b9e7b7b576d6fe7",
+    "CameraCalib.py": "708a3f97895f7ff9371866d0fa217e717e7b049695229941202a7b5d5c07dd70",
+    "config.py": "0c363b09e433fb361c575bd70dc7a71e53cf06b3ed34bdc85f431778ae01f2e3",
+    "descriptor_matching.py": "ee8264a2e2bcb8da97f62ecbe08a197956cc0ad38b0f8d8ee51513f552c3ce3f",
+    "euroc.py": "aa63bfa8ab58be1fe779172e9f518141789030360cb56641310e802bfb2d04f9",
+    "euroc_metrics.py": "81207aaeb00531d13b5a92be78c72db1cd1d8f34147fce0dfc4b0a4c298448c3",
+    "eval_kitti.py": "c1a1f9cd191e23823b29a84f8986520d128d63aa1455093cf20f7da93edb1b24",
+    "eval_pose_graph.py": "dbc7fee233a34e4ac26b5444b6dc33b961e454350806a7b1998fc5cf8729e10d",
+    "feature_cache.py": "0a31107a4c6192c2a352637cd9631da2f51fcdd708d1b746e3859f4344ec10ae",
+    "image_sequence.py": "e22fc1df133a9582679f852f098180fb9db7817593ff891fc39765e413504527",
+    "keyframe_index.py": "4af8e0a254f8a36f0d32a2f8d2a4272fd3390526abbf5c44b1c0a504055adf63",
+    "keyframe_retrieval.py": "0289caea3ef57c55272c0279159a3224b7fe9796e336858411e7945f998ee1dd",
+    "kitti.py": "7079d1d68d11820e2404008e4787e724149ee1e4b80c20f4ef781810296a6917",
+    "live_loops.py": "34eee7d85cfd1e68db75592a7575989e6e1d5f58551e52fd1cc7d0dcde32e194",
+    "local_bundle.py": "e682dffdc112d26bbe998a406337c28ad05385393bcb1cb587b122582304786c",
+    "LoopClosure.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "loop_geometry.py": "a35d29df709dc401c54ddb236c0042bbb96efec55b77c909a0ea1972fdceceb6",
+    "main.py": "8ddac22f8dc1d97a84c646c020241410d12315477767ad7b37ac30e2f44fd72a",
+    "map.py": "b18e602f50958dd18b05d2ad7d1957010a691490fe16bb30b537bcafbe683b5a",
+    "mapping_geometry.py": "7206f1474cc995d04990ca7a62f7c6f21d4016db9d8a0944d7e0b6d750ed5413",
+    "metrics.py": "bbe036ecaf6f7639156c4095e3e8a256374a3c9c555b3207c062bcb57b02f71b",
+    "owned_observation.py": "a54f9d3ba87f6de3998a9a10511429a0ac95797e65aca41c575f88978f80083b",
+    "performance.py": "3dcf242993b73c1ea3cb5a6f1f8b820841eda03993696a4eb9e8182a3d0026cc",
+    "pose_graph.py": "868e106c61dbcc3d46b891a49475871abc485204a172363b6df3eb2726871b8c",
+    "pose_observability.py": "ed3f1240c6a05b33d57d95e1ff71034796bea5945b9a64cc21d2f187b566e052",
+    "reconstruction.py": "93926241c60f2c78fcc638fe2f01dc836e1ac7c73bc3f1b092827ff841ea53f3",
+    "shared_slam.py": "239b5d2a39e97bb3c00d09de54180b1609049c264055860a79f9d0310e22bdf7",
+    "SLAM.py": "7ff290fa4d6317ab1c29658a4ac0cc313fa4a6973e06bb956d95645ef35e5bb6",
+    "slam_backend.py": "f438ba11ec7f081d4f33ea0040169116f4d2c10df97e0415c1694c72e60f08a0",
+    "slam_state.py": "3f46300f48b6a8e590192a799657fad3ac2d2ebe84e433b4397264fb8d1ac471",
+    "stage_profile.py": "419b3a635df657c0190c7628ea7b50cb0a4cf3f266ba432d1059885ec1605c17",
+    "StereoVisualOdometry.py": "60fcf475d952af8a6d2e575ac916c9f8665feef5d9d4789e71f0538ab0387988",
+    "stereo_bundle_validation.py": "4cf7ccc12e6c39709beb13f280e2edfca2b5e5e099ccb7b73136234f7bdffb00",
+    "stereo_depth.py": "ea91b05a94a22d37a3f61fe269a6e274bf9d1774d2393cefee9d4fb2fcf64f92",
+    "stereo_depth_accelerated.py": "f767d9033cc00e2cb5d60feaf610b5401945528626aff3947ed16de465f95d8b",
+    "stereo_pose_arbitration.py": "ac88c2d1acadb3219a08e906a0a72f4db40d2448ccd3eab578eb0f1fdc347a75",
+    "stereo_training_factors.py": "a84c5cfaad2600b0e39d283f66742544a87475b4388e6795af8e0dd11bd3ca98",
+    "stereo_two_view_bundle.py": "839d1569b129eade5da4d403c452f6715dcee09e848ef438db00fb2e6176924c",
+    "telemetry.py": "438a4c8d14f293b3e9591c08bb1e61477b30a72ec3c49d660fa7f2f17d255328",
+    "tracking_diagnostics.py": "ef7063efe1a2211d3c544e2fe012d5c4795439ef8d4df7465842dbc647cdfeea",
+    "VisualOdometry.py": "bfb9b2b9b85569b521589d8c8a7e42b17247454effb4728fa41e8fbe6d599739",
+    "__init__.py": "408f77bfe9253dd4f17ec413680c67fdbb0009c40b3c874acb2f9b4ac0965478"
+  },
+  "evaluator_sha256": "0dcfe6873dc7008746911835d331e6af322c52d106b91588ac06047083eaad6b",
+  "stage_timings": {
+    "image_loading": {
+      "calls": 350,
+      "inclusive_seconds": 2.716084999643499
+    },
+    "stereo_depth_verification": {
+      "calls": 524,
+      "inclusive_seconds": 2.11246600036975
+    },
+    "_extract": {
+      "calls": 350,
+      "inclusive_seconds": 45.892912499868544
+    },
+    "stereo_map_depth_verification": {
+      "calls": 112,
+      "inclusive_seconds": 24.883176000061212
+    },
+    "_keyframe": {
+      "calls": 72,
+      "inclusive_seconds": 31.703320700093172
+    },
+    "matching": {
+      "calls": 2062,
+      "inclusive_seconds": 128.97891689909738
+    },
+    "stereo_pose_arbitration_fit": {
+      "calls": 242,
+      "inclusive_seconds": 2.3712200002919417
+    },
+    "_track": {
+      "calls": 362,
+      "inclusive_seconds": 66.95954119978705
+    },
+    "stereo_pose_full_supported_fallback_fit": {
+      "calls": 17,
+      "inclusive_seconds": 0.24902819993440062
+    },
+    "_keyframe_stereo_reference": {
+      "calls": 215,
+      "inclusive_seconds": 41.25323959990055
+    },
+    "local_bundle": {
+      "calls": 70,
+      "inclusive_seconds": 49.485726199898636
+    },
+    "stereo_pose_raw_supported_retry_fit": {
+      "calls": 4,
+      "inclusive_seconds": 0.026156700012506917
+    },
+    "verified_reference_retry_matching": {
+      "calls": 1,
+      "inclusive_seconds": 0.025633900018874556
+    },
+    "_relocalize": {
+      "calls": 107,
+      "inclusive_seconds": 76.99533479977981
+    }
+  },
+  "pose_latency": {
+    "convention": "Serial input-read start to immutable pose publication; no sensor-rate replay",
+    "frames": 350,
+    "publication_ms": {
+      "p50": 752.9303000046639,
+      "p95": 2213.4927550010616,
+      "p99": 2506.5727970009902
+    },
+    "tracking_ms": {
+      "p50": 745.4239500075346,
+      "p95": 2206.678100003046,
+      "p99": 2499.4325209982344
+    }
+  },
+  "stage_timing_semantics": "Inclusive timings; nested stages overlap",
+  "performance_configuration": {
+    "retrieval": "current",
+    "matching_backend": "cuda",
+    "cpu_optimizations": true,
+    "profile": false,
+    "compact_ownership": false,
+    "fast_supported_rows": true
+  },
+  "random_seed": 0,
+  "matching_backend": {
+    "requested": "cuda",
+    "cuda_available": true,
+    "fallback_reason": null,
+    "python_version": "3.12.14",
+    "pytorch_version": "2.7.1+cu126",
+    "cuda_runtime_version": "12.6",
+    "cuda_device_index": 0,
+    "cuda_device_name": "NVIDIA GeForce GTX 1660 SUPER",
+    "cuda_device_capability": [
+      7,
+      5
+    ],
+    "cuda_calls": 0,
+    "cpu_calls": 2062,
+    "ambiguous_rows_on_cpu": 0,
+    "auto_decisions": {},
+    "peak_cuda_allocated_mb": 0.00048828125,
+    "peak_cuda_reserved_mb": 2.0
+  },
+  "opencv_threads": 1,
+  "diagnostic_overrides": {
+    "disable_bundle": false,
+    "loop_mode": "off"
+  },
+  "wall_budget_seconds": 1620.0000000000002,
+  "feature_cache": {
+    "enabled": false
+  },
+  "bundle_diagnostics": {
+    "enabled": false,
+    "selected_frames": []
+  },
+  "bundle_diagnostic_errors": [],
+  "tracking_diagnostics": {
+    "enabled": false,
+    "selected_frames": []
+  },
+  "tracking_diagnostic_errors": [],
+  "interruption": null,
+  "telemetry": {
+    "enabled": false
+  },
+  "storage_guard": {
+    "minimum_free_mb": 1536,
+    "interruption": null
+  },
+  "input_source": "local_images",
+  "initialization_elapsed_s": 0.7504819000023417,
+  "status": "completed_with_tracking_loss",
+  "lost_intervals": [
+    {
+      "first_frame": 243,
+      "last_frame": 349,
+      "recovered": false
+    }
+  ],
+  "median_tracking_reprojection_px": 0.6871649985924331,
+  "bundle_adjustments_applied": 44,
+  "trajectory_exports": {
+    "online": "online-poses.txt",
+    "corrected": "poses.txt"
+  },
+  "online_trajectory_definition": "Pose emitted after each process call, before later-frame or shutdown corrections; held frames included",
+  "metrics": {
+    "frames": 350,
+    "ate_alignment": "se3",
+    "alignment_scale": 1.0,
+    "ate_rmse_m": 103.3522269219636,
+    "raw_ate_rmse_m": 126.31615427442979,
+    "segment_count": 140,
+    "translation_percent": 36.589846055974974,
+    "rotation_deg_per_m": 0.010096778844534514
+  },
+  "online_metrics": {
+    "frames": 350,
+    "ate_alignment": "se3",
+    "alignment_scale": 1.0,
+    "ate_rmse_m": 103.36361289138753,
+    "raw_ate_rmse_m": 126.3157811323049,
+    "segment_count": 140,
+    "translation_percent": 36.58738779002604,
+    "rotation_deg_per_m": 0.010050187115359608
+  },
+  "total_wall_seconds": 349.73081770000863
+}

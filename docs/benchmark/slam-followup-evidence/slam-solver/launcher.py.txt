@@ -1,0 +1,79 @@
+"""Serial campaign launcher using the repository's existing owned runner."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+REPO = ROOT / '.worktrees/slam-solver'
+OUT = ROOT / 'results/slam-solver-20261016'
+PYTHON = Path('C:/Users/Achita/.codex/worktrees/e824/VSLAM/.venv-performance-gpu/Scripts/python.exe')
+sys.path.insert(0, str(REPO / 'scripts'))
+from run_development_tests import run_owned
+
+def dump(path, data):
+    path.write_text(json.dumps(data, indent=2), encoding='utf-8')
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--repo', type=Path, default=REPO)
+    parser.add_argument('cases', nargs='+', help='arm:sequence:frames:seed')
+    args = parser.parse_args()
+    ledger_path = OUT / 'runs.json'
+    ledger = json.loads(ledger_path.read_text()) if ledger_path.exists() else []
+    env = dict(os.environ, OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1', OMP_NUM_THREADS='1')
+    for spec in args.cases:
+        arm, sequence, frames, seed = spec.split(':')
+        name = f'{arm}-{sequence}-{frames}-s{seed}'
+        output = OUT / name
+        if output.exists() or any(r['name'] == name for r in ledger):
+            raise RuntimeError(f'Existing run is preserved: {name}')
+        spent = json.loads((OUT / 'protocol.json').read_text())['resource_limits']['previously_spent_s'] + sum(r.get('elapsed_s', 0) for r in ledger)
+        remaining = 14400 - spent
+        estimate = (int(frames) * (2.2 if sequence == '01' else 1.2) + 40)
+        if remaining < estimate + 60:
+            raise RuntimeError(f'Budget admission failed: {remaining:.1f}s remaining, {estimate:.1f}s forecast')
+        artifacts = sum(p.stat().st_size for folder in (OUT, ROOT / 'results/slam-next-20261016') for p in folder.rglob('*') if p.is_file())
+        if artifacts + 250 * 1024**2 > 2 * 1024**3 or shutil.disk_usage(OUT).free < 1536 * 1024**2 + 250 * 1024**2:
+            raise RuntimeError('Storage admission failed; preserve all prior artifacts')
+        command = [str(PYTHON), '-B', '-u', str(args.repo / 'scripts/evaluate_shared_slam.py'),
+            '--data-root', str(ROOT / '.datasets/shared-kitti'),
+            '--poses-root', str(ROOT / 'results/benchmark-batch/reference/poses'),
+            '--sequence', sequence, '--seed', seed, '--stereo', '--loop-mode', 'off',
+            '--features', '1500', '--matching-backend', 'cuda', '--opencv-threads', '1',
+            '--stereo-depth-policy', 'verified_fallback', '--stereo-pose-arbitration',
+            '--stereo-raw-reference-retry', '--stereo-verified-reference-retry',
+            '--stereo-descriptor-association-retry', '--stereo-map-depth-policy', 'verified',
+            '--bundle-solver-accuracy', 'precise', '--bundle-landmark-policy', 'bounded_fixed',
+            '--stereo-bundle-gauge-mode', 'veto', '--min-free-mb', '1536',
+            '--max-wall-seconds', str(min(remaining - 60, estimate * 2)), '--output', str(output)]
+        if int(frames) and int(frames) != {'01':1101,'04':271,'06':1101}.get(sequence):
+            command += ['--max-frames', frames]
+        if arm not in ('control', 'schur'):
+            raise ValueError(arm)
+        command += ['--fast-supported-rows']
+        if arm == 'schur':
+            command += ['--bundle-linear-solver', 'schur']
+        source = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (args.repo / 'src').glob('*.py')}
+        row = {'name': name, 'arm': arm, 'sequence': sequence, 'frames': int(frames), 'seed': int(seed),
+               'command': command, 'source': source, 'status': 'running', 'started': time.time()}
+        ledger.append(row)
+        dump(ledger_path, ledger)
+        result = run_owned(command, OUT / (name + '.log'), min(remaining - 30, estimate * 2 + 15), env,
+                           on_start=lambda pid: (row.update(pid=pid), dump(ledger_path, ledger)))
+        row.update(result)
+        after = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (args.repo / 'src').glob('*.py')}
+        row['source_unchanged'] = source == after
+        evaluation = output / 'evaluation.json'
+        row['status'] = 'completed' if result['exit_code'] == 0 and evaluation.exists() and source == after else 'failed'
+        dump(ledger_path, ledger)
+        print(name, row['status'], round(result['elapsed_s'], 3), flush=True)
+        if row['status'] != 'completed':
+            raise RuntimeError(f'Incomplete case preserved: {name}')
+
+if __name__ == '__main__':
+    main()

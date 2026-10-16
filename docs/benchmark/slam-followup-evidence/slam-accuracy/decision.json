@@ -1,0 +1,11 @@
+{
+  "status": "rejected_after_04_screen",
+  "all_ten_rejections": "reserved_support_degraded with actual disjoint certificates",
+  "new_ba_updates_applied": 0,
+  "aligned_ate_m": [
+    0.0788969814594352,
+    0.24551885102945167
+  ],
+  "01_screen": "not run after catastrophic 04 failure; no full01 result claimed",
+  "reason": "Preserving every short raw stereo edge did not preserve trajectory accuracy. No threshold relaxation or Schur combination."
+}

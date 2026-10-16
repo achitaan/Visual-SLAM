@@ -1,0 +1,30 @@
+{
+  "reuse-04-80-s0": {
+    "poses.txt": true,
+    "sparse.ply": true
+  },
+  "reuse-01-350-s0": {
+    "poses.txt": true,
+    "sparse.ply": true
+  },
+  "early-04-80-s0-retry1": {
+    "poses.txt": true,
+    "sparse.ply": true,
+    "process-return-poses.txt": true,
+    "tracking": true,
+    "BA_acceptance": true,
+    "original_poses.txt": true,
+    "original_sparse.ply": true,
+    "original_process_return_poses": true
+  },
+  "early-01-350-s0": {
+    "poses.txt": true,
+    "sparse.ply": true,
+    "process-return-poses.txt": true,
+    "tracking": true,
+    "BA_acceptance": true,
+    "original_poses.txt": true,
+    "original_sparse.ply": true,
+    "original_process_return_poses": true
+  }
+}

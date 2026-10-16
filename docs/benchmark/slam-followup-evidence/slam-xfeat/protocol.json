@@ -1,0 +1,51 @@
+{
+  "created_utc": "2026-10-16T20:42:14.822443+00:00",
+  "branch": "codex/slam-xfeat",
+  "source_commit": "71428a9",
+  "hypothesis": "Replace only SIFT extraction with a frozen,licensed XFeat sparse detector/64-D float descriptors. Retain CUDA L2 matching and all custom geometry/map/optimization logic; test accuracy and actual pipeline gain.",
+  "control": "1500 SIFT features, fast-supported-rows, precise LSMR,bounded_fixed,recent windows,loops off, original calibrated stereo policies.",
+  "candidate": "--feature-backend xfeat --xfeat-weights pinned checkpoint --xfeat-device cuda;1500 requested features,upstream threshold0.05 and unchanged original ratio0.7. No learned matcher,pose/depth model or training.",
+  "prerequisites": "499 tests passed,2 optional skipped after metadata-fixture fallback fix. Real checkpoint inference passed explicitly on CPU and CUDA,including repeated outputs,shape/normalization/input bounds; pinned source and64-D contracts verified.",
+  "reference": "https://github.com/verlab/accelerated_features/tree/e92685f57f8318b18725c5c8c0bd28c7fe188d9a",
+  "dependency_review": "Pinned Apache2.0 extraction subset,license/NOTICE retained. Unmodified model.py/interpolator.py plus4 unchanged sparse-inference methods; explicit FP32 device/state init replaces unsafe/unneeded upstream constructor. Existing NumPy/Torch/OpenCV only; no poselib,kornia,gdown,tqdm install,torch.hub or automatic downloads.",
+  "prior_failed_work": "SIFT threshold/spatial allocation previously rejected. ORB now fails04 and adds107 losses on01/350; no threshold rescue. XFeat is a distinct frozen float-descriptor family with CUDA matching retained.",
+  "screen": [
+    "xfeat04/80s0",
+    "control04/80s0",
+    "control01/350s0",
+    "xfeat01/350s0"
+  ],
+  "accuracy_gates": {
+    "new_losses_allowed": 0,
+    "relative_regression_limit": 0.02,
+    "absolute_tolerance_floor": 1e-06,
+    "metrics": "All corrected/online aligned and raw ATE,translation/rotation drift; report RPE and recovery.",
+    "primary_improvement_target": 0.05,
+    "primary_metric": "01 translation drift"
+  },
+  "advancement": "Both screens must pass original accuracy gates before seed/full sweep. No post-result threshold,feature-count,ratio or weight tuning. Ground truth evaluator-only.06 reserved for this accuracy candidate if budgets permit; historical baseline06 was previously evaluated.",
+  "feature_specific_checks": "Report actual features,track/landmark survival,subpixel coordinates,held/lost intervals and camera/map geometry. Pairwise match count is insufficient.",
+  "resource_limits": {
+    "original_benchmark_budget_s": 14400,
+    "previously_spent_s": 11843.29588340007,
+    "remaining_s": 2556.704116599931,
+    "disk_reserve_bytes": 1610612736,
+    "combined_artifact_cap_bytes": 2147483648,
+    "serial_heavy_runs": true
+  },
+  "storage": "NTFS-compressed output directory for both arms. --no-export-images in both arms retains original dataset PNGs without copying; full original-frame pose coverage,point map and observation exports remain. Exports still timed. No old files deleted.48 selected old JSON hashes and mtimes verified after lossless compression.",
+  "nonclaims": [
+    "No ORB-SLAM3 or complete estimator substitution.",
+    "No learned metric depth,IMU or undocumented pose priors.",
+    "Model/descriptor CPU transfers and setup included; no GPU-resident BA claim.",
+    "No independent review or production promotion yet.",
+    "Uncached features; OS cache and unrelated applications uncontrolled."
+  ],
+  "weights": {
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\.cache\\xfeat-source-audit\\weights\\xfeat.pt",
+    "sha256": "0f5187fd7bedd26c7fe6acc9685444493a165a35ecc087b33c2db3627f3ea10b",
+    "bytes": 6247949,
+    "source": "https://raw.githubusercontent.com/verlab/accelerated_features/e92685f57f8318b18725c5c8c0bd28c7fe188d9a/weights/xfeat.pt"
+  },
+  "model_audit": "ml-audit.json: no local training; upstream documents MegaDepth+COCO20k; full upstream image overlap unaudited.01/04 are development data. Single-seed screens exploratory; no independent-frames uncertainty claim."
+}

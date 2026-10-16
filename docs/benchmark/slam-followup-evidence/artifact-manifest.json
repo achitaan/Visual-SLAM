@@ -1,0 +1,802 @@
+[
+  {
+    "path": "results\\slam-solver-20261016\\control-04-80-s0\\run.json",
+    "bytes": 3036374,
+    "sha256": "692c0f7936b5d4f87a81296fe861055729c4cd80ae24decd78ab32fd58d924c0"
+  },
+  {
+    "path": "results\\slam-solver-20261016\\control-04-80-s0\\poses.txt",
+    "bytes": 16792,
+    "sha256": "81434b1734123d3ef53257ffc5690f673f09899a6e540e53085ff8268d555760"
+  },
+  {
+    "path": "results\\slam-solver-20261016\\control-04-80-s0\\online-poses.txt",
+    "bytes": 16793,
+    "sha256": "a8b40c5652ea3cbc152478c20f5b0e6e372f2881149e832b8f006a2b85af5022"
+  },
+  {
+    "path": "results\\slam-solver-20261016\\control-04-80-s0\\sparse.ply",
+    "bytes": 351369,
+    "sha256": "29f46dbb243551abfea6ab1a9166f59f7bd96771be73ef5dd916d162346ac950"
+  },
+  {
+    "path": "results\\slam-solver-20261016\\control-04-80-s0\\evaluation.json",
+    "bytes": 10720,
+    "sha256": "49450358831497b7250d3deb34bfc4cb718b27572b5a59ea78e553504ebc4797"
+  },
+  {
+    "path": "results\\slam-solver-20261016\\schur-04-80-s0\\run.json",
+    "bytes": 3053026,
+    "sha256": "8d4ba507263c6a1c3766ce3ef082365e0788d7fabdcc8c9fc62532c8ecf2a68b"
+  },
+  {
+    "path": "results\\slam-solver-20261016\\schur-04-80-s0\\poses.txt",
+    "bytes": 16793,
+    "sha256": "2ef4036a3bfda38736d1563e98229b5eca06bbc9bc6a6a3500060d162d62ecdc"
+  },
+  {
+    "path": "results\\slam-solver-20261016\\schur-04-80-s0\\online-poses.txt",
+    "bytes": 16793,
+    "sha256": "fd8025b3413712af0d2aefb88632a0b59872e027f83a534c4cdff51b6661edd8"
+  },
+  {
+    "path": "results\\slam-solver-20261016\\schur-04-80-s0\\sparse.ply",
+    "bytes": 351884,
+    "sha256": "95f9ce0c374345d67365ea9a470f6d4c34adabacc024f22a814686f9ffca4bce"
+  },
+  {
+    "path": "results\\slam-solver-20261016\\schur-04-80-s0\\evaluation.json",
+    "bytes": 10727,
+    "sha256": "446782aeda22a13f6a9e51af4d156d6fe3e38c97244f1fcc997118d9fdf99dcd"
+  },
+  {
+    "path": "results\\slam-solver-20261016\\control-01-350-s0\\run.json",
+    "bytes": 23111291,
+    "sha256": "338ebefdff4d8c17e00c217804389e3e78425d6dce7759ac5f45ec6705dc2961"
+  },
+  {
+    "path": "results\\slam-solver-20261016\\control-01-350-s0\\poses.txt",
+    "bytes": 73322,
+    "sha256": "d0c7ea092ad18f59754ebd091297ee8d01be418ec5be688579ccdb6c3cd73653"
+  },
+  {
+    "path": "results\\slam-solver-20261016\\control-01-350-s0\\online-poses.txt",
+    "bytes": 73324,
+    "sha256": "797e5603ecca956d3eac1457c33b23e6cd2cfaed3df8e25305b24f847df5fecf"
+  },
+  {
+    "path": "results\\slam-solver-20261016\\control-01-350-s0\\sparse.ply",
+    "bytes": 2881942,
+    "sha256": "22b2d5e497d4e1d6fb310860ea7fc54148bfed3289cfb08fe8537e17b76229f6"
+  },
+  {
+    "path": "results\\slam-solver-20261016\\control-01-350-s0\\evaluation.json",
+    "bytes": 11113,
+    "sha256": "ffd290c6580b446cb0490178d365b4a4f3e04fadfaa38c5f0dcf0bf4e5baad44"
+  },
+  {
+    "path": "results\\slam-solver-20261016\\schur-01-350-s0\\run.json",
+    "bytes": 22816756,
+    "sha256": "669a0fdfd48f8f6c910614d039f33a1df6b8fa88962952a331480d6353d40893"
+  },
+  {
+    "path": "results\\slam-solver-20261016\\schur-01-350-s0\\poses.txt",
+    "bytes": 73276,
+    "sha256": "f28cff55bd03961de003955bf0e084076d22661b8f7afc8df85cd0e5c795a888"
+  },
+  {
+    "path": "results\\slam-solver-20261016\\schur-01-350-s0\\online-poses.txt",
+    "bytes": 73276,
+    "sha256": "54176bf8279a3d6d441e664a291b3aac56f280758c00fa1380f00dcdd5ba7203"
+  },
+  {
+    "path": "results\\slam-solver-20261016\\schur-01-350-s0\\sparse.ply",
+    "bytes": 2848370,
+    "sha256": "0a8cc165139526782ee51dede2d9dc2415241960032aa6d2bf1c2dc4f60e3f38"
+  },
+  {
+    "path": "results\\slam-solver-20261016\\schur-01-350-s0\\evaluation.json",
+    "bytes": 11117,
+    "sha256": "ce75e3ae99a91e551685e328a6c24d3a3d4214bc5dbe8abb796997ad3bdcb7a8"
+  },
+  {
+    "path": "results\\slam-accuracy-20261016\\control-04-80-s0\\run.json",
+    "bytes": 3036333,
+    "sha256": "f632d79e1018729ae9ee33b40cebf8f5d67eb47f30d1b2d0760256baa57a143b"
+  },
+  {
+    "path": "results\\slam-accuracy-20261016\\control-04-80-s0\\poses.txt",
+    "bytes": 16792,
+    "sha256": "81434b1734123d3ef53257ffc5690f673f09899a6e540e53085ff8268d555760"
+  },
+  {
+    "path": "results\\slam-accuracy-20261016\\control-04-80-s0\\online-poses.txt",
+    "bytes": 16793,
+    "sha256": "a8b40c5652ea3cbc152478c20f5b0e6e372f2881149e832b8f006a2b85af5022"
+  },
+  {
+    "path": "results\\slam-accuracy-20261016\\control-04-80-s0\\sparse.ply",
+    "bytes": 351369,
+    "sha256": "29f46dbb243551abfea6ab1a9166f59f7bd96771be73ef5dd916d162346ac950"
+  },
+  {
+    "path": "results\\slam-accuracy-20261016\\control-04-80-s0\\evaluation.json",
+    "bytes": 10557,
+    "sha256": "60106e69b7a79dcee46800f8f292a7321b563bada7b91ecb40a7f858534dd144"
+  },
+  {
+    "path": "results\\slam-accuracy-20261016\\guard-04-80-s0\\run.json",
+    "bytes": 3254435,
+    "sha256": "9e8a361af7ff96d0719299d942da11e07391f310a6f4a2646e5f02093a95e3ff"
+  },
+  {
+    "path": "results\\slam-accuracy-20261016\\guard-04-80-s0\\poses.txt",
+    "bytes": 16794,
+    "sha256": "0205e71c579c39100367526a8a429cc45c57cf74896897bc841ece4b8aacda6b"
+  },
+  {
+    "path": "results\\slam-accuracy-20261016\\guard-04-80-s0\\online-poses.txt",
+    "bytes": 16794,
+    "sha256": "0205e71c579c39100367526a8a429cc45c57cf74896897bc841ece4b8aacda6b"
+  },
+  {
+    "path": "results\\slam-accuracy-20261016\\guard-04-80-s0\\sparse.ply",
+    "bytes": 380367,
+    "sha256": "7d1db64914ad5a926e2a757b6d738d9a52da8b2455947280861d1f5174cdf94a"
+  },
+  {
+    "path": "results\\slam-accuracy-20261016\\guard-04-80-s0\\evaluation.json",
+    "bytes": 10552,
+    "sha256": "a53c3b9bec7b3ccfa6d211577cbd0e6404babb2c61471ea92bf318641fb2d4a1"
+  },
+  {
+    "path": "results\\slam-joint-20261016\\control-04-80-s0\\run.json",
+    "bytes": 3036333,
+    "sha256": "330d34e03a0fecefaa9bf15fcf0eb6939f6d0911e0a69d84b70458716764c6be"
+  },
+  {
+    "path": "results\\slam-joint-20261016\\control-04-80-s0\\poses.txt",
+    "bytes": 16792,
+    "sha256": "81434b1734123d3ef53257ffc5690f673f09899a6e540e53085ff8268d555760"
+  },
+  {
+    "path": "results\\slam-joint-20261016\\control-04-80-s0\\online-poses.txt",
+    "bytes": 16793,
+    "sha256": "a8b40c5652ea3cbc152478c20f5b0e6e372f2881149e832b8f006a2b85af5022"
+  },
+  {
+    "path": "results\\slam-joint-20261016\\control-04-80-s0\\sparse.ply",
+    "bytes": 351369,
+    "sha256": "29f46dbb243551abfea6ab1a9166f59f7bd96771be73ef5dd916d162346ac950"
+  },
+  {
+    "path": "results\\slam-joint-20261016\\control-04-80-s0\\evaluation.json",
+    "bytes": 10551,
+    "sha256": "d4f27d8eac92999f850916815ae4bda27ef336fef1c3c0337d484e19b50645b2"
+  },
+  {
+    "path": "results\\slam-joint-20261016\\joint-04-80-s0\\run.json",
+    "bytes": 3075983,
+    "sha256": "69b1e423e93ae0826b95005a8310168bc5891c438c8d0bdbb2feee27b8d2e9f3"
+  },
+  {
+    "path": "results\\slam-joint-20261016\\joint-04-80-s0\\poses.txt",
+    "bytes": 16793,
+    "sha256": "59c5f10137331e521342977787954479f3c1614a9e8aed79f730ae03db8c04b4"
+  },
+  {
+    "path": "results\\slam-joint-20261016\\joint-04-80-s0\\online-poses.txt",
+    "bytes": 16791,
+    "sha256": "e7f099e641fea9f537fccab84b0e8441125dd4b0be9bd435fe6601bfdb3995e6"
+  },
+  {
+    "path": "results\\slam-joint-20261016\\joint-04-80-s0\\sparse.ply",
+    "bytes": 355694,
+    "sha256": "acfc588e32ae0d4f24396f78d080a296dad6f4d280131d59ad0338c19df36d8a"
+  },
+  {
+    "path": "results\\slam-joint-20261016\\joint-04-80-s0\\evaluation.json",
+    "bytes": 10558,
+    "sha256": "6266b27b0e378217aa899fe8eec0655bf1ec9282f250da63e326c71553210126"
+  },
+  {
+    "path": "results\\slam-joint-20261016\\control-01-350-s0\\run.json",
+    "bytes": 23111252,
+    "sha256": "f0fdeb73538e9ab4e8f7e778f0a9dc2f57c1475127513a318d93728a170a699e"
+  },
+  {
+    "path": "results\\slam-joint-20261016\\control-01-350-s0\\poses.txt",
+    "bytes": 73322,
+    "sha256": "d0c7ea092ad18f59754ebd091297ee8d01be418ec5be688579ccdb6c3cd73653"
+  },
+  {
+    "path": "results\\slam-joint-20261016\\control-01-350-s0\\online-poses.txt",
+    "bytes": 73324,
+    "sha256": "797e5603ecca956d3eac1457c33b23e6cd2cfaed3df8e25305b24f847df5fecf"
+  },
+  {
+    "path": "results\\slam-joint-20261016\\control-01-350-s0\\sparse.ply",
+    "bytes": 2881942,
+    "sha256": "22b2d5e497d4e1d6fb310860ea7fc54148bfed3289cfb08fe8537e17b76229f6"
+  },
+  {
+    "path": "results\\slam-joint-20261016\\control-01-350-s0\\evaluation.json",
+    "bytes": 10952,
+    "sha256": "d2c2737afa328d272e2a7b9165cc4a9e63d68c4adc0864d833aece2696fcdf73"
+  },
+  {
+    "path": "results\\slam-joint-20261016\\joint-01-350-s0\\run.json",
+    "bytes": 23347432,
+    "sha256": "945004b8e2d0b54cf4f26d5a5353d22603ed2f29c873de6e54afc001e9b8f73b"
+  },
+  {
+    "path": "results\\slam-joint-20261016\\joint-01-350-s0\\poses.txt",
+    "bytes": 73305,
+    "sha256": "4fb4c418208e59108f53f361f8722f2e76dbd1b0587125c49537f3ec8cff0646"
+  },
+  {
+    "path": "results\\slam-joint-20261016\\joint-01-350-s0\\online-poses.txt",
+    "bytes": 73311,
+    "sha256": "a7a1b85afdd5a42a95407de8d4315ba5dcc5e518ce513d084d371a1a243ad1c8"
+  },
+  {
+    "path": "results\\slam-joint-20261016\\joint-01-350-s0\\sparse.ply",
+    "bytes": 2923196,
+    "sha256": "51e0766b112bdf552020540473c6cb3e0941844597127b6212c94c7c465ddffa"
+  },
+  {
+    "path": "results\\slam-joint-20261016\\joint-01-350-s0\\evaluation.json",
+    "bytes": 10952,
+    "sha256": "ca404a6ce95c401553a0218037268a504f4302b2bd60e8739f7a3ff0056c4204"
+  },
+  {
+    "path": "results\\slam-joint-schur-20261016\\control-04-80-s0\\run.json",
+    "bytes": 3076018,
+    "sha256": "864a4915251663583713c8bf394c5de997422e18eea7ed1e6fc25a5fb09131f3"
+  },
+  {
+    "path": "results\\slam-joint-schur-20261016\\control-04-80-s0\\poses.txt",
+    "bytes": 16793,
+    "sha256": "59c5f10137331e521342977787954479f3c1614a9e8aed79f730ae03db8c04b4"
+  },
+  {
+    "path": "results\\slam-joint-schur-20261016\\control-04-80-s0\\online-poses.txt",
+    "bytes": 16791,
+    "sha256": "e7f099e641fea9f537fccab84b0e8441125dd4b0be9bd435fe6601bfdb3995e6"
+  },
+  {
+    "path": "results\\slam-joint-schur-20261016\\control-04-80-s0\\sparse.ply",
+    "bytes": 355694,
+    "sha256": "acfc588e32ae0d4f24396f78d080a296dad6f4d280131d59ad0338c19df36d8a"
+  },
+  {
+    "path": "results\\slam-joint-schur-20261016\\control-04-80-s0\\evaluation.json",
+    "bytes": 10720,
+    "sha256": "64e981fed21ab20afb8ee7f3c41063712626c9aac3553c89f8bda9a8830b502a"
+  },
+  {
+    "path": "results\\slam-joint-schur-20261016\\joint_schur-04-80-s0\\run.json",
+    "bytes": 3062469,
+    "sha256": "8ea5f12484efa68ce6c5cf3de5494d3cd543231814777d9754f523f14cad4804"
+  },
+  {
+    "path": "results\\slam-joint-schur-20261016\\joint_schur-04-80-s0\\poses.txt",
+    "bytes": 16793,
+    "sha256": "7f1fa13c88f194c2e321ee8e428f61c716314148175c87d6aea9bc7cee3e9529"
+  },
+  {
+    "path": "results\\slam-joint-schur-20261016\\joint_schur-04-80-s0\\online-poses.txt",
+    "bytes": 16793,
+    "sha256": "971f96eb6e2a392b3c4b67110e3cd9c18764ba74a0ed39040172f1c928122de7"
+  },
+  {
+    "path": "results\\slam-joint-schur-20261016\\joint_schur-04-80-s0\\sparse.ply",
+    "bytes": 351140,
+    "sha256": "29bd5245195e2bcddc5cb542e040588d86a8d53288e8c96abcf8447048d25d73"
+  },
+  {
+    "path": "results\\slam-joint-schur-20261016\\joint_schur-04-80-s0\\evaluation.json",
+    "bytes": 10718,
+    "sha256": "3604b988e651228bc742b0abcf14906dd50e0acf5672b0a3e82fc9233c717254"
+  },
+  {
+    "path": "results\\slam-stereo-reuse-20261016\\control-04-80-s0\\run.json",
+    "bytes": 3036372,
+    "sha256": "36e767d7a9b9704b76751ea4f7cdc75805db72515460efa023b6afcdba2445a0"
+  },
+  {
+    "path": "results\\slam-stereo-reuse-20261016\\control-04-80-s0\\poses.txt",
+    "bytes": 16792,
+    "sha256": "81434b1734123d3ef53257ffc5690f673f09899a6e540e53085ff8268d555760"
+  },
+  {
+    "path": "results\\slam-stereo-reuse-20261016\\control-04-80-s0\\online-poses.txt",
+    "bytes": 16793,
+    "sha256": "a8b40c5652ea3cbc152478c20f5b0e6e372f2881149e832b8f006a2b85af5022"
+  },
+  {
+    "path": "results\\slam-stereo-reuse-20261016\\control-04-80-s0\\sparse.ply",
+    "bytes": 351369,
+    "sha256": "29f46dbb243551abfea6ab1a9166f59f7bd96771be73ef5dd916d162346ac950"
+  },
+  {
+    "path": "results\\slam-stereo-reuse-20261016\\control-04-80-s0\\evaluation.json",
+    "bytes": 10693,
+    "sha256": "7a4a2cb8e48f7ba44ab0b861aa3b4bd8eddd8146c4c2cb66d8c98ebed09a064b"
+  },
+  {
+    "path": "results\\slam-stereo-reuse-20261016\\reuse-04-80-s0\\run.json",
+    "bytes": 3048190,
+    "sha256": "c7814fd372926393c97cd0cf47bc42e95dafa3d29052af11a13bbd3b747cfe7d"
+  },
+  {
+    "path": "results\\slam-stereo-reuse-20261016\\reuse-04-80-s0\\poses.txt",
+    "bytes": 16792,
+    "sha256": "81434b1734123d3ef53257ffc5690f673f09899a6e540e53085ff8268d555760"
+  },
+  {
+    "path": "results\\slam-stereo-reuse-20261016\\reuse-04-80-s0\\online-poses.txt",
+    "bytes": 16793,
+    "sha256": "a8b40c5652ea3cbc152478c20f5b0e6e372f2881149e832b8f006a2b85af5022"
+  },
+  {
+    "path": "results\\slam-stereo-reuse-20261016\\reuse-04-80-s0\\sparse.ply",
+    "bytes": 351369,
+    "sha256": "29f46dbb243551abfea6ab1a9166f59f7bd96771be73ef5dd916d162346ac950"
+  },
+  {
+    "path": "results\\slam-stereo-reuse-20261016\\reuse-04-80-s0\\evaluation.json",
+    "bytes": 10689,
+    "sha256": "0f4f27af464fa4d8742b24073011ae2afc7f67344dff30967ee7a5d68be66939"
+  },
+  {
+    "path": "results\\slam-stereo-reuse-20261016\\control-01-350-s0\\run.json",
+    "bytes": 23111294,
+    "sha256": "1dd640eb0ab655ed0cd17725f0d6340384adf4c7e21625f31bb752f4e7f36a78"
+  },
+  {
+    "path": "results\\slam-stereo-reuse-20261016\\control-01-350-s0\\poses.txt",
+    "bytes": 73322,
+    "sha256": "d0c7ea092ad18f59754ebd091297ee8d01be418ec5be688579ccdb6c3cd73653"
+  },
+  {
+    "path": "results\\slam-stereo-reuse-20261016\\control-01-350-s0\\online-poses.txt",
+    "bytes": 73324,
+    "sha256": "797e5603ecca956d3eac1457c33b23e6cd2cfaed3df8e25305b24f847df5fecf"
+  },
+  {
+    "path": "results\\slam-stereo-reuse-20261016\\control-01-350-s0\\sparse.ply",
+    "bytes": 2881942,
+    "sha256": "22b2d5e497d4e1d6fb310860ea7fc54148bfed3289cfb08fe8537e17b76229f6"
+  },
+  {
+    "path": "results\\slam-stereo-reuse-20261016\\control-01-350-s0\\evaluation.json",
+    "bytes": 11078,
+    "sha256": "2942f2511cb41f150c89619e10a6eaa019e33b07617d9d2bd32530af982c16ff"
+  },
+  {
+    "path": "results\\slam-stereo-reuse-20261016\\reuse-01-350-s0\\run.json",
+    "bytes": 23163783,
+    "sha256": "02845e74caa6719bc0d33594b8756f9b52fcce5b78fba408c61a763b4cd53c5d"
+  },
+  {
+    "path": "results\\slam-stereo-reuse-20261016\\reuse-01-350-s0\\poses.txt",
+    "bytes": 73322,
+    "sha256": "d0c7ea092ad18f59754ebd091297ee8d01be418ec5be688579ccdb6c3cd73653"
+  },
+  {
+    "path": "results\\slam-stereo-reuse-20261016\\reuse-01-350-s0\\online-poses.txt",
+    "bytes": 73324,
+    "sha256": "797e5603ecca956d3eac1457c33b23e6cd2cfaed3df8e25305b24f847df5fecf"
+  },
+  {
+    "path": "results\\slam-stereo-reuse-20261016\\reuse-01-350-s0\\sparse.ply",
+    "bytes": 2881942,
+    "sha256": "22b2d5e497d4e1d6fb310860ea7fc54148bfed3289cfb08fe8537e17b76229f6"
+  },
+  {
+    "path": "results\\slam-stereo-reuse-20261016\\reuse-01-350-s0\\evaluation.json",
+    "bytes": 11083,
+    "sha256": "004ed01f7b333b05b0752f1128754d308462e9f46a01ae1d8605f482338209e4"
+  },
+  {
+    "path": "results\\slam-features-20261016\\orb-04-80-s0\\run.json",
+    "bytes": 4281287,
+    "sha256": "8dc279048436ec45b0ba3388bbec1d09cd254c8c07397daa887bc1b3078845b5"
+  },
+  {
+    "path": "results\\slam-features-20261016\\orb-04-80-s0\\poses.txt",
+    "bytes": 16781,
+    "sha256": "1758b275284dd0f07afff4c4bde42b1af0514952ca95593c268d7a5e669205a4"
+  },
+  {
+    "path": "results\\slam-features-20261016\\orb-04-80-s0\\online-poses.txt",
+    "bytes": 16785,
+    "sha256": "c079361ab6fcc400ef49d391178b13249cd071a31267e28ea47134b25d192cdf"
+  },
+  {
+    "path": "results\\slam-features-20261016\\orb-04-80-s0\\sparse.ply",
+    "bytes": 559911,
+    "sha256": "6730ad28056938f819c8dc5076e80c23dbb761c6d3835487a77becf6c2c5abbc"
+  },
+  {
+    "path": "results\\slam-features-20261016\\orb-04-80-s0\\evaluation.json",
+    "bytes": 10624,
+    "sha256": "12ee714b51eec29d2a4d438c7204ea01c8463b6d2e3da9c40e5eff0eacb1f7b2"
+  },
+  {
+    "path": "results\\slam-features-20261016\\control-04-80-s0\\run.json",
+    "bytes": 3036204,
+    "sha256": "eebc2a26df2aa36fb134f2411d128ec643f2e80bf77361ef912239821a45cc1b"
+  },
+  {
+    "path": "results\\slam-features-20261016\\control-04-80-s0\\poses.txt",
+    "bytes": 16792,
+    "sha256": "81434b1734123d3ef53257ffc5690f673f09899a6e540e53085ff8268d555760"
+  },
+  {
+    "path": "results\\slam-features-20261016\\control-04-80-s0\\online-poses.txt",
+    "bytes": 16793,
+    "sha256": "a8b40c5652ea3cbc152478c20f5b0e6e372f2881149e832b8f006a2b85af5022"
+  },
+  {
+    "path": "results\\slam-features-20261016\\control-04-80-s0\\sparse.ply",
+    "bytes": 351369,
+    "sha256": "29f46dbb243551abfea6ab1a9166f59f7bd96771be73ef5dd916d162346ac950"
+  },
+  {
+    "path": "results\\slam-features-20261016\\control-04-80-s0\\evaluation.json",
+    "bytes": 10628,
+    "sha256": "537352b6590ddfaa5844e00342cde7f2985996d5ae1c946f3d4c954a530e20cf"
+  },
+  {
+    "path": "results\\slam-features-20261016\\control-01-350-s0\\run.json",
+    "bytes": 23109259,
+    "sha256": "9feb318646d6b5642dac0e8b611eb2986be00f2b629f407975be685091857a03"
+  },
+  {
+    "path": "results\\slam-features-20261016\\control-01-350-s0\\poses.txt",
+    "bytes": 73322,
+    "sha256": "d0c7ea092ad18f59754ebd091297ee8d01be418ec5be688579ccdb6c3cd73653"
+  },
+  {
+    "path": "results\\slam-features-20261016\\control-01-350-s0\\online-poses.txt",
+    "bytes": 73324,
+    "sha256": "797e5603ecca956d3eac1457c33b23e6cd2cfaed3df8e25305b24f847df5fecf"
+  },
+  {
+    "path": "results\\slam-features-20261016\\control-01-350-s0\\sparse.ply",
+    "bytes": 2881942,
+    "sha256": "22b2d5e497d4e1d6fb310860ea7fc54148bfed3289cfb08fe8537e17b76229f6"
+  },
+  {
+    "path": "results\\slam-features-20261016\\control-01-350-s0\\evaluation.json",
+    "bytes": 11020,
+    "sha256": "950c5ee5bc3d4528500f3b17c4054a585aed796dbfa119aa1e6a8c00a2ebe23b"
+  },
+  {
+    "path": "results\\slam-features-20261016\\orb-01-350-s0\\run.json",
+    "bytes": 18842903,
+    "sha256": "0b33d14e6eb7236304fec97387ad339b1f3ac1101471d72daeb8a554b1397068"
+  },
+  {
+    "path": "results\\slam-features-20261016\\orb-01-350-s0\\poses.txt",
+    "bytes": 73425,
+    "sha256": "061cce0608229d22b391639a04904add37d5aefa3ff3fe482225d7679f23802e"
+  },
+  {
+    "path": "results\\slam-features-20261016\\orb-01-350-s0\\online-poses.txt",
+    "bytes": 73418,
+    "sha256": "280e6cdae130e6bb0bdde4dec0aa02fe02122b2a724d07820e371a28d0a991be"
+  },
+  {
+    "path": "results\\slam-features-20261016\\orb-01-350-s0\\sparse.ply",
+    "bytes": 2504586,
+    "sha256": "785e3817003ff11e8985b69a59607714d67b5d397cece45729b8b3db48e3a964"
+  },
+  {
+    "path": "results\\slam-features-20261016\\orb-01-350-s0\\evaluation.json",
+    "bytes": 11386,
+    "sha256": "cefc435a60487906251f2ea6b956dc4ea8b6cbb7789a4e4f0d254b036995bf09"
+  },
+  {
+    "path": "results\\slam-xfeat-20261016\\xfeat-04-80-s0\\run.json",
+    "bytes": 3567497,
+    "sha256": "b4ba86da2e74284935a6ed313e5782ef70eca6229e7c60b3bd1b1eb727e0753b"
+  },
+  {
+    "path": "results\\slam-xfeat-20261016\\xfeat-04-80-s0\\poses.txt",
+    "bytes": 16789,
+    "sha256": "497fe97d8339bf880c023b69b83084907ebef23069928172bf53e63413b4e5a1"
+  },
+  {
+    "path": "results\\slam-xfeat-20261016\\xfeat-04-80-s0\\online-poses.txt",
+    "bytes": 16787,
+    "sha256": "8f6b63462f1a723a54fe0faff2af71c577952cbb3afcb7c02a9dab6923c5f279"
+  },
+  {
+    "path": "results\\slam-xfeat-20261016\\xfeat-04-80-s0\\sparse.ply",
+    "bytes": 442659,
+    "sha256": "7f925ddd64873474b1aa3409c4ec514759a36a7e7de0a59476bc76041eb30790"
+  },
+  {
+    "path": "results\\slam-xfeat-20261016\\xfeat-04-80-s0\\evaluation.json",
+    "bytes": 12507,
+    "sha256": "54b801d18278aca63afb1a2398b3db48413af4c9dfdff9eef3b778064b358c8c"
+  },
+  {
+    "path": "results\\slam-xfeat-20261016\\control-04-80-s0\\run.json",
+    "bytes": 3036258,
+    "sha256": "48f2a5479abd2247d40b4284c0999609493ad10cdec2f4fff2410f694d396b5d"
+  },
+  {
+    "path": "results\\slam-xfeat-20261016\\control-04-80-s0\\poses.txt",
+    "bytes": 16792,
+    "sha256": "81434b1734123d3ef53257ffc5690f673f09899a6e540e53085ff8268d555760"
+  },
+  {
+    "path": "results\\slam-xfeat-20261016\\control-04-80-s0\\online-poses.txt",
+    "bytes": 16793,
+    "sha256": "a8b40c5652ea3cbc152478c20f5b0e6e372f2881149e832b8f006a2b85af5022"
+  },
+  {
+    "path": "results\\slam-xfeat-20261016\\control-04-80-s0\\sparse.ply",
+    "bytes": 351369,
+    "sha256": "29f46dbb243551abfea6ab1a9166f59f7bd96771be73ef5dd916d162346ac950"
+  },
+  {
+    "path": "results\\slam-xfeat-20261016\\control-04-80-s0\\evaluation.json",
+    "bytes": 11486,
+    "sha256": "384ba8634d3cdc1de34ca7ee539c9242a999212d3720c6013f31cbdf1b3e5612"
+  },
+  {
+    "path": "results\\slam-xfeat-20261016\\control-01-350-s0\\run.json",
+    "bytes": 23109316,
+    "sha256": "7cc028930d5c81ac0fcfd67ebeb85bb6690fd591877857869bfb4798bb670a9d"
+  },
+  {
+    "path": "results\\slam-xfeat-20261016\\control-01-350-s0\\poses.txt",
+    "bytes": 73322,
+    "sha256": "d0c7ea092ad18f59754ebd091297ee8d01be418ec5be688579ccdb6c3cd73653"
+  },
+  {
+    "path": "results\\slam-xfeat-20261016\\control-01-350-s0\\online-poses.txt",
+    "bytes": 73324,
+    "sha256": "797e5603ecca956d3eac1457c33b23e6cd2cfaed3df8e25305b24f847df5fecf"
+  },
+  {
+    "path": "results\\slam-xfeat-20261016\\control-01-350-s0\\sparse.ply",
+    "bytes": 2881942,
+    "sha256": "22b2d5e497d4e1d6fb310860ea7fc54148bfed3289cfb08fe8537e17b76229f6"
+  },
+  {
+    "path": "results\\slam-xfeat-20261016\\control-01-350-s0\\evaluation.json",
+    "bytes": 11887,
+    "sha256": "66f344c5f7d07feabe07eede7db8b4dcaa4b5dab9d5258b459ce0fc5fbac520b"
+  },
+  {
+    "path": "results\\slam-xfeat-20261016\\xfeat-01-350-s0\\run.json",
+    "bytes": 13679948,
+    "sha256": "596c62f00c550d90cd1e877cd3339c10eff9536d94a9284ecea3ffcedeb65683"
+  },
+  {
+    "path": "results\\slam-xfeat-20261016\\xfeat-01-350-s0\\poses.txt",
+    "bytes": 73535,
+    "sha256": "ffa4ae0d705d9811b6e296b1246fc30bbb2314f8476f125a09d107e2a09ccfcb"
+  },
+  {
+    "path": "results\\slam-xfeat-20261016\\xfeat-01-350-s0\\online-poses.txt",
+    "bytes": 73535,
+    "sha256": "f5535bad66051d8d7b77d86e6364dd5dd8ebded661c0e8889d1c28c55cf80d75"
+  },
+  {
+    "path": "results\\slam-xfeat-20261016\\xfeat-01-350-s0\\sparse.ply",
+    "bytes": 1708124,
+    "sha256": "2faa648dab6acba368745fa0e9a58167009b4837d89fc48a4b8bed61edfb7af0"
+  },
+  {
+    "path": "results\\slam-xfeat-20261016\\xfeat-01-350-s0\\evaluation.json",
+    "bytes": 13241,
+    "sha256": "da7354426e5699c6c767bffbfe73cc9c50e3251bebda06765a77eb88aa33c916"
+  },
+  {
+    "path": "results\\slam-grouped-matching-20261016\\groups-04-80-s0\\run.json",
+    "bytes": 3110743,
+    "sha256": "5c6f03c662e2aad5fc86f7bff91e737e47d61f575596cd26011d0e56fe1d9320"
+  },
+  {
+    "path": "results\\slam-grouped-matching-20261016\\groups-04-80-s0\\poses.txt",
+    "bytes": 16795,
+    "sha256": "1b0a284564b0a0ac6d50bb0f160a68dc6c153cfd193f3465424a89952d8f34e2"
+  },
+  {
+    "path": "results\\slam-grouped-matching-20261016\\groups-04-80-s0\\online-poses.txt",
+    "bytes": 16794,
+    "sha256": "76d74b503842dc0a88372186978716a2524dc48b9107b8071ee03637a5fbaa3c"
+  },
+  {
+    "path": "results\\slam-grouped-matching-20261016\\groups-04-80-s0\\sparse.ply",
+    "bytes": 351124,
+    "sha256": "9ecb57ee47224d80f7e55564229fc8f1de5e4aa3a73e16a05106dbd1c0263896"
+  },
+  {
+    "path": "results\\slam-grouped-matching-20261016\\groups-04-80-s0\\evaluation.json",
+    "bytes": 10844,
+    "sha256": "54a99ac758c2aac3c70cbcc3d277f4bfb3a03148b4e1d50318595c4181f23cca"
+  },
+  {
+    "path": "results\\slam-grouped-matching-20261016\\control-04-80-s0\\run.json",
+    "bytes": 3036209,
+    "sha256": "d1e3509077bf9b81641155961550492b07172ade3584cb4efc924d0a90824437"
+  },
+  {
+    "path": "results\\slam-grouped-matching-20261016\\control-04-80-s0\\poses.txt",
+    "bytes": 16792,
+    "sha256": "81434b1734123d3ef53257ffc5690f673f09899a6e540e53085ff8268d555760"
+  },
+  {
+    "path": "results\\slam-grouped-matching-20261016\\control-04-80-s0\\online-poses.txt",
+    "bytes": 16793,
+    "sha256": "a8b40c5652ea3cbc152478c20f5b0e6e372f2881149e832b8f006a2b85af5022"
+  },
+  {
+    "path": "results\\slam-grouped-matching-20261016\\control-04-80-s0\\sparse.ply",
+    "bytes": 351369,
+    "sha256": "29f46dbb243551abfea6ab1a9166f59f7bd96771be73ef5dd916d162346ac950"
+  },
+  {
+    "path": "results\\slam-grouped-matching-20261016\\control-04-80-s0\\evaluation.json",
+    "bytes": 10731,
+    "sha256": "b05ac5f0897bf1d437b7c80f60d3fca07a83bde935e7415455d52042aa542ff7"
+  },
+  {
+    "path": "results\\slam-grouped-matching-20261016\\control-01-350-s0\\run.json",
+    "bytes": 23109273,
+    "sha256": "1fb613f02d69b13c3359b24c6c9c2a5dd85f5024aa21ec1dae1e7c0b99d97708"
+  },
+  {
+    "path": "results\\slam-grouped-matching-20261016\\control-01-350-s0\\poses.txt",
+    "bytes": 73322,
+    "sha256": "d0c7ea092ad18f59754ebd091297ee8d01be418ec5be688579ccdb6c3cd73653"
+  },
+  {
+    "path": "results\\slam-grouped-matching-20261016\\control-01-350-s0\\online-poses.txt",
+    "bytes": 73324,
+    "sha256": "797e5603ecca956d3eac1457c33b23e6cd2cfaed3df8e25305b24f847df5fecf"
+  },
+  {
+    "path": "results\\slam-grouped-matching-20261016\\control-01-350-s0\\sparse.ply",
+    "bytes": 2881942,
+    "sha256": "22b2d5e497d4e1d6fb310860ea7fc54148bfed3289cfb08fe8537e17b76229f6"
+  },
+  {
+    "path": "results\\slam-grouped-matching-20261016\\control-01-350-s0\\evaluation.json",
+    "bytes": 11121,
+    "sha256": "29b572a55d7030e398e6d258dc6134a1a5489ff77911a3f39c70c7fc49e23d52"
+  },
+  {
+    "path": "results\\slam-grouped-matching-20261016\\groups-01-350-s0\\run.json",
+    "bytes": 23003957,
+    "sha256": "74d323b39ccb9044c8051bd6ed5879857ce21adf9c23037d17221315ab2bbea6"
+  },
+  {
+    "path": "results\\slam-grouped-matching-20261016\\groups-01-350-s0\\poses.txt",
+    "bytes": 73299,
+    "sha256": "a9c4db33068e169a4e68f65c0d89066a5bebfe8d0e566d38565563326684965b"
+  },
+  {
+    "path": "results\\slam-grouped-matching-20261016\\groups-01-350-s0\\online-poses.txt",
+    "bytes": 73299,
+    "sha256": "a536f92add0de20c5fa8f517d94fc5a8b52be1fff3dc7e0c2a34a11e759b2cf1"
+  },
+  {
+    "path": "results\\slam-grouped-matching-20261016\\groups-01-350-s0\\sparse.ply",
+    "bytes": 2852188,
+    "sha256": "29b376ba60e4bfd6fe377af313c67c878a980552bd8c7e4551788661bb84034d"
+  },
+  {
+    "path": "results\\slam-grouped-matching-20261016\\groups-01-350-s0\\evaluation.json",
+    "bytes": 11233,
+    "sha256": "e45b3cc7c5c3e41229c2fd4ffdc03536b7f445c3f174921270e0ebe364457b8c"
+  },
+  {
+    "path": "results\\slam-pose-publication-20261016\\early-04-80-s0-retry1\\run.json",
+    "bytes": 3036168,
+    "sha256": "57f6ae5d3d7187298aa5c3548864fde0f5f34ec4f4a7a15b6c7a99586a0098c9"
+  },
+  {
+    "path": "results\\slam-pose-publication-20261016\\early-04-80-s0-retry1\\poses.txt",
+    "bytes": 16792,
+    "sha256": "81434b1734123d3ef53257ffc5690f673f09899a6e540e53085ff8268d555760"
+  },
+  {
+    "path": "results\\slam-pose-publication-20261016\\early-04-80-s0-retry1\\online-poses.txt",
+    "bytes": 16793,
+    "sha256": "67c306a29d638ef3596869df3391ce0d8da52eff0a3d8de851c9375f6557a0bf"
+  },
+  {
+    "path": "results\\slam-pose-publication-20261016\\early-04-80-s0-retry1\\sparse.ply",
+    "bytes": 351369,
+    "sha256": "29f46dbb243551abfea6ab1a9166f59f7bd96771be73ef5dd916d162346ac950"
+  },
+  {
+    "path": "results\\slam-pose-publication-20261016\\early-04-80-s0-retry1\\evaluation.json",
+    "bytes": 10787,
+    "sha256": "ff75185ece73fe474bfa218ef38c09709266ee411af2916bf1375fdf07c92380"
+  },
+  {
+    "path": "results\\slam-pose-publication-20261016\\control-04-80-s0\\run.json",
+    "bytes": 3036168,
+    "sha256": "17346d5418ff5fcad149c57dc0200d11ec7fa1cd4f32b6660a5b455d2a226259"
+  },
+  {
+    "path": "results\\slam-pose-publication-20261016\\control-04-80-s0\\poses.txt",
+    "bytes": 16792,
+    "sha256": "81434b1734123d3ef53257ffc5690f673f09899a6e540e53085ff8268d555760"
+  },
+  {
+    "path": "results\\slam-pose-publication-20261016\\control-04-80-s0\\online-poses.txt",
+    "bytes": 16793,
+    "sha256": "a8b40c5652ea3cbc152478c20f5b0e6e372f2881149e832b8f006a2b85af5022"
+  },
+  {
+    "path": "results\\slam-pose-publication-20261016\\control-04-80-s0\\sparse.ply",
+    "bytes": 351369,
+    "sha256": "29f46dbb243551abfea6ab1a9166f59f7bd96771be73ef5dd916d162346ac950"
+  },
+  {
+    "path": "results\\slam-pose-publication-20261016\\control-04-80-s0\\evaluation.json",
+    "bytes": 10730,
+    "sha256": "f86e751388acfc182232256cdbbe98ee017944de72a6a0b15a864c3167a548cb"
+  },
+  {
+    "path": "results\\slam-pose-publication-20261016\\control-01-350-s0\\run.json",
+    "bytes": 23109225,
+    "sha256": "a865bcfcd1d3d22180eacf7512b21132a2edfc2ff376e8699a6a12fe362df711"
+  },
+  {
+    "path": "results\\slam-pose-publication-20261016\\control-01-350-s0\\poses.txt",
+    "bytes": 73322,
+    "sha256": "d0c7ea092ad18f59754ebd091297ee8d01be418ec5be688579ccdb6c3cd73653"
+  },
+  {
+    "path": "results\\slam-pose-publication-20261016\\control-01-350-s0\\online-poses.txt",
+    "bytes": 73324,
+    "sha256": "797e5603ecca956d3eac1457c33b23e6cd2cfaed3df8e25305b24f847df5fecf"
+  },
+  {
+    "path": "results\\slam-pose-publication-20261016\\control-01-350-s0\\sparse.ply",
+    "bytes": 2881942,
+    "sha256": "22b2d5e497d4e1d6fb310860ea7fc54148bfed3289cfb08fe8537e17b76229f6"
+  },
+  {
+    "path": "results\\slam-pose-publication-20261016\\control-01-350-s0\\evaluation.json",
+    "bytes": 11122,
+    "sha256": "c778bc19844e5aa1dc58711a6855059a5ca756698b7006c8e2dd4f444adf520a"
+  },
+  {
+    "path": "results\\slam-pose-publication-20261016\\early-01-350-s0\\run.json",
+    "bytes": 23109222,
+    "sha256": "b92baec5f0928068fd6ce70b3bc72ed2db321f407fd60ea4cd34ae1ad552919d"
+  },
+  {
+    "path": "results\\slam-pose-publication-20261016\\early-01-350-s0\\poses.txt",
+    "bytes": 73322,
+    "sha256": "d0c7ea092ad18f59754ebd091297ee8d01be418ec5be688579ccdb6c3cd73653"
+  },
+  {
+    "path": "results\\slam-pose-publication-20261016\\early-01-350-s0\\online-poses.txt",
+    "bytes": 73323,
+    "sha256": "159c8a1e7be524b052c1e0b435a5310f70448970ade54a33323d963e984d4669"
+  },
+  {
+    "path": "results\\slam-pose-publication-20261016\\early-01-350-s0\\sparse.ply",
+    "bytes": 2881942,
+    "sha256": "22b2d5e497d4e1d6fb310860ea7fc54148bfed3289cfb08fe8537e17b76229f6"
+  },
+  {
+    "path": "results\\slam-pose-publication-20261016\\early-01-350-s0\\evaluation.json",
+    "bytes": 11182,
+    "sha256": "62fe6127602d5e5d2cfb9ccb018585d5b825ff31d8bf6a1b8977e69daec81d82"
+  }
+]

@@ -1,0 +1,39 @@
+{
+  "created_utc": "2026-10-16T18:58:34.094379+00:00",
+  "branch": "codex/slam-solver",
+  "control": "retained fast-supported-rows with precise LSMR",
+  "candidate": "identical configuration plus --bundle-linear-solver schur",
+  "scope": "Unreviewed opt-in numerical experiment; defaults, objective, masks, chart, gauge and acceptance unchanged.",
+  "screen": [
+    "04/80 seed0",
+    "01/350 seed0"
+  ],
+  "advancement": "Only if each screen has no new loss and no >2% regression in final or online aligned/raw ATE and translation/rotation drift; absolute floor 1e-6 per metric unit. Then seeds1/2, followed by full01/full04 and holdout06 as remaining budget permits.",
+  "speed_goal": "Seek at least 15% additional whole-case improvement over retained fast control; do not call a smaller or unmeasured change sufficient for the original objective.",
+  "conditioning_limits": {
+    "camera": 10000000000.0,
+    "point": 1000000000000.0,
+    "relative_normal_gradient": 1e-10
+  },
+  "compute_limits": {
+    "residual_rows": 20000,
+    "variables": 2048,
+    "camera_columns": 60,
+    "nnz": 300000,
+    "workspace_bytes": 33554432
+  },
+  "resource_limits": {
+    "original_benchmark_budget_s": 14400,
+    "previously_spent_s": 8579.014883400023,
+    "remaining_s": 5820.985116599977,
+    "disk_reserve_bytes": 1610612736,
+    "combined_artifact_cap_bytes": 2147483648,
+    "serial_heavy_runs": true
+  },
+  "nonclaims": [
+    "No independent review yet; Lane call extension pending.",
+    "No native parity or real-time claim.",
+    "No feature cache is used; OS page cache is uncontrolled."
+  ],
+  "stop": "Preserve every failure; no gate/condition-limit relaxation after outcomes. Source hashes frozen throughout each run."
+}

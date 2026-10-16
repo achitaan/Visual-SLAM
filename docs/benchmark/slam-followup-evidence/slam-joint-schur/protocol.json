@@ -1,0 +1,37 @@
+{
+  "created_utc": "2026-10-16T19:53:46.208875+00:00",
+  "branch": "codex/slam-joint-schur",
+  "source_commit": "4184a39",
+  "hypothesis": "Jointly estimating previously fixed uncertain landmarks may interact with accurate damped block elimination. Fourth cell of a development model-by-solver comparison; no new information, weight, chart or acceptance rule.",
+  "control": "Joint_tracks, precise LSMR, fast-supported-rows,6000 scalar-row cap, recent cameras, loops off.",
+  "candidate": "Identical joint problem with checked Schur inner solve and precise LSMR fallback.",
+  "screen": [
+    "04/80 seed0",
+    "01/350 seed0"
+  ],
+  "prerequisites": "529 tests passed,2 optional skipped; CLI retest5 passed after restoring unchanged UTF8 help text. Manufactured joint pose/XYZ recovery included.",
+  "accuracy_gates": {
+    "new_losses_allowed": 0,
+    "relative_regression_limit": 0.02,
+    "absolute_tolerance_floor": 1e-06,
+    "metrics": "All corrected/online aligned and raw ATE, translation/rotation segment drift; report RPE.",
+    "primary_improvement_target": 0.05,
+    "primary_metric": "01 translation drift"
+  },
+  "comparators": "Report both matched joint LSMR and original bounded_fixed LSMR. All nonregression gates apply against original control, even if candidate beats failed joint arm.",
+  "advancement": "Both prefixes must pass original-control gates before seed1/2 or full runs. These sequences remain development data. No tuning of limits after results.",
+  "resource_limits": {
+    "original_benchmark_budget_s": 14400,
+    "previously_spent_s": 10151.279883400037,
+    "remaining_s": 4248.720116599963,
+    "disk_reserve_bytes": 1610612736,
+    "combined_artifact_cap_bytes": 2147483648,
+    "serial_heavy_runs": true
+  },
+  "nonclaims": [
+    "No streaming/native parity or full-sequence claim from prefixes.",
+    "Not independently reviewed; no new delegated agent calls.",
+    "Whole case uncached feature extraction; OS cache uncontrolled."
+  ],
+  "prior_model_results": "Joint LSMR drift improved but aligned ATE regressed5.98%04 and4.82%01; not promoted. Bounded Schur also failed04. This pair tests compatibility, not threshold rescue."
+}

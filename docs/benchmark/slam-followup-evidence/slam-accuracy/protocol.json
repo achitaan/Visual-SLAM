@@ -1,0 +1,37 @@
+{
+  "created_utc": "2026-10-16T19:20:07.642612+00:00",
+  "branch": "codex/slam-accuracy",
+  "hypothesis": "A BA image-cost reduction can degrade reserved stereo tracking evidence; validate a genuinely disjoint precommit guard independently of the new solver.",
+  "evidence": "04/80 seed0 first BA reduces image cost137.242->9.777 but reserved cost1.266->2.455 and inliers129->96 in both solver arms.",
+  "control": "Retained fast-supported-rows, original precise LSMR, guard disabled.",
+  "candidate": "Same source/configuration plus --stereo-bundle-holdout-guard; no Schur or analytic Jacobian.",
+  "screen": [
+    "04/80 seed0",
+    "01/350 seed0"
+  ],
+  "prerequisites": "505 tests passed,2 optional skipped; direct ownership/disjointness/stale/calibration/physical-alias tests included.",
+  "accuracy_gates": {
+    "new_losses_allowed": 0,
+    "relative_regression_limit": 0.02,
+    "absolute_tolerance_floor": 1e-06,
+    "metrics": "All corrected/online aligned and raw ATE, translation/rotation segment drift; report one-frame RPE as well.",
+    "primary_improvement_target": 0.05,
+    "primary_metric": "01 translation drift"
+  },
+  "advancement": "Only after no gate failure on both screens and actual validated guard decisions. If every BA result is merely a missing/overlapping certificate, stop and diagnose rather than crediting skipped optimization. Further seeds/full01/full04/06 only as remaining budget permits; no combination with Schur before independent guard evaluation.",
+  "resource_limits": {
+    "original_benchmark_budget_s": 14400,
+    "previously_spent_s": 9257.060883399996,
+    "remaining_s": 5142.939116600004,
+    "disk_reserve_bytes": 1610612736,
+    "combined_artifact_cap_bytes": 2147483648,
+    "serial_heavy_runs": true
+  },
+  "stop": "No gate or score-threshold relaxation. Failed screens prevent promotion and further unmodified seed/full sweeps.",
+  "nonclaims": [
+    "No calibrated covariance model or new prior.",
+    "No causal speed win from silently missing required mapping work.",
+    "No independent review yet; additional Lane calls remain pending.",
+    "No feature cache; OS page cache uncontrolled."
+  ]
+}

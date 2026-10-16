@@ -1,0 +1,36 @@
+{
+  "created_utc": "2026-10-16T19:33:39.165809+00:00",
+  "branch": "codex/slam-accuracy",
+  "hypothesis": "Uncertain excluded multiview landmarks treated as exact world points may bias camera updates. Existing joint_tracks promotes them and restores their registered boundary pixels, without a new depth prior.",
+  "control": "Retained fast-supported-rows, original precise LSMR, bounded_fixed, recent cameras, no reserved guard.",
+  "candidate": "Same configuration with joint_tracks and 6000 total scalar residual cap; no Schur or analytic Jacobian.",
+  "screen": [
+    "04/80 seed0",
+    "01/350 seed0"
+  ],
+  "prerequisites": "513 tests passed,2 optional skipped; manufactured XYZ/pose recovery, promoted-row Jacobians, disconnected gauges and residual-budget rejection verified.",
+  "accuracy_gates": {
+    "new_losses_allowed": 0,
+    "relative_regression_limit": 0.02,
+    "absolute_tolerance_floor": 1e-06,
+    "metrics": "All corrected/online aligned and raw ATE, translation/rotation segment drift; report RPE.",
+    "primary_improvement_target": 0.05,
+    "primary_metric": "01 translation drift"
+  },
+  "advancement": "Both screens must pass nonregression and have no unexplained budget rejection; then seeds1/2 and full01/full04/06 as remaining budget permits. Promotion requires repeatable meaningful accuracy gain, not fewer declared losses.",
+  "budget_semantics": "Both cases declare max_residual_rows6000. The old bounded_fixed policy is unchanged; check actual control rows. Restored joint observations and larger point-variable count are reported; this is not an equal-variable-count solver microbenchmark.",
+  "resource_limits": {
+    "original_benchmark_budget_s": 14400,
+    "previously_spent_s": 9368.388883400004,
+    "remaining_s": 5031.6111165999955,
+    "disk_reserve_bytes": 1610612736,
+    "combined_artifact_cap_bytes": 2147483648,
+    "serial_heavy_runs": true
+  },
+  "stop": "No post-result row-cap escalation or accuracy-gate relaxation. Never attribute a speed gain to skipped optimization after budget rejection.",
+  "nonclaims": [
+    "No calibrated covariance or new measurement information.",
+    "Independent review not yet performed; no additional agent launches.",
+    "No feature cache; OS page cache uncontrolled."
+  ]
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "content_unchanged": true,
+    "mtime_unchanged": true,
+    "exit_code": 0,
+    "bytes": 78639536,
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\original-engine\\spatial-reference-admission-development-20261014\\candidate-01-1101-seed0\\run.json",
+    "sha256_before": "F1E859A327BF3241D742F5896DC8F36228BE435B59BCAC8F40BCA37BD12BE978",
+    "sha256_after": "F1E859A327BF3241D742F5896DC8F36228BE435B59BCAC8F40BCA37BD12BE978"
+  },
+  {
+    "content_unchanged": true,
+    "mtime_unchanged": true,
+    "exit_code": 0,
+    "bytes": 77643647,
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\original-engine\\spatial-motion-reference-qualified-harness-20261014\\candidate-01-1101-seed0\\run.json",
+    "sha256_before": "0BCFADEA1A25D3CF5FBA9C4AEA05424CDE621D1B4F068BF3771DD19F5A0252DD",
+    "sha256_after": "0BCFADEA1A25D3CF5FBA9C4AEA05424CDE621D1B4F068BF3771DD19F5A0252DD"
+  },
+  {
+    "content_unchanged": true,
+    "mtime_unchanged": true,
+    "exit_code": 0,
+    "bytes": 77447041,
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\original-engine\\spatial-reference-admission-seeds-20261014\\candidate-01-1101-seed1\\run.json",
+    "sha256_before": "0A21A73A7D6C2CA7A976C1E0EAD39C34BAD0722E01AFA818D11D0AFBC04469C8",
+    "sha256_after": "0A21A73A7D6C2CA7A976C1E0EAD39C34BAD0722E01AFA818D11D0AFBC04469C8"
+  },
+  {
+    "content_unchanged": true,
+    "mtime_unchanged": true,
+    "exit_code": 0,
+    "bytes": 35532422,
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\original-engine\\reconnect-cohort-development-20261014\\01-350-candidate-seed0\\run.json",
+    "sha256_before": "EDD844E04451B0BBAE6D0E8BAFF8DCB070CEE6CC4F706EEF8FD5226FD0ACFE1E",
+    "sha256_after": "EDD844E04451B0BBAE6D0E8BAFF8DCB070CEE6CC4F706EEF8FD5226FD0ACFE1E"
+  }
+]

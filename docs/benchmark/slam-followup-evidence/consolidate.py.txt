@@ -12,7 +12,7 @@ REPO=ROOT/'.worktrees/slam-next'
 OUT=REPO/'docs/benchmark/slam-followup-evidence'
 CAMPAIGNS=['slam-solver','slam-accuracy','slam-joint','slam-joint-schur',
            'slam-stereo-reuse','slam-features','slam-xfeat','slam-grouped-matching',
-           'slam-pose-publication']
+           'slam-pose-publication','slam-information']
 METRICS=['ate_rmse_m','raw_ate_rmse_m','translation_percent','rotation_deg_per_m']
 
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -112,14 +112,15 @@ def main():
     for name in ['pose-publication-full.log','pose-publication-cleanup-tests.log',
                  'xfeat-tests-corrected.log','orb-tests.log','grouped-matching-tests.log',
                  'rejection-certificate-tests.log','matching-tiles-tests.log',
-                 'stereo-reuse-tests.log','slam-storage-compression-publication.json']:
+                 'stereo-reuse-tests.log','slam-storage-compression-publication.json',
+                 'information-full.log','information-unit.log','information-unit-final.log','slam-information-compression.json']:
         if (ROOT/'.cache'/name).exists():shutil.copyfile(ROOT/'.cache'/name,OUT/name)
     shutil.copyfile(REPO/'docs/benchmark/slam-next-evidence/environment.json',OUT/'environment.json')
     for name in ['LICENSE','NOTICE.md','upstream-manifest.json']:
         (OUT/'xfeat-attribution').mkdir(exist_ok=True)
         shutil.copyfile(ROOT/'.worktrees/slam-xfeat/src/vendor_xfeat'/name,OUT/'xfeat-attribution'/name)
     source={}
-    for name in ['slam-next','slam-solver','slam-accuracy','slam-joint-schur','slam-stereo-reuse','slam-match-reuse','slam-matching-rejections','slam-features','slam-xfeat','slam-grouped-matching','slam-pose-publication']:
+    for name in ['slam-next','slam-solver','slam-accuracy','slam-joint-schur','slam-stereo-reuse','slam-match-reuse','slam-matching-rejections','slam-features','slam-xfeat','slam-grouped-matching','slam-pose-publication','slam-information']:
         path=ROOT/'.worktrees'/name
         source[name]={'head':subprocess.check_output(['git','-C',str(path),'rev-parse','HEAD'],text=True).strip(),
                       'runtime_sha256':{p.name:sha(p) for p in (path/'src').glob('*.py')}}
@@ -143,7 +144,7 @@ def main():
                 exact[candidate['name']]['original_process_return_poses']=sha(folder/control['name']/'process-return-poses.txt')==sha(original/'online-poses.txt')
                 assert all(exact[candidate['name']].values()),exact[candidate['name']]
     dump(OUT/'exact-refactors.json',exact)
-    budget=ROOT/'results/slam-pose-publication-20261016'
+    budget=ROOT/'results/slam-information-20261016'
     protocol=json.loads((budget/'protocol.json').read_text(encoding='utf-8-sig'))
     attempts=json.loads((budget/'runs.json').read_text())
     spent=protocol['resource_limits']['previously_spent_s']+sum(r['elapsed_s'] for r in attempts)
@@ -156,7 +157,8 @@ def main():
     import matplotlib.pyplot as plt
     names={'solver':'Schur','accuracy':'Reserved guard','joint':'Joint tracks',
            'joint-schur':'Joint + Schur','stereo-reuse':'Stereo reuse','features':'ORB',
-           'xfeat':'XFeat','grouped-matching':'Physical groups','pose-publication':'Early publication'}
+           'xfeat':'XFeat','grouped-matching':'Physical groups','pose-publication':'Early publication',
+           'information':'Reduced geometry'}
     fig,axes=plt.subplots(2,2,figsize=(12,9),layout='constrained')
     for pair,sequence in zip(axes,['04','01']):
         comps=[c for c in comparisons if c['sequence']==sequence]

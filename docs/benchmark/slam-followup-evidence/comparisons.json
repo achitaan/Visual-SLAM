@@ -378,5 +378,28 @@
     "runtime_change_percent": -0.8628841238636054,
     "accuracy_gate_failures": [],
     "accuracy_nonregression_pass": true
+  },
+  {
+    "campaign": "slam-information",
+    "name": "information-04-80-s0",
+    "sequence": "04",
+    "control": "control-04-80-s0",
+    "relative_change_percent": {
+      "ate_rmse_m": 29.480467807166534,
+      "raw_ate_rmse_m": -2.346262796481713,
+      "translation_percent": -10.970856260938877,
+      "rotation_deg_per_m": 47.371215143259015,
+      "online_ate_rmse_m": -1.1721260532327804,
+      "online_raw_ate_rmse_m": -7.681067072268299,
+      "online_translation_percent": -14.69834435430487,
+      "online_rotation_deg_per_m": 45.591327842125075
+    },
+    "runtime_change_percent": 0.5680783656920818,
+    "accuracy_gate_failures": [
+      "ate_rmse_m",
+      "rotation_deg_per_m",
+      "online_rotation_deg_per_m"
+    ],
+    "accuracy_nonregression_pass": false
   }
 ]

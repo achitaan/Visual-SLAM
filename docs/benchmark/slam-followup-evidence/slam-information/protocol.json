@@ -1,0 +1,49 @@
+{
+  "created_before_data": true,
+  "branch": "codex/slam-information",
+  "source_commit": "9d8199366b5f0d630b704e7d1bd1553a4abae5f2",
+  "hypothesis": "Observation count can concentrate the optimized subset in redundant geometry. Selecting tracks by weakest reduced-pose directions may improve accuracy at the same landmark and scalar-row budget.",
+  "evidence": "Full01 saved geometry shows rotation/translation coupling can worsen despite many low-residual inliers. Previous connected-camera heuristic failed; this experiment keeps the recent cameras and changes only landmark membership. Prior image-noise diagnostic rejected calibrated covariance; none is introduced.",
+  "candidate": "--bundle-selection weak_geometry: top800 of original eligible ranking, IRLS-Huber(scale2px) weighted pose/point blocks before thin-SVD nuisance elimination; dimensionless1rad/median-reference-range chart; original spanning tracks mandatory, greedy weakest tied eigenspace, feasibility-complete integer row budget. This is our geometry proxy,not Good Graph implementation or covariance/local-curvature estimate.",
+  "control": "Same frozen custom mapper SIFT1500,precise LSMR,bounded_fixed,recent cameras,fast-supported-rows,all calibrated stereo gates unchanged,loops off,threads1,no-export-images.",
+  "bounds": {
+    "landmarks": 200,
+    "candidate_pool": 800,
+    "candidate_observations": 12000,
+    "per_track_observations": 128,
+    "camera_columns": 30,
+    "reduced_blocks_bytes": 33554432,
+    "map_membership_landmarks": 100000,
+    "map_membership_observations": 1000000,
+    "scalar_residual_rows": 6000
+  },
+  "row_contract": "Admission uses the actual whole fixed-world fitting-row constant plus selected-track boundary/anchor increments. New rows<=original reference rows and<=6000,point count unchanged. Selected rows remain in original candidate order. Unsupported geometry/budget executes original selection and required BA,with a reported reason; reference fallback is not advertised as globally bounded or faster.",
+  "nonchanges": "No new loss,noise weights in the production residual,pose prior,damping information,feature/pose/scale changes,correction-contract weakening,unselected-fitting-row validation claim or dropped BA work.",
+  "screen": [
+    "control04/80s0",
+    "information04/80s0"
+  ],
+  "accuracy_gates": {
+    "new_losses_allowed": 0,
+    "relative_regression_limit": 0.02,
+    "absolute_tolerance_floor": 1E-06,
+    "metrics": "Every final/online aligned/raw ATE,translation/rotation drift. Report RPE and all original held/lost frames. No metric can offset another gate failure."
+  },
+  "advancement": "The04 screen can reject or provisionally admit,never promote.01/350,seeds0/1/2,later full01 failure intervals and an untouched sequence require additional approved resources and independent review. No threshold/cap rescue if this screen fails.",
+  "prerequisites": "505 full tests passed,2 optional skipped;18 new numerical/integration tests passed. Committed source frozen before both cases.",
+  "resource_limits": {
+    "original_benchmark_budget_s": 14400,
+    "previously_spent_s": 14188.715883400053,
+    "remaining_s": 211.28411659994708,
+    "disk_reserve_bytes": 1610612736,
+    "combined_artifact_cap_bytes": 2147483648,
+    "serial_heavy_runs": true
+  },
+  "storage": "Lossless NTFS compression; original content hashes/mtimes audited. Both arms omit duplicate dataset PNG exports only; full map/observation/pose exports remain,all export/shutdown/evaluation time included in owned case wall clock.",
+  "nonclaims": [
+    "No accuracy or speed gain before actual measurements.",
+    "Score is not robust local curvature or covariance.",
+    "Fixed-world unselected points still fit the objective.",
+    "No independent review or promotion."
+  ]
+}

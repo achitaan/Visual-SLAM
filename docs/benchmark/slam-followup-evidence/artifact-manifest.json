@@ -798,5 +798,55 @@
     "path": "results\\slam-pose-publication-20261016\\early-01-350-s0\\evaluation.json",
     "bytes": 11182,
     "sha256": "62fe6127602d5e5d2cfb9ccb018585d5b825ff31d8bf6a1b8977e69daec81d82"
+  },
+  {
+    "path": "results\\slam-information-20261016\\control-04-80-s0\\run.json",
+    "bytes": 3036170,
+    "sha256": "e570c6a68057470c6550256979a403d7e7a463f3c7a1d264acd5a919833b2b98"
+  },
+  {
+    "path": "results\\slam-information-20261016\\control-04-80-s0\\poses.txt",
+    "bytes": 16792,
+    "sha256": "81434b1734123d3ef53257ffc5690f673f09899a6e540e53085ff8268d555760"
+  },
+  {
+    "path": "results\\slam-information-20261016\\control-04-80-s0\\online-poses.txt",
+    "bytes": 16793,
+    "sha256": "a8b40c5652ea3cbc152478c20f5b0e6e372f2881149e832b8f006a2b85af5022"
+  },
+  {
+    "path": "results\\slam-information-20261016\\control-04-80-s0\\sparse.ply",
+    "bytes": 351369,
+    "sha256": "29f46dbb243551abfea6ab1a9166f59f7bd96771be73ef5dd916d162346ac950"
+  },
+  {
+    "path": "results\\slam-information-20261016\\control-04-80-s0\\evaluation.json",
+    "bytes": 10698,
+    "sha256": "a6761d25f83fb240c42de4a8c3479c4b4aac23213bb833ba226b8a0a6b7b3d64"
+  },
+  {
+    "path": "results\\slam-information-20261016\\information-04-80-s0\\run.json",
+    "bytes": 3078914,
+    "sha256": "0373d8c98af6e9e90cef9ad4cd4e0836f553acf9c0aaf2463988830762f3d71e"
+  },
+  {
+    "path": "results\\slam-information-20261016\\information-04-80-s0\\poses.txt",
+    "bytes": 16792,
+    "sha256": "6aaf935682e5a62b52351825527412f2442c490f06666c186cd760b2e9f25e86"
+  },
+  {
+    "path": "results\\slam-information-20261016\\information-04-80-s0\\online-poses.txt",
+    "bytes": 16793,
+    "sha256": "a3e522a2bce6056687e88001c7dbcc8c018a3a6d3260fb920288de2f92306029"
+  },
+  {
+    "path": "results\\slam-information-20261016\\information-04-80-s0\\sparse.ply",
+    "bytes": 353237,
+    "sha256": "9b4e34d61dcdeeb3b5db7893a6da3b2d402c8a28e77d054572bc83839141d21a"
+  },
+  {
+    "path": "results\\slam-information-20261016\\information-04-80-s0\\evaluation.json",
+    "bytes": 10700,
+    "sha256": "83d834a9301a08a584f8a336d8a3ad153f0502e3e165b7697ba9685a05b1220a"
   }
 ]

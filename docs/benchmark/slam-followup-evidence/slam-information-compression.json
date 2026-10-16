@@ -1,0 +1,38 @@
+[
+  {
+    "mtime_unchanged": true,
+    "content_unchanged": true,
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\original-engine\\reconnect-development-20261014\\01-350-candidate-seed0\\run.json",
+    "bytes": 35523878,
+    "sha256_before": "CB25D84E93D09070FFAB107A8D23A0DE1D9FF77DD4EBE8DA23501D32642B7B3F",
+    "exit_code": 0,
+    "sha256_after": "CB25D84E93D09070FFAB107A8D23A0DE1D9FF77DD4EBE8DA23501D32642B7B3F"
+  },
+  {
+    "mtime_unchanged": true,
+    "content_unchanged": true,
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\original-engine\\spatial-reference-admission-generalization07-20261014\\candidate-07-1101-seed0\\run.json",
+    "bytes": 35171484,
+    "sha256_before": "22C4E32E68D281898A698D191AB14B47E7ABA50319B6F0274510DCF9F6CF8FD0",
+    "exit_code": 0,
+    "sha256_after": "22C4E32E68D281898A698D191AB14B47E7ABA50319B6F0274510DCF9F6CF8FD0"
+  },
+  {
+    "mtime_unchanged": true,
+    "content_unchanged": true,
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\original-engine\\joint-stereo-admission-development-20261014\\candidate-04-271-seed0\\run.json",
+    "bytes": 30468801,
+    "sha256_before": "43FB619EF0ADA724C7AE9FA8DB294622B9ED5291687999D52C129EBC219EEBD4",
+    "exit_code": 0,
+    "sha256_after": "43FB619EF0ADA724C7AE9FA8DB294622B9ED5291687999D52C129EBC219EEBD4"
+  },
+  {
+    "mtime_unchanged": true,
+    "content_unchanged": true,
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\original-engine\\reference-context-retirement-development-20261014\\candidate-01-350-seed0\\run.json",
+    "bytes": 22880283,
+    "sha256_before": "234BFBA992CE2664C6283675F7A4C90DF36B84BF08C77E4E85AD148294F2DB16",
+    "exit_code": 0,
+    "sha256_after": "234BFBA992CE2664C6283675F7A4C90DF36B84BF08C77E4E85AD148294F2DB16"
+  }
+]

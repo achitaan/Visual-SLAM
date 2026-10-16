@@ -1,32 +1,17 @@
 {
   "authorized_seconds": 14400,
-  "spent_seconds": 14188.715883400053,
-  "remaining_seconds": 211.28411659994708,
-  "previous_subtotal_seconds": 13440.87288340006,
+  "spent_seconds": 14298.871883400041,
+  "remaining_seconds": 101.12811659995896,
+  "previous_subtotal_seconds": 14188.715883400053,
   "final_attempts": [
     {
-      "name": "early-04-80-s0",
-      "owned_seconds": 1.2809999999881256,
-      "status": "failed"
-    },
-    {
-      "name": "early-04-80-s0-retry1",
-      "owned_seconds": 52.125,
-      "status": "completed"
-    },
-    {
       "name": "control-04-80-s0",
-      "owned_seconds": 56.32799999997951,
+      "owned_seconds": 54.921999999991385,
       "status": "completed"
     },
     {
-      "name": "control-01-350-s0",
-      "owned_seconds": 320.43700000000536,
-      "status": "completed"
-    },
-    {
-      "name": "early-01-350-s0",
-      "owned_seconds": 317.6720000000205,
+      "name": "information-04-80-s0",
+      "owned_seconds": 55.23399999999674,
       "status": "completed"
     }
   ],

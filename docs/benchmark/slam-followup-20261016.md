@@ -69,6 +69,7 @@ was made in this follow-up; those older outputs remain separately labeled.
 | Pinned XFeat sparse features, `codex/slam-xfeat` | 499 passed, 2 skips; real checkpoint CPU/CUDA deterministic inference and export provenance | 04 ATE .078897→.150600; 01 has95 lost frames despite~17% less runtime | Reject this configuration; tracking failure is not a throughput win |
 | Physical landmark/pixel group ratio matching, `codex/slam-grouped-matching` | 496 passed, 2 skips; 12 targeted after one-pass group indexing | 04 drift -21.74%, but ATE +45.14% and rotation drift +34.78%; 01 drift -3.02%, rotation drift +12.04%; slower | Reject accuracy promotion |
 | Immutable current-frame publication before local BA, `codex/slam-pose-publication` | 495 passed, 2 skips; actual hook ordering, initialization/lost coverage, errors, outside-lock callback and JSONL CLI | See publication result below | Experimental; online accuracy remains a separate gate |
+| Weak-direction reduced-geometry landmark selection, `codex/slam-information` | 505 full tests passed,2 skips;20 focused final cases | Equal200-point/scalar-row budgets on04; translation drift -10.97%, but final ATE +29.48% and rotation drift +47.37%; time +.57% | Reject unchanged selector; no01/seed/full advancement |
 
 Implementation commits and top-level runtime file hashes are in
 [source-branches.json](slam-followup-evidence/source-branches.json).
@@ -78,6 +79,14 @@ The paired [accuracy/runtime plot](slam-followup-evidence/accuracy-runtime.svg)
 shows why lower runtime alone does not establish a better estimator.
 Its Joint+Schur ATE comparison is against joint LSMR (+85.94% on04); the
 table additionally gives its regression against the original mapper (+97.06%).
+
+The subsequent [landmark-selection report](../../../slam-information/docs/benchmark/landmark-information-selection.md)
+derives its dimensionless IRLS geometry proxy and exact boundary/fixed-row
+budget. It preserves the recent cameras and connecting tracks, changes10–17
+of200 landmarks in seven actual BA calls, and applies all9 proposals. It adds
+1.289s selection work; p99 latency rises10.13%, investigated in its saved frame
+samples. This is implemented and tested, but has no accepted accuracy/speed
+gain. Its score is not calibrated covariance or robust local curvature.
 
 ## What the new code does
 
@@ -212,7 +221,7 @@ Jacobian scaling and actual residual callback counts remain the reference;
 [CuPy performance guidance](https://docs.cupy.dev/en/stable/user_guide/performance.html).
 
 Full calibrated raw/whitened/robust reduced-pose conditioning, correlated
-image/map covariance, reduced-pose information selection,
+image/map covariance, validated information-based local-problem selection,
 QR/nullspace elimination, consistent incremental marginalization, true concurrent
 tracking/mapping and GPU-resident BA remain deferred. No uncalibrated depth
 weights, robust-loss removal, arbitrary pose prior, fitted stereo scale or
@@ -224,9 +233,9 @@ the same scheduling experiment as a new proposal.
 Further promotion needs fresh independent review. Lane's eight-call delegation
 budget is exhausted with token counters unknown; a request for two additional
 review calls is pending. No unreviewed experiment changes production defaults.
-The cumulative serial-run ledger is14188.716 seconds (3h56m28.716s), including
-the retained partial/failed attempts, leaving211.284 seconds in the authorized
-four hours. There are32 completed follow-up cases and2 incomplete attempts.
+The cumulative serial-run ledger is14298.872 seconds (3h58m18.872s), including
+the retained partial/failed attempts, leaving101.128 seconds in the authorized
+four hours. There are34 completed follow-up cases and2 incomplete attempts.
 Additional expensive runs require a new explicit resource budget. A request for
 two further hours is pending; silence does not authorize more runs.
 

@@ -189,6 +189,7 @@ def main():
     parser.add_argument('--tracking-diagnostics-frames', type=int, nargs='+',
                         help='Distinct nonnegative frame IDs to trace (maximum seven)')
     parser.add_argument('--opencv-threads', type=int, default=1)
+    parser.add_argument('--no-export-images', action='store_true', help='Retain original dataset inputs without copying keyframe PNGs into the result')
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument(
         "--telemetry-file",
@@ -548,7 +549,7 @@ def main():
         tracking_diagnostic_manifest = {"enabled": False, "selected_frames": []}
         tracking_diagnostic_errors = []
     run_payload = export_run(slam, args.output, paths, image_loader=loader,
-                             include_images=not bool(interruption))
+                             include_images=not bool(interruption) and not args.no_export_images)
     if bundle_diagnostic_writer is not None or tracking_diagnostics_writer is not None:
         run_payload['bundle_diagnostics'] = bundle_diagnostic_manifest
         run_payload['bundle_diagnostic_errors'] = list(slam.bundle_diagnostic_errors)
@@ -594,6 +595,7 @@ def main():
         "coverage": "partial" if args.max_frames or storage_interruption or interruption else "full",
         "ground_truth_used_for_estimation": False,
     }
+    report["export_images_requested"] = not args.no_export_images
     report["source_sha256"] = source_hashes
     report["evaluator_sha256"] = hashlib.sha256(evaluator_source).hexdigest()
     report["stage_timings"] = slam.profile.report()

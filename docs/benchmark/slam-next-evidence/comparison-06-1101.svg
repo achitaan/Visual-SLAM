@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="126" viewBox="0 0 1000 126">
+<rect width="100%" height="100%" fill="white"/>
+<text x="20" y="24" font-family="sans-serif" font-size="17">KITTI 06 / 1101 frames: whole-case seconds; labels show aligned ATE (m)</text>
+<text x="15" y="66" font-family="monospace" font-size="12">control-06-1101-s0</text>
+<rect x="270" y="52" width="550.00" height="19" fill="#3975ac"/>
+<text x="830.00" y="66" font-family="sans-serif" font-size="12">1127.2s / 1.657m</text>
+<text x="15" y="94" font-family="monospace" font-size="12">fast-06-1101-s0</text>
+<rect x="270" y="80" width="518.63" height="19" fill="#d38a31"/>
+<text x="798.63" y="94" font-family="sans-serif" font-size="12">1062.9s / 1.657m</text>
+</svg>

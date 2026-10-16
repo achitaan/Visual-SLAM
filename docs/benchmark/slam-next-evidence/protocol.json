@@ -1,0 +1,25 @@
+{
+  "disk_reserve_bytes": 1610612736,
+  "timing_run_order": "alternate control/candidate by seed; same seed paired",
+  "artifact_cap_bytes": 2147483648,
+  "reference": "91a8a2555d9639fc96bcc6f5b75df98ad4f3d1dd",
+  "profile_timing_not_official": true,
+  "accuracy_median_improvement_target": 0.05,
+  "holdout": "06",
+  "primary_accuracy": "01 translation segment drift",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "base": "6e7e384d36491242c12727624ee7cfc68f3b70c3",
+  "development": [
+    "04/80",
+    "01/350"
+  ],
+  "created_utc": "2026-10-16T14:31:41.7521115Z",
+  "other_accuracy_relative_regression_limit": 0.02,
+  "timing_median_improvement_target": 0.05,
+  "benchmark_budget_seconds": 14400,
+  "new_losses_allowed": 0
+}

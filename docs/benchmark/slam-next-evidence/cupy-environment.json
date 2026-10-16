@@ -1,0 +1,15 @@
+{
+  "executable": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\.cache\\slam-next-cupy\\Scripts\\python.exe",
+  "packages": {
+    "cupy-cuda12x": "14.2.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.0",
+    "fastrlock": "0.8.3",
+    "cuda-pathfinder": "1.8.3",
+    "nvidia-cuda-runtime-cu12": "12.6.77",
+    "nvidia-cuda-nvrtc-cu12": "12.6.85",
+    "torch": "2.7.1+cu126"
+  },
+  "purpose": "Isolated component comparison only; not pipeline timing",
+  "baseline_modified": false
+}

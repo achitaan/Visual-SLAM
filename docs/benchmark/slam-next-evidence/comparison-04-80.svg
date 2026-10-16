@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="462" viewBox="0 0 1000 462">
+<rect width="100%" height="100%" fill="white"/>
+<text x="20" y="24" font-family="sans-serif" font-size="17">KITTI 04 / 80 frames: whole-case seconds; labels show aligned ATE (m)</text>
+<text x="15" y="66" font-family="monospace" font-size="12">control-04-80-s0</text>
+<rect x="270" y="52" width="501.76" height="19" fill="#3975ac"/>
+<text x="781.76" y="66" font-family="sans-serif" font-size="12">58.7s / 0.079m</text>
+<text x="15" y="94" font-family="monospace" font-size="12">analytic-04-80-s0</text>
+<rect x="270" y="80" width="528.08" height="19" fill="#d38a31"/>
+<text x="808.08" y="94" font-family="sans-serif" font-size="12">61.8s / 0.167m</text>
+<text x="15" y="122" font-family="monospace" font-size="12">recent_budgeted-04-80-s0</text>
+<rect x="270" y="108" width="476.38" height="19" fill="#d38a31"/>
+<text x="756.38" y="122" font-family="sans-serif" font-size="12">55.7s / 0.151m</text>
+<text x="15" y="150" font-family="monospace" font-size="12">connected-04-80-s0</text>
+<rect x="270" y="136" width="471.69" height="19" fill="#d38a31"/>
+<text x="751.69" y="150" font-family="sans-serif" font-size="12">55.2s / 0.151m</text>
+<text x="15" y="178" font-family="monospace" font-size="12">snapshot-04-80-s0</text>
+<rect x="270" y="164" width="534.36" height="19" fill="#d38a31"/>
+<text x="814.36" y="178" font-family="sans-serif" font-size="12">62.5s / 0.079m</text>
+<text x="15" y="206" font-family="monospace" font-size="12">background-04-80-s0</text>
+<rect x="270" y="192" width="502.96" height="19" fill="#d38a31"/>
+<text x="782.96" y="206" font-family="sans-serif" font-size="12">58.8s / 0.079m</text>
+<text x="15" y="234" font-family="monospace" font-size="12">compact-04-80-s0</text>
+<rect x="270" y="220" width="531.82" height="19" fill="#d38a31"/>
+<text x="811.82" y="234" font-family="sans-serif" font-size="12">62.2s / 0.079m</text>
+<text x="15" y="262" font-family="monospace" font-size="12">fast-04-80-s0</text>
+<rect x="270" y="248" width="492.27" height="19" fill="#d38a31"/>
+<text x="772.27" y="262" font-family="sans-serif" font-size="12">57.6s / 0.079m</text>
+<text x="15" y="290" font-family="monospace" font-size="12">fast-04-80-s1</text>
+<rect x="270" y="276" width="479.44" height="19" fill="#d38a31"/>
+<text x="759.44" y="290" font-family="sans-serif" font-size="12">56.1s / 0.079m</text>
+<text x="15" y="318" font-family="monospace" font-size="12">control-04-80-s1</text>
+<rect x="270" y="304" width="530.08" height="19" fill="#3975ac"/>
+<text x="810.08" y="318" font-family="sans-serif" font-size="12">62.0s / 0.079m</text>
+<text x="15" y="346" font-family="monospace" font-size="12">control-04-80-s2</text>
+<rect x="270" y="332" width="500.83" height="19" fill="#3975ac"/>
+<text x="780.83" y="346" font-family="sans-serif" font-size="12">58.6s / 0.079m</text>
+<text x="15" y="374" font-family="monospace" font-size="12">fast-04-80-s2</text>
+<rect x="270" y="360" width="468.22" height="19" fill="#d38a31"/>
+<text x="748.22" y="374" font-family="sans-serif" font-size="12">54.8s / 0.079m</text>
+<text x="15" y="402" font-family="monospace" font-size="12">recent12-04-80-s0</text>
+<rect x="270" y="388" width="519.67" height="19" fill="#d38a31"/>
+<text x="799.67" y="402" font-family="sans-serif" font-size="12">60.8s / 0.079m</text>
+<text x="15" y="430" font-family="monospace" font-size="12">connected12-04-80-s0</text>
+<rect x="270" y="416" width="550.00" height="19" fill="#d38a31"/>
+<text x="830.00" y="430" font-family="sans-serif" font-size="12">64.3s / 0.079m</text>
+</svg>

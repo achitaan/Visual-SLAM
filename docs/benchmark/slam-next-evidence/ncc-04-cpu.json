@@ -1,0 +1,57 @@
+{
+  "backend": "cpu",
+  "image_shape": [
+    370,
+    1226
+  ],
+  "queries": 128,
+  "score_queries": 128,
+  "pixels_source": "OpenCV goodFeaturesToTrack image-only proposals",
+  "left": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\.datasets\\shared-kitti\\sequences\\04\\image_0\\000050.png",
+  "right": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\.datasets\\shared-kitti\\sequences\\04\\image_1\\000050.png",
+  "opencv_version": "5.0.0",
+  "numpy_version": "2.4.6",
+  "disparity_bounds": [
+    0.0,
+    96.0
+  ],
+  "prep_cold_ms": 8.207399980165064,
+  "cpu_scores_cold_ms": 3.0709999846294522,
+  "cpu_oracle_cold_ms": 30.982700001914054,
+  "cpu_counters": {
+    "candidates": 128,
+    "verified": 98,
+    "correlation": 23,
+    "ambiguous": 5,
+    "unrefinable_peak": 2
+  },
+  "accelerated_decisions": 0,
+  "limitation": "forward score component only; whole-shadow includes full authoritative CPU forward/refinement/reverse work",
+  "warm": [
+    {
+      "prep_ms": 5.64200000371784,
+      "scores_ms": 2.5864999915938824,
+      "cpu_oracle_ms": 29.385000001639128
+    },
+    {
+      "prep_ms": 7.016099989414215,
+      "scores_ms": 3.5324000054970384,
+      "cpu_oracle_ms": 30.29010002501309
+    },
+    {
+      "prep_ms": 5.780400009825826,
+      "scores_ms": 2.6200999855063856,
+      "cpu_oracle_ms": 27.46599999954924
+    },
+    {
+      "prep_ms": 5.945199984125793,
+      "scores_ms": 2.8469999961089343,
+      "cpu_oracle_ms": 27.602700021816418
+    },
+    {
+      "prep_ms": 6.040400010533631,
+      "scores_ms": 2.6498999795876443,
+      "cpu_oracle_ms": 28.04659999674186
+    }
+  ]
+}

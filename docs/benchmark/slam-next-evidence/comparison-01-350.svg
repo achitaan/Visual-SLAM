@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="322" viewBox="0 0 1000 322">
+<rect width="100%" height="100%" fill="white"/>
+<text x="20" y="24" font-family="sans-serif" font-size="17">KITTI 01 / 350 frames: whole-case seconds; labels show aligned ATE (m)</text>
+<text x="15" y="66" font-family="monospace" font-size="12">control-01-350-s0</text>
+<rect x="270" y="52" width="531.18" height="19" fill="#3975ac"/>
+<text x="811.18" y="66" font-family="sans-serif" font-size="12">345.8s / 7.227m</text>
+<text x="15" y="94" font-family="monospace" font-size="12">compact-01-350-s0</text>
+<rect x="270" y="80" width="537.64" height="19" fill="#d38a31"/>
+<text x="817.64" y="94" font-family="sans-serif" font-size="12">350.0s / 7.227m</text>
+<text x="15" y="122" font-family="monospace" font-size="12">fast-01-350-s0</text>
+<rect x="270" y="108" width="495.75" height="19" fill="#d38a31"/>
+<text x="775.75" y="122" font-family="sans-serif" font-size="12">322.7s / 7.227m</text>
+<text x="15" y="150" font-family="monospace" font-size="12">fast-01-350-s1</text>
+<rect x="270" y="136" width="492.30" height="19" fill="#d38a31"/>
+<text x="772.30" y="150" font-family="sans-serif" font-size="12">320.5s / 7.227m</text>
+<text x="15" y="178" font-family="monospace" font-size="12">control-01-350-s1</text>
+<rect x="270" y="164" width="525.47" height="19" fill="#3975ac"/>
+<text x="805.47" y="178" font-family="sans-serif" font-size="12">342.1s / 7.227m</text>
+<text x="15" y="206" font-family="monospace" font-size="12">control-01-350-s2</text>
+<rect x="270" y="192" width="550.00" height="19" fill="#3975ac"/>
+<text x="830.00" y="206" font-family="sans-serif" font-size="12">358.0s / 7.228m</text>
+<text x="15" y="234" font-family="monospace" font-size="12">fast-01-350-s2</text>
+<rect x="270" y="220" width="517.98" height="19" fill="#d38a31"/>
+<text x="797.98" y="234" font-family="sans-serif" font-size="12">337.2s / 7.228m</text>
+<text x="15" y="262" font-family="monospace" font-size="12">recent12-01-350-s0</text>
+<rect x="270" y="248" width="503.50" height="19" fill="#d38a31"/>
+<text x="783.50" y="262" font-family="sans-serif" font-size="12">327.8s / 7.227m</text>
+<text x="15" y="290" font-family="monospace" font-size="12">connected12-01-350-s0</text>
+<rect x="270" y="276" width="516.83" height="19" fill="#d38a31"/>
+<text x="796.83" y="290" font-family="sans-serif" font-size="12">336.4s / 7.173m</text>
+</svg>

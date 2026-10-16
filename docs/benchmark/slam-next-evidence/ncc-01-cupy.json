@@ -1,0 +1,225 @@
+{
+  "backend": "cupy",
+  "image_shape": [
+    376,
+    1241
+  ],
+  "queries": 128,
+  "score_queries": 127,
+  "pixels_source": "OpenCV goodFeaturesToTrack image-only proposals",
+  "left": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\.datasets\\shared-kitti\\sequences\\01\\image_0\\000050.png",
+  "right": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\.datasets\\shared-kitti\\sequences\\01\\image_1\\000050.png",
+  "opencv_version": "5.0.0",
+  "numpy_version": "2.4.6",
+  "disparity_bounds": [
+    0.0,
+    96.0
+  ],
+  "prep_cold_ms": 6.048599985660985,
+  "cpu_scores_cold_ms": 2.746599988313392,
+  "cpu_oracle_cold_ms": 28.589699999429286,
+  "cpu_counters": {
+    "candidates": 128,
+    "verified": 96,
+    "unrefinable_peak": 7,
+    "correlation": 16,
+    "patch_bounds": 1,
+    "ambiguous": 8
+  },
+  "accelerated_decisions": 0,
+  "limitation": "forward score component only; whole-shadow includes full authoritative CPU forward/refinement/reverse work",
+  "warm": [
+    {
+      "prep_ms": 5.984899995382875,
+      "cpu_oracle_ms": 28.472600009990856,
+      "whole_shadow_ms": 53.73300000792369,
+      "component": {
+        "backend": "cupy",
+        "version": "14.2.0",
+        "h2d_bytes": 659384,
+        "d2h_bytes": 98552,
+        "h2d_ms": 0.6824000105261803,
+        "device_compute_ms": 18.032959938049316,
+        "d2h_ms": 0.20079999789595604,
+        "temporary_workspace_bound_bytes": 1486848,
+        "memory_before": {
+          "allocated_bytes": 0,
+          "reserved_bytes": 1490944
+        },
+        "wall_ms": 19.1869999980554,
+        "memory_after": {
+          "allocated_bytes": 0,
+          "reserved_bytes": 1490944
+        }
+      },
+      "score_comparison": {
+        "max_abs_score_error": 0.0015199330546904338,
+        "nonfinite_score_count": 0,
+        "bitwise_score_mismatch_count": 11132,
+        "valid_argmax_mismatch_count": 0,
+        "comparable_queries": 127,
+        "certified_error_envelope": false
+      }
+    },
+    {
+      "prep_ms": 5.872400011867285,
+      "cpu_oracle_ms": 30.902099999366328,
+      "whole_shadow_ms": 55.82569999387488,
+      "component": {
+        "backend": "cupy",
+        "version": "14.2.0",
+        "h2d_bytes": 659384,
+        "d2h_bytes": 98552,
+        "h2d_ms": 0.5681600049138069,
+        "device_compute_ms": 18.01379156112671,
+        "d2h_ms": 0.2038399986922741,
+        "temporary_workspace_bound_bytes": 1486848,
+        "memory_before": {
+          "allocated_bytes": 0,
+          "reserved_bytes": 1490944
+        },
+        "wall_ms": 18.98689998779446,
+        "memory_after": {
+          "allocated_bytes": 0,
+          "reserved_bytes": 1490944
+        }
+      },
+      "score_comparison": {
+        "max_abs_score_error": 0.0015199330546904338,
+        "nonfinite_score_count": 0,
+        "bitwise_score_mismatch_count": 11132,
+        "valid_argmax_mismatch_count": 0,
+        "comparable_queries": 127,
+        "certified_error_envelope": false
+      }
+    },
+    {
+      "prep_ms": 6.310700002359226,
+      "cpu_oracle_ms": 29.318600019905716,
+      "whole_shadow_ms": 59.133200003998354,
+      "component": {
+        "backend": "cupy",
+        "version": "14.2.0",
+        "h2d_bytes": 659384,
+        "d2h_bytes": 98552,
+        "h2d_ms": 0.7116800099611282,
+        "device_compute_ms": 22.179264068603516,
+        "d2h_ms": 0.2908800020813942,
+        "temporary_workspace_bound_bytes": 1486848,
+        "memory_before": {
+          "allocated_bytes": 0,
+          "reserved_bytes": 1490944
+        },
+        "wall_ms": 23.43289999407716,
+        "memory_after": {
+          "allocated_bytes": 0,
+          "reserved_bytes": 1490944
+        }
+      },
+      "score_comparison": {
+        "max_abs_score_error": 0.0015199330546904338,
+        "nonfinite_score_count": 0,
+        "bitwise_score_mismatch_count": 11132,
+        "valid_argmax_mismatch_count": 0,
+        "comparable_queries": 127,
+        "certified_error_envelope": false
+      }
+    },
+    {
+      "prep_ms": 6.900999986100942,
+      "cpu_oracle_ms": 27.529199986020103,
+      "whole_shadow_ms": 54.187600006116554,
+      "component": {
+        "backend": "cupy",
+        "version": "14.2.0",
+        "h2d_bytes": 659384,
+        "d2h_bytes": 98552,
+        "h2d_ms": 0.7443840280175209,
+        "device_compute_ms": 18.459263801574707,
+        "d2h_ms": 0.1958400011062622,
+        "temporary_workspace_bound_bytes": 1486848,
+        "memory_before": {
+          "allocated_bytes": 0,
+          "reserved_bytes": 1490944
+        },
+        "wall_ms": 19.65770000242628,
+        "memory_after": {
+          "allocated_bytes": 0,
+          "reserved_bytes": 1490944
+        }
+      },
+      "score_comparison": {
+        "max_abs_score_error": 0.0015199330546904338,
+        "nonfinite_score_count": 0,
+        "bitwise_score_mismatch_count": 11132,
+        "valid_argmax_mismatch_count": 0,
+        "comparable_queries": 127,
+        "certified_error_envelope": false
+      }
+    },
+    {
+      "prep_ms": 6.373300013365224,
+      "cpu_oracle_ms": 27.311200014082715,
+      "whole_shadow_ms": 53.00179999903776,
+      "component": {
+        "backend": "cupy",
+        "version": "14.2.0",
+        "h2d_bytes": 659384,
+        "d2h_bytes": 98552,
+        "h2d_ms": 0.6323520019650459,
+        "device_compute_ms": 18.23737621307373,
+        "d2h_ms": 0.2173760011792183,
+        "temporary_workspace_bound_bytes": 1486848,
+        "memory_before": {
+          "allocated_bytes": 0,
+          "reserved_bytes": 1490944
+        },
+        "wall_ms": 19.265799986897036,
+        "memory_after": {
+          "allocated_bytes": 0,
+          "reserved_bytes": 1490944
+        }
+      },
+      "score_comparison": {
+        "max_abs_score_error": 0.0015199330546904338,
+        "nonfinite_score_count": 0,
+        "bitwise_score_mismatch_count": 11132,
+        "valid_argmax_mismatch_count": 0,
+        "comparable_queries": 127,
+        "certified_error_envelope": false
+      }
+    }
+  ],
+  "cold_whole_shadow_ms": 660.647600016091,
+  "cold_shadow_prep_ms": 6.322699977317825,
+  "cold_shadow_cpu_oracle_ms": 28.826800000388175,
+  "cold_scope": "first CUDA context and score call in this process; CPU oracle/component already measured",
+  "context_init_ms": 338.1311999983154,
+  "cold_component": {
+    "backend": "cupy",
+    "version": "14.2.0",
+    "h2d_bytes": 659384,
+    "d2h_bytes": 98552,
+    "h2d_ms": 1.3654400333762169,
+    "device_compute_ms": 285.23227739334106,
+    "d2h_ms": 0.2332479991018772,
+    "temporary_workspace_bound_bytes": 1486848,
+    "memory_before": {
+      "allocated_bytes": 0,
+      "reserved_bytes": 0
+    },
+    "wall_ms": 287.1457999863196,
+    "memory_after": {
+      "allocated_bytes": 0,
+      "reserved_bytes": 1490944
+    }
+  },
+  "cold_score_comparison": {
+    "max_abs_score_error": 0.0015199330546904338,
+    "nonfinite_score_count": 0,
+    "bitwise_score_mismatch_count": 11132,
+    "valid_argmax_mismatch_count": 0,
+    "comparable_queries": 127,
+    "certified_error_envelope": false
+  }
+}

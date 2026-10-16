@@ -1,0 +1,236 @@
+{
+  "backend": "torch",
+  "image_shape": [
+    370,
+    1226
+  ],
+  "queries": 128,
+  "score_queries": 128,
+  "pixels_source": "OpenCV goodFeaturesToTrack image-only proposals",
+  "left": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\.datasets\\shared-kitti\\sequences\\04\\image_0\\000050.png",
+  "right": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\.datasets\\shared-kitti\\sequences\\04\\image_1\\000050.png",
+  "opencv_version": "5.0.0",
+  "numpy_version": "2.4.6",
+  "disparity_bounds": [
+    0.0,
+    96.0
+  ],
+  "prep_cold_ms": 5.894400004763156,
+  "cpu_scores_cold_ms": 2.816699998220429,
+  "cpu_oracle_cold_ms": 28.664999990724027,
+  "cpu_counters": {
+    "candidates": 128,
+    "verified": 98,
+    "correlation": 23,
+    "ambiguous": 5,
+    "unrefinable_peak": 2
+  },
+  "accelerated_decisions": 0,
+  "limitation": "forward score component only; whole-shadow includes full authoritative CPU forward/refinement/reverse work",
+  "warm": [
+    {
+      "prep_ms": 7.136499974876642,
+      "cpu_oracle_ms": 30.5639999860432,
+      "whole_shadow_ms": 54.58389999694191,
+      "component": {
+        "backend": "torch",
+        "version": "2.7.1+cu126",
+        "h2d_bytes": 664576,
+        "d2h_bytes": 99328,
+        "h2d_ms": 0.7496640086174011,
+        "device_compute_ms": 14.293152093887329,
+        "d2h_ms": 0.4272959940135479,
+        "temporary_workspace_bound_bytes": 1486848,
+        "memory_before": {
+          "allocated_bytes": 0,
+          "reserved_bytes": 2097152,
+          "process_peak_allocated_bytes": 1397248
+        },
+        "wall_ms": 15.892499999608845,
+        "memory_after": {
+          "allocated_bytes": 0,
+          "reserved_bytes": 2097152,
+          "process_peak_allocated_bytes": 1397248
+        }
+      },
+      "score_comparison": {
+        "max_abs_score_error": 0.0013927817186820263,
+        "nonfinite_score_count": 0,
+        "bitwise_score_mismatch_count": 10825,
+        "valid_argmax_mismatch_count": 0,
+        "comparable_queries": 128,
+        "certified_error_envelope": false
+      }
+    },
+    {
+      "prep_ms": 6.206699996255338,
+      "cpu_oracle_ms": 33.82010001223534,
+      "whole_shadow_ms": 62.918400013586506,
+      "component": {
+        "backend": "torch",
+        "version": "2.7.1+cu126",
+        "h2d_bytes": 664576,
+        "d2h_bytes": 99328,
+        "h2d_ms": 0.8438079953193665,
+        "device_compute_ms": 19.52838397026062,
+        "d2h_ms": 0.7463679909706116,
+        "temporary_workspace_bound_bytes": 1486848,
+        "memory_before": {
+          "allocated_bytes": 0,
+          "reserved_bytes": 2097152,
+          "process_peak_allocated_bytes": 1397248
+        },
+        "wall_ms": 21.59590000519529,
+        "memory_after": {
+          "allocated_bytes": 0,
+          "reserved_bytes": 2097152,
+          "process_peak_allocated_bytes": 1397248
+        }
+      },
+      "score_comparison": {
+        "max_abs_score_error": 0.0013927817186820263,
+        "nonfinite_score_count": 0,
+        "bitwise_score_mismatch_count": 10825,
+        "valid_argmax_mismatch_count": 0,
+        "comparable_queries": 128,
+        "certified_error_envelope": false
+      }
+    },
+    {
+      "prep_ms": 7.602199999382719,
+      "cpu_oracle_ms": 28.373400011332706,
+      "whole_shadow_ms": 55.11280000791885,
+      "component": {
+        "backend": "torch",
+        "version": "2.7.1+cu126",
+        "h2d_bytes": 664576,
+        "d2h_bytes": 99328,
+        "h2d_ms": 0.9171199947595596,
+        "device_compute_ms": 16.098560094833374,
+        "d2h_ms": 0.7048960104584694,
+        "temporary_workspace_bound_bytes": 1486848,
+        "memory_before": {
+          "allocated_bytes": 0,
+          "reserved_bytes": 2097152,
+          "process_peak_allocated_bytes": 1397248
+        },
+        "wall_ms": 18.21799998288043,
+        "memory_after": {
+          "allocated_bytes": 0,
+          "reserved_bytes": 2097152,
+          "process_peak_allocated_bytes": 1397248
+        }
+      },
+      "score_comparison": {
+        "max_abs_score_error": 0.0013927817186820263,
+        "nonfinite_score_count": 0,
+        "bitwise_score_mismatch_count": 10825,
+        "valid_argmax_mismatch_count": 0,
+        "comparable_queries": 128,
+        "certified_error_envelope": false
+      }
+    },
+    {
+      "prep_ms": 5.571599991526455,
+      "cpu_oracle_ms": 28.546899993671104,
+      "whole_shadow_ms": 50.24229999980889,
+      "component": {
+        "backend": "torch",
+        "version": "2.7.1+cu126",
+        "h2d_bytes": 664576,
+        "d2h_bytes": 99328,
+        "h2d_ms": 0.6672319918870926,
+        "device_compute_ms": 13.986847877502441,
+        "d2h_ms": 0.28540800139307976,
+        "temporary_workspace_bound_bytes": 1486848,
+        "memory_before": {
+          "allocated_bytes": 0,
+          "reserved_bytes": 2097152,
+          "process_peak_allocated_bytes": 1397248
+        },
+        "wall_ms": 15.227199997752905,
+        "memory_after": {
+          "allocated_bytes": 0,
+          "reserved_bytes": 2097152,
+          "process_peak_allocated_bytes": 1397248
+        }
+      },
+      "score_comparison": {
+        "max_abs_score_error": 0.0013927817186820263,
+        "nonfinite_score_count": 0,
+        "bitwise_score_mismatch_count": 10825,
+        "valid_argmax_mismatch_count": 0,
+        "comparable_queries": 128,
+        "certified_error_envelope": false
+      }
+    },
+    {
+      "prep_ms": 5.687600001692772,
+      "cpu_oracle_ms": 28.34009999060072,
+      "whole_shadow_ms": 51.77280001225881,
+      "component": {
+        "backend": "torch",
+        "version": "2.7.1+cu126",
+        "h2d_bytes": 664576,
+        "d2h_bytes": 99328,
+        "h2d_ms": 0.6763840168714523,
+        "device_compute_ms": 15.548256158828735,
+        "d2h_ms": 0.3208319991827011,
+        "temporary_workspace_bound_bytes": 1486848,
+        "memory_before": {
+          "allocated_bytes": 0,
+          "reserved_bytes": 2097152,
+          "process_peak_allocated_bytes": 1397248
+        },
+        "wall_ms": 16.85169999836944,
+        "memory_after": {
+          "allocated_bytes": 0,
+          "reserved_bytes": 2097152,
+          "process_peak_allocated_bytes": 1397248
+        }
+      },
+      "score_comparison": {
+        "max_abs_score_error": 0.0013927817186820263,
+        "nonfinite_score_count": 0,
+        "bitwise_score_mismatch_count": 10825,
+        "valid_argmax_mismatch_count": 0,
+        "comparable_queries": 128,
+        "certified_error_envelope": false
+      }
+    }
+  ],
+  "cold_whole_shadow_ms": 2089.594799996121,
+  "cold_shadow_prep_ms": 10.256099980324507,
+  "cold_shadow_cpu_oracle_ms": 34.096999996108934,
+  "cold_scope": "first CUDA context and score call in this process; CPU oracle/component already measured",
+  "context_init_ms": 1912.3696999740787,
+  "cold_component": {
+    "backend": "torch",
+    "version": "2.7.1+cu126",
+    "h2d_bytes": 664576,
+    "d2h_bytes": 99328,
+    "h2d_ms": 2.4086400270462036,
+    "device_compute_ms": 91.48918390274048,
+    "d2h_ms": 0.7872959896922112,
+    "temporary_workspace_bound_bytes": 1486848,
+    "memory_before": {
+      "allocated_bytes": 0,
+      "reserved_bytes": 0,
+      "process_peak_allocated_bytes": 0
+    },
+    "wall_ms": 131.91309999092482,
+    "memory_after": {
+      "allocated_bytes": 0,
+      "reserved_bytes": 2097152,
+      "process_peak_allocated_bytes": 1397248
+    }
+  },
+  "cold_score_comparison": {
+    "max_abs_score_error": 0.0013927817186820263,
+    "nonfinite_score_count": 0,
+    "bitwise_score_mismatch_count": 10825,
+    "valid_argmax_mismatch_count": 0,
+    "comparable_queries": 128,
+    "certified_error_envelope": false
+  }
+}

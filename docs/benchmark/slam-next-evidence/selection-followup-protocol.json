@@ -1,0 +1,17 @@
+{
+  "created_utc": "2026-10-16T16:44:59.1736849Z",
+  "purpose": "Follow up 4000-candidate admission failure without changing production defaults",
+  "source_worktree": "codex/slam-next-selection",
+  "candidate_cap": 12000,
+  "residual_row_cap": 6000,
+  "observation_cap": 40000,
+  "index_row_cap": 40000,
+  "control": "recent_budgeted",
+  "candidate": "connected",
+  "first_screen": "04/80 seed 0",
+  "advancement": "No new loss; no >2% relative regression in aligned ATE, raw ATE, translation drift or rotation drift versus matched recent control; inspect BA admission before attributing a gain",
+  "accuracy_promotion": "Original protocol remains binding: repeated 01/350 seeds 0/1/2, median translation drift improvement >=5%, other accuracy regressions <=2%; compare frozen control separately",
+  "stopping_rule": "If admission remains limiting or screen fails, preserve negative result; no further cap escalation",
+  "note": "This is a declared follow-up after an observed admission failure, not an untouched confirmatory experiment",
+  "near_zero_absolute_tolerance": "1e-6 in each reported metric unit; regression allowance max(2% of control, 1e-6)"
+}

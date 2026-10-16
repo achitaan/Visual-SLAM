@@ -1,6 +1,7 @@
 """Bounded local bundle adjustment with explicit monocular gauge constraints."""
 
 import copy
+import time
 import numpy as np
 from bundle_solver import least_squares
 from scipy.spatial.transform import Rotation
@@ -193,7 +194,25 @@ def local_bundle_adjustment(
     gauge_mode="veto",
     candidate_validation_provider=None,
     landmark_policy="bounded_fixed",
+    jacobian_mode="finite_difference",
+    profile_solver=False,
+    selection_policy="recent",
+    max_residual_rows=6000,
 ):
+    if selection_policy not in ("recent", "recent_budgeted", "connected"):
+        raise ValueError("Invalid selection_policy")
+    selection_report = None
+    if selection_policy != "recent" and (
+            landmark_policy != "bounded_fixed" or training_factor_provider is not None
+            or source_history_provider is not None or retain_source_observations
+            or gauge_mode != "veto"):
+        raise ValueError("Bounded selection requires the original image-world bundle")
+    if jacobian_mode not in ("finite_difference", "analytic"):
+        raise ValueError("jacobian_mode must be 'finite_difference' or 'analytic'")
+    jacobian_effective = "finite_difference"
+    jacobian_fallback_reason = None
+    analytic_jacobian = None
+    solver_call_profile = None
     if landmark_policy not in ("bounded_fixed", "joint_tracks"):
         raise ValueError(
             "landmark_policy must be 'bounded_fixed' or 'joint_tracks'"
@@ -225,6 +244,12 @@ def local_bundle_adjustment(
             "solver_inner_options": (
                 None if inner_options is None else dict(inner_options)
             ),
+            "solver_jacobian_requested": jacobian_mode,
+            "solver_jacobian_effective": (
+                "not_run" if effective == "not_run" else jacobian_effective
+            ),
+            "solver_jacobian_fallback_reason": jacobian_fallback_reason,
+            **({"selection": selection_report} if selection_report is not None else {}),
         }
 
     diagnostics_enabled = diagnostic_sink is not None
@@ -277,6 +302,12 @@ def local_bundle_adjustment(
             })
 
     def attach_diagnostic_errors(report):
+        if solver_call_profile is not None:
+            report["solver_call_profile"] = dict(solver_call_profile)
+        if analytic_jacobian is not None:
+            report["solver_jacobian_numerical_fallback_calls"] = analytic_jacobian.fallback_calls
+            report["solver_jacobian_numerical_fallback_reasons"] = dict(
+                analytic_jacobian.fallback_reasons)
         if training_bundle_summary is not None:
             if source_history_enabled and source_history_summary is not None:
                 if (isinstance(report, dict) and report.get("reason") is not None
@@ -376,6 +407,24 @@ def local_bundle_adjustment(
             if provider_enabled else None
         )
         selected = list(state.keyframes)[-window:]
+        neighborhood = None
+        if selection_policy != "recent":
+            from bundle_selection import select_bundle_neighborhood
+            selection_started = time.perf_counter()
+            neighborhood = select_bundle_neighborhood(
+                state, policy=selection_policy, window=window,
+                max_landmarks=max_landmarks, max_residual_rows=max_residual_rows)
+            selection_report = {
+                **neighborhood.diagnostics, "status": neighborhood.status,
+                "reason": neighborhood.reason,
+                "elapsed_s": time.perf_counter() - selection_started,
+                "selected_ids": list(neighborhood.selected_ids),
+                "fixed_ids": list(neighborhood.fixed_ids),
+            }
+            if neighborhood.status != "ready":
+                return {"applied": False, "reason": "selection_unsupported",
+                        **solver_metadata("not_run")}
+            selected = list(neighborhood.selected_ids)
         diagnostic_keyframe_rows = {} if snapshot_enabled else None
         if snapshot_enabled:
             for keyframe_id in selected:
@@ -387,6 +436,8 @@ def local_bundle_adjustment(
                 }
         # Hold the two oldest monocular anchors to fix scale in the local window.
         fixed = set(selected[: 1 if state.metric else 2])
+        if neighborhood is not None:
+            fixed = set(neighborhood.fixed_ids)
         free = [k for k in selected if k not in fixed]
         landmarks = [
             l
@@ -402,6 +453,8 @@ def local_bundle_adjustment(
         )
         eligible_landmarks_pre_cap = len(landmarks) if snapshot_enabled else None
         landmarks = landmarks[:max_landmarks]
+        if neighborhood is not None:
+            landmarks = [state.landmarks[ident] for ident in neighborhood.landmark_ids]
         if len(landmarks) < 15:
             return {"applied": False, "reason": "insufficient_observations",
                     **solver_metadata("not_run")}
@@ -772,6 +825,11 @@ def local_bundle_adjustment(
         [3 if state.metric and o.right_u is not None else 2 for _, _, o in held_out],
         dtype=int,
     )
+    if selection_report is not None:
+        selection_report["actual_residual_rows"] = int(sum(dimensions) + sum(held_dimensions))
+        if selection_report["actual_residual_rows"] > max_residual_rows:
+            return {"applied": False, "reason": "selection_residual_budget_exceeded",
+                    **solver_metadata("not_run")}
     pattern = lil_matrix((sum(dimensions)+sum(held_dimensions), len(initial)), dtype=int)
     row = 0
     for (i, k, _), dim in zip(records, dimensions):
@@ -2396,7 +2454,61 @@ def local_bundle_adjustment(
                        if gauge_correction is not None else {}),
                     **solver_metadata("not_run"),
                 })
-    result = least_squares(residual, initial, **solver_options)
+    solver_residual = residual
+    if profile_solver:
+        solver_call_profile = {
+            "scope": "solver_callbacks_only",
+            "residual_calls": 0, "residual_elapsed_s": 0.0,
+            # SciPy's internal finite-difference Jacobian is not a callback.
+            "jacobian_calls": None, "jacobian_elapsed_s": None,
+        }
+
+        def timed_residual(vector):
+            started = time.perf_counter()
+            try:
+                return residual(vector)
+            finally:
+                solver_call_profile["residual_calls"] += 1
+                solver_call_profile["residual_elapsed_s"] += time.perf_counter() - started
+
+        solver_residual = timed_residual
+    if jacobian_mode == "analytic":
+        if (provider_enabled or source_history_enabled or retention_requested
+                or intermediate_pose_offsets or target_relative_point_offsets):
+            jacobian_fallback_reason = "augmented_model_or_chart_not_supported"
+        else:
+            from bundle_jacobian import ImageBundleJacobian
+
+            camera_offsets = np.full(len(camera_ids), -1, dtype=np.intp)
+            camera_offsets[free_camera_indices] = free_offsets[:, 0]
+            all_cameras = np.r_[record_cameras, held_cameras]
+            all_points = np.r_[record_points, np.full(len(held_cameras), -1, dtype=np.intp)]
+            fixed_points = np.zeros((len(all_cameras), 3))
+            fixed_points[len(record_cameras):] = held_points
+            analytic_jacobian = ImageBundleJacobian(
+                residual=solver_residual, camera_poses=camera_poses_for,
+                camera_indices=all_cameras, camera_offsets=camera_offsets,
+                point_indices=all_points, fixed_points=fixed_points,
+                point_offset=point_offset, point_limit=point_limit,
+                pixels=np.vstack((measured_pixels, held_pixels)),
+                component_mask=np.vstack((dimension_mask, held_dimension_mask)),
+                matrix=matrix, baseline=baseline, sparsity=solver_options["jac_sparsity"],
+            )
+            solver_options["jac"] = analytic_jacobian
+            jacobian_effective = "analytic"
+            if profile_solver:
+                solver_call_profile.update(jacobian_calls=0, jacobian_elapsed_s=0.0)
+
+                def timed_jacobian(vector):
+                    started = time.perf_counter()
+                    try:
+                        return analytic_jacobian(vector)
+                    finally:
+                        solver_call_profile["jacobian_calls"] += 1
+                        solver_call_profile["jacobian_elapsed_s"] += time.perf_counter() - started
+
+                solver_options["jac"] = timed_jacobian
+    result = least_squares(solver_residual, initial, **solver_options)
     if gauge_certificate is not None:
         from bundle_gauge import canonicalize_two_bridge_candidate
         raw_solver_vector = np.asarray(result.x, dtype=float).copy()

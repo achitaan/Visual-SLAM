@@ -137,6 +137,7 @@ def main() -> None:
     parser.add_argument("--opencv-threads", type=int, default=1, help="Bound OpenCV worker memory (default: 1)")
     parser.add_argument("--slam", action="store_true")
     parser.add_argument('--fast-supported-rows', action='store_true', help='Skip redundant singleton geometry comparisons')
+    parser.add_argument('--prefetch-frontend', action='store_true', help='Prepare one following frame with private OpenCV objects (SLAM, loops off)')
     parser.add_argument('--compact-ownership', action='store_true', help='Use equivalent scalar ownership claims')
     parser.add_argument('--matching-backend', choices=['cpu', 'cuda', 'auto'], default='cpu')
     parser.add_argument('--stereo-depth-policy', choices=['supported', 'verified_fallback', 'verified_all'], default='supported')
@@ -189,6 +190,8 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=Path("results/poses.txt"))
     parser.add_argument("--plot", action="store_true")
     args = parser.parse_args()
+    if args.prefetch_frontend and (not args.slam or args.loop_mode != 'off'):
+        parser.error('--prefetch-frontend requires --slam --loop-mode off')
     try:
         args.features = validate_feature_budget(args.features)
     except ValueError as error:
@@ -339,10 +342,6 @@ def main() -> None:
                         config=_mapping_config_from_args(args),
                         performance=performance,
                         bundle_diagnostic_writer=bundle_diagnostic_writer) if args.slam else None
-    if shared is not None:
-        shared.process(0, vo.Images_1[0] if use_stereo else vo.Images[0], vo.Images_2[0] if use_stereo else None)
-        vo.poses = shared.map.poses
-
     num_frames = len(vo.Images_1) if use_stereo else len(vo.Images)
     if args.max_frames is not None:
         num_frames = min(num_frames, args.max_frames)
@@ -352,7 +351,20 @@ def main() -> None:
         with open(times_path, "r") as f:
             frame_times = [float(line.strip()) for line in f if line.strip()]
 
+    frontend = None
     try:
+        if args.prefetch_frontend:
+            from frame_input import OrderedFrameInput
+            frontend = OrderedFrameInput(
+                shared, (vo.Images_1 if use_stereo else vo.Images).__getitem__,
+                vo.Images_2.__getitem__ if use_stereo else None, num_frames)
+        if shared is not None:
+            if frontend is None:
+                shared.process(0, vo.Images_1[0] if use_stereo else vo.Images[0], vo.Images_2[0] if use_stereo else None)
+            else:
+                prepared = frontend.take(0)
+                shared.process(0, prepared.image, prepared.right, prepared=prepared)
+            vo.poses = shared.map.poses
         for i in range(1, num_frames):
 
             mode_is_slam = telemetry_state.mode == "slam"
@@ -361,7 +373,11 @@ def main() -> None:
             use_relocalization = ENABLE_RELOCALIZATION and mode_is_slam
 
             if shared is not None:
-                pose, debug = shared.process(i, vo.Images_1[i] if use_stereo else vo.Images[i], vo.Images_2[i] if use_stereo else None)
+                if frontend is None:
+                    pose, debug = shared.process(i, vo.Images_1[i] if use_stereo else vo.Images[i], vo.Images_2[i] if use_stereo else None)
+                else:
+                    prepared = frontend.take(i)
+                    pose, debug = shared.process(i, prepared.image, prepared.right, prepared=prepared)
                 vo.poses = shared.map.poses
                 p2 = np.asarray(debug.get('feature_points', []), dtype=np.float32).reshape(-1, 2)
             elif use_stereo:
@@ -506,17 +522,24 @@ def main() -> None:
             elif telemetry and args.frame_delay_ms > 0:
                 time.sleep(args.frame_delay_ms / 1000.0)
     finally:
-        if shared is not None:
-            shared.close()
-            vo.poses = shared.map.poses
-            if telemetry and last_payload is not None:
-                final_payload={**last_payload,'pose_T_wc':vo.poses[-1].tolist(),'map':shared.map_state(),'map_points':shared.map_points_sample(TELEMETRY.max_map_points)}
-                if shared.loop_worker.verified:
-                    final_payload['pose_graph']={'optimized_pose_T_wc':vo.poses[-1].tolist(),'optimized_poses_count':len(vo.poses),'optimized_poses':[p.tolist() for p in vo.poses] if len(vo.poses)<=5000 else None}
-                final_payload['events']=[{'timestamp':now(),'type':e['type'],'message':str(e),'severity':'info'} for e in shared.loop_worker.events[shared_events_sent:]]
-                telemetry.publish(final_payload)
-        if telemetry:
-            telemetry.stop()
+        try:
+            try:
+                if frontend is not None:
+                    frontend.close()
+            finally:
+                if shared is not None:
+                    shared.close()
+            if shared is not None:
+                vo.poses = shared.map.poses
+                if telemetry and last_payload is not None:
+                    final_payload={**last_payload,'pose_T_wc':vo.poses[-1].tolist(),'map':shared.map_state(),'map_points':shared.map_points_sample(TELEMETRY.max_map_points)}
+                    if shared.loop_worker.verified:
+                        final_payload['pose_graph']={'optimized_pose_T_wc':vo.poses[-1].tolist(),'optimized_poses_count':len(vo.poses),'optimized_poses':[p.tolist() for p in vo.poses] if len(vo.poses)<=5000 else None}
+                    final_payload['events']=[{'timestamp':now(),'type':e['type'],'message':str(e),'severity':'info'} for e in shared.loop_worker.events[shared_events_sent:]]
+                    telemetry.publish(final_payload)
+        finally:
+            if telemetry:
+                telemetry.stop()
     print("Visual Odometry completed.")
     save_poses_txt(args.output, vo.poses)
     if shared is not None:
@@ -528,6 +551,10 @@ def main() -> None:
                     shared._skip_bundle_diagnostic(frame, 'frame_not_processed')
             diagnostic_manifest = shared.bundle_diagnostics_manifest()
         payload = export_run(shared, run_output, inputs)
+        if frontend is not None:
+            payload['frontend_preparation'] = frontend.metadata()
+            (run_output / 'run.json').write_text(
+                json.dumps(payload, indent=2, allow_nan=False), encoding='utf-8')
         if bundle_diagnostic_writer is not None:
             payload['bundle_diagnostics'] = diagnostic_manifest
             payload['bundle_diagnostic_errors'] = list(shared.bundle_diagnostic_errors)

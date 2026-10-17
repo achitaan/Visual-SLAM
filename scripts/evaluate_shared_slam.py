@@ -134,6 +134,7 @@ def main():
     parser.add_argument("--loop-mode", choices=["off", "live", "offline"], default="live")
     parser.add_argument("--feature-cache", type=Path, help="Optional diagnostic cache; excludes timings from official performance claims")
     parser.add_argument('--fast-supported-rows', action='store_true', help='Skip redundant singleton geometry comparisons')
+    parser.add_argument('--prefetch-frontend', action='store_true', help='Prepare one following frame with private OpenCV objects')
     parser.add_argument('--compact-ownership', action='store_true', help='Use equivalent scalar ownership claims')
     parser.add_argument('--matching-backend', choices=['cpu', 'cuda', 'auto'], default='cpu')
     parser.add_argument('--stereo-depth-policy', choices=['supported', 'verified_fallback', 'verified_all'], default='supported')
@@ -203,6 +204,10 @@ def main():
         help="Keep this much free space in addition to estimated export size",
     )
     args = parser.parse_args()
+    if args.prefetch_frontend and args.feature_cache:
+        parser.error('--prefetch-frontend cannot be combined with --feature-cache')
+    if args.prefetch_frontend and args.loop_mode != 'off':
+        parser.error('--prefetch-frontend currently requires --loop-mode off')
     if not 0 <= args.seed < 2**31:
         parser.error('--seed must be between 0 and 2147483647')
     try:
@@ -474,7 +479,12 @@ def main():
     online_poses = []
     publication_latencies = []
     tracking_latencies = []
+    service_latencies = []
+    frontend = None
     try:
+        if args.prefetch_frontend:
+            from frame_input import OrderedFrameInput
+            frontend = OrderedFrameInput(slam, loader, right.__getitem__ if right is not None else None, len(paths))
         for i in range(len(paths)):
             if budget.remaining <= max(2, min(30, (args.max_wall_seconds or 0) * .1)):
                 interruption = {"reason": "interrupted_time_budget", "next_frame": i}
@@ -494,19 +504,26 @@ def main():
                     break
             try:
                 frame_started = time.perf_counter()
-                with slam.profile.measure("image_loading"):
-                    left_image = loader(i)
-                    right_image = right[i] if right is not None else None
+                with slam.profile.measure("input_handoff" if frontend else "image_loading"):
+                    prepared = frontend.take(i) if frontend else None
+                    if prepared is None:
+                        left_image = loader(i)
+                        right_image = right[i] if right is not None else None
+                    else:
+                        left_image, right_image = prepared.image, prepared.right
             except (OSError, ValueError) as error:
                 interruption = {"reason": "interrupted_input_error", "next_frame": i, "error_type": type(error).__name__, "input_name": Path(paths[i]).name}
                 break
             tracking_started = time.perf_counter()
-            emitted_pose, info = slam.process(
-                i, left_image, right_image
-            )
+            if prepared is None:
+                emitted_pose, info = slam.process(i, left_image, right_image)
+            else:
+                emitted_pose, info = slam.process(i, left_image, right_image, prepared=prepared)
             tracking_latencies.append(time.perf_counter() - tracking_started)
             online_poses.append(np.array(emitted_pose,dtype=float,copy=True))
-            publication_latencies.append(time.perf_counter() - frame_started)
+            published_at = time.perf_counter()
+            publication_latencies.append(published_at - (prepared.input_started if prepared else frame_started))
+            service_latencies.append(published_at - frame_started)
             last_image = left_image
             if observer:
                 observer.publish(slam, i, left_image, info)
@@ -521,7 +538,11 @@ def main():
                     flush=True,
                 )
     finally:
-        slam.close(finish=not (interruption or storage_interruption))
+        try:
+            if frontend is not None:
+                frontend.close()
+        finally:
+            slam.close(finish=not (interruption or storage_interruption))
     if observer and slam.map.poses:
         observer.publish(slam, len(slam.map.poses) - 1, left_image, info, force=True)
     elapsed = time.perf_counter() - started
@@ -600,20 +621,24 @@ def main():
     report["evaluator_sha256"] = hashlib.sha256(evaluator_source).hexdigest()
     report["stage_timings"] = slam.profile.report()
     report["pose_latency"] = {
-        "convention": "Serial input-read start to immutable pose publication; no sensor-rate replay",
+        "convention": "Actual input-read start to pose publication; includes preparation and queue age; no sensor-rate replay",
         "frames": len(publication_latencies),
         "publication_ms": dict(zip(("p50", "p95", "p99"),
             np.percentile(publication_latencies, [50, 95, 99]).astype(float) * 1000)) if publication_latencies else {},
         "tracking_ms": dict(zip(("p50", "p95", "p99"),
             np.percentile(tracking_latencies, [50, 95, 99]).astype(float) * 1000)) if tracking_latencies else {},
+        "consumer_service_ms": dict(zip(("p50", "p95", "p99"),
+            np.percentile(service_latencies, [50, 95, 99]).astype(float) * 1000)) if service_latencies else {},
     }
     write_json(args.output / "pose-latency.json", {
         "frame_ids": list(range(len(publication_latencies))),
         "publication_seconds": publication_latencies,
         "tracking_seconds": tracking_latencies,
+        "consumer_service_seconds": service_latencies,
     })
     report["stage_timing_semantics"] = "Inclusive timings; nested stages overlap"
     report['performance_configuration'] = performance.__dict__
+    report['frontend_preparation'] = frontend.metadata() if frontend else {"enabled": False}
     report['random_seed'] = args.seed
     report['matching_backend'] = slam.matcher.metadata()
     report['opencv_threads'] = cv.getNumThreads()

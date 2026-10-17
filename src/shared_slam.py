@@ -16,6 +16,7 @@ from mapping_geometry import (
     coverage,
     estimate_stereo_reference,
     estimate_stereo_reference_with_verified_retry,
+    kinematic_consensus,
     refine_stereo_map_pose,
 )
 from local_bundle import local_bundle_adjustment
@@ -1140,59 +1141,85 @@ class SharedSlam:
         self.map.revision += 1
         return ident
 
-    def _kinematic_bound(self, source_index=None, target_index=None):
-        """Constant-motion reference for the opt-in kinematic consensus check.
+    def _kinematic_velocity(self, target):
+        """Return ``(anchor_frame, one_frame_increment)`` or ``None``.
 
-        Returns ``(reference_pose, limit_m)`` in world coordinates, or relative
-        to ``source_index`` when supplied. A held pose carries no velocity and
-        disables the check. The 0.5 m limit reuses the existing independent
-        pose-consistency translation tolerance; it is not tuned on any data.
-        After a published pose departs from its reference, the last plausible
-        velocity is kept for at most ``bundle_window`` frames (see
-        ``_update_kinematic_latch``), so a locked estimate cannot become the
-        next reference.
+        The anchor is the latest accepted frame before ``target``. A latched
+        increment (see ``_update_kinematic_latch``) expires by absolute frame
+        age after ``bundle_window`` frames; held poses carry no velocity.
         """
-        if not getattr(self.config, "stereo_kinematic_consensus", False) or self.stereo is None:
-            return None
+        window = self.config.bundle_window
+        if self._kinematic_latch is not None and target - self._kinematic_latch["start"] > window:
+            self._kinematic_latch = None
         with self.map.lock:
-            last = self.map.poses[-1].copy() if self.map.poses else None
-        if last is None:
-            return None
-        if self._kinematic_frame_reference is None:
+            count = len(self.map.poses)
+            anchor = next((i for i in range(count - 1, max(-1, count - 1 - window), -1)
+                           if self.map.statuses[i] in ("tracking", "relocalized")), None)
+            if anchor is None or target != count:
+                return None
             if self._kinematic_latch is not None:
                 velocity = self._kinematic_latch["velocity"]
             else:
                 recorded_source = self.motion_prediction_source
-                predicted = self._motion_prediction()
-                usable = self.motion_prediction_source != "held_pose"
+                self._motion_prediction()
+                source = self.motion_prediction_source
                 self.motion_prediction_source = recorded_source
-                if not usable:
+                if source == "verified_stereo_increment":
+                    velocity = self.verified_stereo_motion[0]
+                elif source == "consecutive_accepted_poses":
+                    velocity = np.linalg.inv(self.map.poses[-2]) @ self.map.poses[-1]
+                else:
                     return None
-                velocity = np.linalg.inv(last) @ predicted
-            self._kinematic_frame_reference = (last @ velocity, velocity)
-        predicted = self._kinematic_frame_reference[0]
-        if source_index is not None:
-            with self.map.lock:
-                if (not 0 <= source_index < len(self.map.poses)
-                        or (target_index is not None and target_index != len(self.map.poses))):
+        return anchor, np.array(velocity, float, copy=True)
+
+    def _kinematic_bound(self, source_index=None, target_index=None):
+        """Constant-motion reference for the opt-in kinematic consensus check.
+
+        Returns ``(reference_pose, limit_m)`` in world coordinates, or relative
+        to ``source_index`` when supplied. The reference is recomputed from the
+        current map poses, so it shares their correction epoch. The 0.5 m limit
+        reuses the existing independent pose-consistency translation tolerance;
+        it is not tuned on any data.
+        """
+        if not getattr(self.config, "stereo_kinematic_consensus", False) or self.stereo is None:
+            return None
+        with self.map.lock:
+            target = len(self.map.poses)
+            if target_index is not None and target_index != target:
+                return None
+            if self._kinematic_frame_reference is None:
+                self._kinematic_frame_reference = self._kinematic_velocity(target) or False
+            if self._kinematic_frame_reference is False:
+                return None
+            anchor, velocity = self._kinematic_frame_reference
+            predicted = self.map.poses[anchor] @ np.linalg.matrix_power(velocity, target - anchor)
+            if source_index is not None:
+                if not 0 <= source_index < target:
                     return None
                 predicted = np.linalg.inv(self.map.poses[source_index]) @ predicted
         return predicted, 0.5
 
     def _update_kinematic_latch(self, index, status):
+        """Latch the plausible increment when the published motion departs from it.
+
+        Compares relative motion anchor->index using poses from one epoch, so
+        a shared bundle correction cannot create a spurious departure.
+        """
         reference = self._kinematic_frame_reference
-        if reference is None or status not in ("tracking", "relocalized"):
-            return None  # unresolved/held frames leave the latch unchanged
+        if not reference or status not in ("tracking", "relocalized"):
+            return None
+        anchor, velocity = reference
         with self.map.lock:
-            published = self.map.poses[index][:3, 3].copy()
-        deviation = float(np.linalg.norm(published - reference[0][:3, 3]))
-        count = self._kinematic_latch["count"] if self._kinematic_latch is not None else 0
-        if deviation > 0.5 and count < self.config.bundle_window:
-            self._kinematic_latch = {"velocity": reference[1], "count": count + 1}
+            published = np.linalg.inv(self.map.poses[anchor]) @ self.map.poses[index]
+        expected = np.linalg.matrix_power(velocity, index - anchor)
+        deviation = float(np.linalg.norm(published[:3, 3] - expected[:3, 3]))
+        if deviation > 0.5:
+            if self._kinematic_latch is None:
+                self._kinematic_latch = {"velocity": velocity, "start": int(index)}
         else:
             self._kinematic_latch = None
         return {"published_deviation_m": deviation,
-                "latched_frames": 0 if self._kinematic_latch is None else self._kinematic_latch["count"]}
+                "latch_start": None if self._kinematic_latch is None else self._kinematic_latch["start"]}
 
     def _kinematic_arguments(self, source_index, target_index):
         bound = self._kinematic_bound(source_index, target_index)
@@ -1818,29 +1845,50 @@ class SharedSlam:
             positions = np.array([self.map.landmarks[i].position for i in identifiers])
             observations = np.array([measurements[i][0] for i in identifiers], float)
             diagnostics = {}
+            minimum = self.config.min_inliers if not relocalize else 20
             solution = estimate_pose(
                 positions,
                 observations,
                 self.K,
                 size,
-                self.config.min_inliers if not relocalize else 20,
+                minimum,
                 initial_pose=seed,
                 diagnostics=diagnostics,
-                **({} if kinematic_bound is None else {"kinematic_bound": kinematic_bound}),
             )
-            self._record_kinematic_event(
-                getattr(self, "_tracking_trace_probe_kind", "map_pose_solve"),
-                diagnostics.get("kinematic_consensus"))
+            alternative = kinematic = None
+            if solution is not None and kinematic_bound is not None:
+                alternative, kinematic = kinematic_consensus(
+                    positions, observations, self.K, size, minimum, solution, kinematic_bound)
+                if not kinematic["selected"]:
+                    alternative = None
             measured_right = None
             if solution is not None and self.stereo is not None:
                 _, measured_right = self._measure_stereo_pixels(observations)
-                solution, stereo_diagnostics = refine_stereo_map_pose(
-                    solution, positions, observations, measured_right, self.K,
-                    self.stereo.baseline, size,
-                    self.config.min_inliers if not relocalize else 20,
-                    self.stereo.disparity_offset,
-                )
+                stereo_diagnostics = None
+                if alternative is not None:
+                    # Commit the alternative only after the complete original
+                    # stereo verification, and only if it remains in bound.
+                    refined, alternative_diagnostics = refine_stereo_map_pose(
+                        alternative, positions, observations, measured_right, self.K,
+                        self.stereo.baseline, size, minimum, self.stereo.disparity_offset)
+                    final = (None if refined is None else float(np.linalg.norm(
+                        refined[0][:3, 3] - kinematic_bound[0][:3, 3])))
+                    if refined is not None and final <= kinematic_bound[1]:
+                        solution, stereo_diagnostics = refined, alternative_diagnostics
+                        kinematic = {**kinematic, "final_deviation_m": final}
+                    else:
+                        kinematic = {**kinematic, "selected": False,
+                                     "reason": "alternative_failed_downstream",
+                                     "alternative_final_deviation_m": final}
+                if stereo_diagnostics is None:
+                    solution, stereo_diagnostics = refine_stereo_map_pose(
+                        solution, positions, observations, measured_right, self.K,
+                        self.stereo.baseline, size, minimum,
+                        self.stereo.disparity_offset,
+                    )
                 diagnostics.update(stereo_diagnostics)
+            self._record_kinematic_event(
+                getattr(self, "_tracking_trace_probe_kind", "map_pose_solve"), kinematic)
             if self._tracking_trace_enabled(getattr(self, "_tracking_trace_frame", -1)):
                 valid_indices = (
                     np.asarray(solution[1], dtype=int).reshape(-1)

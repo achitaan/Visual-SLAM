@@ -417,23 +417,62 @@ def estimate_stereo_reference(
     Source stereo supplies metric 3D; target image observations suffice. When
     target stereo also yields an accepted reverse pose, contradictory estimates
     are rejected. Loop verification has its own stricter mandatory reverse checks.
+
+    With ``kinematic_bound`` a kinematically plausible alternative forward
+    consensus replaces the primary only if the alternative passes the complete
+    reverse verification and its final refined measurement stays in bound;
+    otherwise the primary is verified exactly as without the bound.
     """
     pairs = (matcher or match_descriptors)(source.descriptors, target.descriptors)
     if not len(pairs):
         return None
+    if kinematic_bound is None:
+        return _stereo_reference_from_pairs(
+            source, target, matrix, min_inliers, initial_pose, pairs, capture_rows)
+    a, b = pairs.T
+    available = np.isfinite(source.points[a]).all(axis=1)
+    points = source.points[a[available]]
+    pixels = target.pixels[b[available]]
+    primary = estimate_pose(points, pixels, matrix, target.image_size, min_inliers,
+                            initial_pose=initial_pose)
+    if primary is None:
+        return None
+    candidate, report = kinematic_consensus(
+        np.asarray(points, float), np.asarray(pixels, float), matrix, target.image_size,
+        min_inliers, primary, kinematic_bound)
+    if report["selected"]:
+        result = _stereo_reference_from_pairs(
+            source, target, matrix, min_inliers, initial_pose, pairs, capture_rows,
+            forward=candidate)
+        reference, limit = kinematic_bound
+        final_deviation = (None if result is None else float(np.linalg.norm(
+            result["measurement"][:3, 3] - np.asarray(reference, float)[:3, 3])))
+        if result is not None and result["reverse_checked"] and final_deviation <= limit:
+            result["kinematic_consensus"] = {**report, "final_deviation_m": final_deviation}
+            return result
+        report = {**report, "selected": False, "reason": "alternative_failed_downstream",
+                  "alternative_final_deviation_m": final_deviation}
+    result = _stereo_reference_from_pairs(
+        source, target, matrix, min_inliers, initial_pose, pairs, capture_rows,
+        forward=primary)
+    if result is not None:
+        result["kinematic_consensus"] = report
+    return result
+
+
+def _stereo_reference_from_pairs(
+    source, target, matrix, min_inliers, initial_pose, pairs, capture_rows, forward=None,
+):
     a, b = pairs.T
     available = np.isfinite(source.points[a]).all(axis=1)
     a_source, b_target = a[available], b[available]
-    forward_diagnostics = {}
-    result = estimate_pose(
+    result = forward if forward is not None else estimate_pose(
         source.points[a_source],
         target.pixels[b_target],
         matrix,
         target.image_size,
         min_inliers,
         initial_pose=initial_pose,
-        diagnostics=forward_diagnostics,
-        kinematic_bound=kinematic_bound,
     )
     if result is None:
         return None
@@ -507,8 +546,6 @@ def estimate_stereo_reference(
         "target_features": b_target[valid].tolist(),
         "bidirectional_refinement": refinement,
     }
-    if kinematic_bound is not None:
-        result["kinematic_consensus"] = forward_diagnostics.get("kinematic_consensus")
     if capture_rows:
         # Keep the original matching-pool row numbers so downstream diagnostics
         # can distinguish actual solver membership from reconstructed support.
@@ -610,17 +647,17 @@ def estimate_stereo_reference_with_verified_retry(
     The retry is independent of the first pose/prior and must pass the existing
     metric PnP and reverse-consistency gates. Failed retries preserve behavior.
     """
+    bound = {} if kinematic_bound is None else {'kinematic_bound': kinematic_bound}
     original = estimate_stereo_reference(
         source, target, matrix, min_inliers, initial_pose, matcher,
-        capture_rows=capture_rows, kinematic_bound=kinematic_bound)
+        capture_rows=capture_rows, **bound)
     if (fallback_matcher is None or original is None
             or original.get('reverse_checked', False)):
         return original
     try:
         candidate = estimate_stereo_reference(
             source, target, matrix, min_inliers, initial_pose=None,
-            matcher=fallback_matcher, capture_rows=capture_rows,
-            kinematic_bound=kinematic_bound)
+            matcher=fallback_matcher, capture_rows=capture_rows, **bound)
     except (cv.error, ValueError, np.linalg.LinAlgError):
         candidate = None
     if candidate is None or not candidate.get('reverse_checked', False):

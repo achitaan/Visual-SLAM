@@ -196,7 +196,10 @@ def arbitrate_stereo_pose(map_relative, independent_relative, evidence, matrix, 
     if a['cost'] is not None and not b['cost'] < a['cost']-tolerance:
         report['reason'] = 'no_strict_cost_improvement'
         return report
-    if paired_z is not None and statistic is not None and not statistic['z'] > paired_z:
+    if paired_z is not None and statistic is None:
+        report['reason'] = 'paired_statistic_unavailable'
+        return report
+    if paired_z is not None and not statistic['z'] > paired_z:
         report['reason'] = 'paired_improvement_not_significant'
         return report
     report.update(choice='independent', reason='reserved_stereo_evidence_improved')

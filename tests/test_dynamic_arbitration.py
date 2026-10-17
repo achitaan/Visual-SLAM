@@ -181,32 +181,118 @@ def _latch_slam(window=2):
     slam = SharedSlam.__new__(SharedSlam)
     slam.config = SimpleNamespace(stereo_kinematic_consensus=True, bundle_window=window)
     slam.stereo = object()
-    slam.map = SimpleNamespace(lock=threading.RLock(), poses=[np.eye(4)])
+    slam.map = SimpleNamespace(lock=threading.RLock(), poses=[np.eye(4), _pose(2.6)],
+                               statuses=["tracking", "tracking"])
+    slam.verified_stereo_motion = None
+    slam.motion_prediction_source = "held_pose"
     slam._kinematic_latch = None
+    slam._kinematic_frame_reference = None
     return slam
 
 
-def test_latch_keeps_plausible_velocity_for_bounded_frames_only():
-    slam = _latch_slam(window=2)
-    velocity = _pose(2.6)
-    for frame, published in enumerate([.2, .2, .2], start=1):
-        slam._kinematic_frame_reference = (slam.map.poses[-1] @ (
-            slam._kinematic_latch["velocity"] if slam._kinematic_latch else velocity), velocity)
-        slam.map.poses.append(slam.map.poses[-1] @ _pose(published))
-        report = slam._update_kinematic_latch(frame, "tracking")
-        if frame <= 2:
-            assert slam._kinematic_latch["count"] == frame
-            np.testing.assert_array_equal(slam._kinematic_latch["velocity"], velocity)
-        else:
-            assert slam._kinematic_latch is None and report["latched_frames"] == 0
+def _step(slam, motion, status="tracking"):
+    slam._kinematic_frame_reference = None
+    bound = slam._kinematic_bound()
+    slam.map.poses.append(slam.map.poses[-1] @ _pose(motion))
+    slam.map.statuses.append(status)
+    report = slam._update_kinematic_latch(len(slam.map.poses) - 1, status)
+    return bound, report
 
 
-def test_latch_clears_when_published_pose_is_plausible_and_ignores_held_frames():
+def test_reference_is_constant_motion_from_accepted_anchor():
     slam = _latch_slam()
-    slam._kinematic_latch = {"velocity": _pose(2.6), "count": 1}
-    slam._kinematic_frame_reference = (_pose(2.6), _pose(2.6))
-    slam.map.poses.append(_pose(2.5))
-    assert slam._update_kinematic_latch(1, "lost") is None
-    assert slam._kinematic_latch["count"] == 1
-    slam._update_kinematic_latch(1, "tracking")
-    assert slam._kinematic_latch is None
+    bound, report = _step(slam, 2.6)
+    np.testing.assert_allclose(bound[0][:3, 3], [0, 0, 5.2])
+    assert report["published_deviation_m"] < 1e-12 and slam._kinematic_latch is None
+
+
+def test_latch_holds_plausible_velocity_and_expires_by_frame_age():
+    slam = _latch_slam(window=2)
+    _step(slam, .2)            # frame 2 departs: latch starts at 2
+    assert slam._kinematic_latch["start"] == 2
+    bound, _ = _step(slam, .2)  # frame 3: reference still uses 2.6 m/frame
+    np.testing.assert_allclose(bound[0][:3, 3] - slam.map.poses[2][:3, 3], [0, 0, 2.6])
+    assert slam._kinematic_latch["start"] == 2
+    _step(slam, .2)            # frame 4 is the window edge
+    bound, _ = _step(slam, .2)  # frame 5: age 3 > window, latch expired before use
+    np.testing.assert_allclose(bound[0][:3, 3] - slam.map.poses[4][:3, 3], [0, 0, .2])
+
+
+def test_held_frames_extrapolate_from_anchor_by_elapsed_frames():
+    slam = _latch_slam(window=5)
+    _step(slam, .2)
+    slam.map.poses.append(slam.map.poses[-1].copy())
+    slam.map.statuses.append("lost")
+    slam._kinematic_frame_reference = None
+    bound = slam._kinematic_bound()
+    np.testing.assert_allclose(bound[0][:3, 3] - slam.map.poses[2][:3, 3], [0, 0, 5.2])
+    assert slam._update_kinematic_latch(3, "lost") is None
+
+
+def test_shared_rigid_correction_does_not_create_departure():
+    slam = _latch_slam()
+    slam._kinematic_frame_reference = None
+    slam._kinematic_bound()
+    slam.map.poses.append(slam.map.poses[-1] @ _pose(2.6))
+    slam.map.statuses.append("tracking")
+    correction = np.eye(4)
+    correction[:3, :3] = np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1.]])
+    correction[:3, 3] = [5, -3, 1]
+    slam.map.poses = [correction @ pose for pose in slam.map.poses]
+    report = slam._update_kinematic_latch(2, "tracking")
+    assert report["published_deviation_m"] < 1e-9 and slam._kinematic_latch is None
+
+
+def test_paired_gate_fails_closed_when_map_rows_unavailable():
+    rng = np.random.default_rng(11)
+    evidence, baseline = _holdout(60, rng)
+    behind = _pose(50.)  # every reserved point is behind this map hypothesis
+    report = arbitrate_stereo_pose(behind, np.eye(4), evidence, K, baseline, SIZE,
+                                   calibration_identity='k', independent_training_verified=True,
+                                   map_holdout_excluded=True, independent_fit_source_ids=[10_000],
+                                   independent_fit_target_ids=[10_000], map_fit_target_ids=[10_001],
+                                   map_fit_landmark_ids=[10_002], paired_z=2.)
+    assert report['map']['reason'] == 'invalid_cheirality'
+    assert report['choice'] == 'map' and report['reason'] == 'paired_statistic_unavailable'
+
+
+class _Frame:
+    def __init__(self, pixels, points, size=SIZE):
+        self.pixels, self.points, self.image_size = pixels, points, size
+        self.descriptors = None
+
+
+def test_stereo_reference_reverts_to_primary_when_alternative_fails_reverse():
+    from mapping_geometry import estimate_stereo_reference
+    import cv2 as cv
+    rng = np.random.default_rng(3)
+    points, pixels, truth = _scene(rng)
+    pairs = np.c_[np.arange(len(points)), np.arange(len(points))]
+    source = _Frame(np.zeros((len(points), 2)), points)
+    # Target depth unavailable for every row: no reverse verification possible.
+    target = _Frame(pixels, np.full((len(points), 3), np.nan))
+    cv.setRNGSeed(0)
+    plain = estimate_stereo_reference(source, target, K, 15, _pose(.25), lambda a, b: pairs)
+    cv.setRNGSeed(0)
+    bounded = estimate_stereo_reference(source, target, K, 15, _pose(.25), lambda a, b: pairs,
+                                        kinematic_bound=(_pose(2.55), .5))
+    assert not plain['reverse_checked']
+    assert bounded['kinematic_consensus']['reason'] == 'alternative_failed_downstream'
+    np.testing.assert_array_equal(bounded['measurement'], plain['measurement'])
+
+
+def test_stereo_reference_without_bound_passes_no_new_keyword():
+    import mapping_geometry
+    calls = []
+    original = mapping_geometry.estimate_stereo_reference
+
+    def parent_signature(source, target, matrix, min_inliers=15, initial_pose=None,
+                         matcher=None, *, capture_rows=False):
+        calls.append(1)
+        return None
+    mapping_geometry.estimate_stereo_reference = parent_signature
+    try:
+        mapping_geometry.estimate_stereo_reference_with_verified_retry(None, None, K)
+    finally:
+        mapping_geometry.estimate_stereo_reference = original
+    assert calls == [1]

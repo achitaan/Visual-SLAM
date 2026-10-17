@@ -5869,7 +5869,10 @@ class SharedSlam:
         if prepared is None:
             pixels, desc, points, right_u = self._extract(image, right)
         else:
-            pixels, desc = prepared.pixels, prepared.descriptors
+            # Native consumers such as torch.as_tensor expect writable host
+            # descriptors. Keep the transport packet immutable and give the
+            # owner the same writable descriptor contract as direct extraction.
+            pixels, desc = prepared.pixels, prepared.descriptors.copy()
             points = np.full((len(pixels), 3), np.nan)
             right_u = np.full(len(pixels), np.nan)
             if self.stereo is not None:

@@ -353,3 +353,28 @@ def test_process_failure_still_consumes_packet(make_slam, monkeypatch):
             slam.process(0, frame.image, frame.right, prepared=frame)
     finally:
         preparer.close()
+
+
+def test_transport_stays_immutable_with_writable_owner_descriptors(make_slam, monkeypatch):
+    slam = make_slam()
+    slam.config = replace(slam.config, stereo_pose_arbitration=True)
+    preparer = FrontendPreparer(slam)
+    try:
+        preparer.submit(0, *images())
+        frame = preparer.take(0)
+        original = slam._capture_supported_stereo
+        seen = []
+        def capture(index, pixels, descriptors, size):
+            # Direct SIFT supplies writable descriptors; preserve that native
+            # consumer contract without exposing immutable transport storage.
+            assert descriptors.flags.writeable
+            assert not np.shares_memory(descriptors, frame.descriptors)
+            np.testing.assert_array_equal(descriptors, frame.descriptors)
+            seen.append(index)
+            return original(index, pixels, descriptors, size)
+        monkeypatch.setattr(slam, '_capture_supported_stereo', capture)
+        slam.process(0, frame.image, frame.right, prepared=frame)
+        assert seen == [0]
+        assert not frame.descriptors.flags.writeable
+    finally:
+        preparer.close()

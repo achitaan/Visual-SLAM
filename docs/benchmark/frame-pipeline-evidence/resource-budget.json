@@ -1,0 +1,10 @@
+{
+  "authorized_seconds": 21600,
+  "captured_at_utc": "2026-10-17T01:21:33.250856+00:00",
+  "spent_seconds": 16544.980883400065,
+  "remaining_seconds": 5055.019116599935,
+  "logical_campaign_cap_bytes": 2147483648,
+  "free_disk_bytes": 1595813888,
+  "logical_campaign_bytes": 2102495848,
+  "note": "All owned attempts included; correctness tests and posthoc consolidation separate; no ledger reset."
+}

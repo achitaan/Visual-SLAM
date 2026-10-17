@@ -1,0 +1,29 @@
+[
+  {
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\shared-kitti-comparison\\1a4dc1f05fe6\\full\\kitti00-stereo\\run.json",
+    "sha256_before": "653dc105003aef5adb9a76117b6f755b651a316b95eb553d0d4115a296b0d28f",
+    "sha256_after": "653dc105003aef5adb9a76117b6f755b651a316b95eb553d0d4115a296b0d28f",
+    "mtime_unchanged": true,
+    "allocated_before": 210526098,
+    "allocated_after": 78434304,
+    "compact_exit_code": 0
+  },
+  {
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\shared-kitti-comparison\\1a4dc1f05fe6\\full\\kitti00-mono\\run.json",
+    "sha256_before": "c2d8b5cdc061279478dfc7338947fb3101be5432990163a3e79142d62f6d0b45",
+    "sha256_after": "c2d8b5cdc061279478dfc7338947fb3101be5432990163a3e79142d62f6d0b45",
+    "mtime_unchanged": true,
+    "allocated_before": 96178746,
+    "allocated_after": 35012608,
+    "compact_exit_code": 0
+  },
+  {
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\shared-kitti-comparison\\1a4dc1f05fe6\\full\\kitti01-stereo\\run.json",
+    "sha256_before": "5039ce464ca153ea52f8ad916a5bfe61c203cba0a14a8e8d897fc51777f881d9",
+    "sha256_after": "5039ce464ca153ea52f8ad916a5bfe61c203cba0a14a8e8d897fc51777f881d9",
+    "mtime_unchanged": true,
+    "allocated_before": 88419358,
+    "allocated_after": 32960512,
+    "compact_exit_code": 0
+  }
+]

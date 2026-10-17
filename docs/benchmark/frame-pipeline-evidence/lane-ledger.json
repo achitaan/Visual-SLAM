@@ -1,0 +1,159 @@
+{
+  "calls": [
+    {
+      "status": "completed",
+      "id": "planning-route",
+      "agent": "router",
+      "packet": "slam-plan-assessment",
+      "usage": null
+    },
+    {
+      "status": "completed",
+      "id": "analytic-ba",
+      "agent": "numerical",
+      "packet": "analytic-ba",
+      "usage": null
+    },
+    {
+      "usage": null,
+      "status": "completed",
+      "packet": "connected-selection",
+      "agent": "numerical",
+      "id": "connected-selection"
+    },
+    {
+      "agent": "numerical",
+      "status": "completed",
+      "usage": null,
+      "id": "bundle-worker",
+      "packet": "bundle-worker"
+    },
+    {
+      "status": "completed",
+      "id": "cupy-stereo",
+      "agent": "numerical",
+      "packet": "cupy-stereo",
+      "usage": null
+    },
+    {
+      "packet": "independent-review",
+      "agent": "reviewer",
+      "status": "completed",
+      "id": "independent-review",
+      "usage": null
+    },
+    {
+      "id": "final-review",
+      "packet": "final-review",
+      "agent": "reviewer",
+      "status": "completed",
+      "usage": null
+    },
+    {
+      "id": "cleanup-and-fast-review",
+      "packet": "cleanup-and-fast-review",
+      "agent": "reviewer",
+      "status": "completed",
+      "usage": null
+    },
+    {
+      "id": "continuation-route",
+      "packet": "continuation-route",
+      "agent": "router",
+      "status": "completed",
+      "usage": null
+    },
+    {
+      "id": "frame-preparation",
+      "packet": "frame-preparation",
+      "agent": "python-pro",
+      "status": "completed",
+      "usage": null
+    },
+    {
+      "id": "frame-review",
+      "packet": "frame-review",
+      "agent": "reviewer",
+      "status": "completed",
+      "usage": null
+    },
+    {
+      "id": "accuracy-cause-route",
+      "packet": "accuracy-cause-route",
+      "agent": "router",
+      "status": "completed",
+      "usage": null
+    },
+    {
+      "id": "map-consensus",
+      "packet": "map-consensus",
+      "agent": "python-pro",
+      "status": "completed",
+      "usage": null
+    },
+    {
+      "id": "consensus-review",
+      "packet": "consensus-review",
+      "agent": "reviewer",
+      "status": "completed",
+      "usage": null
+    },
+    {
+      "id": "continuation-route-reassessment",
+      "packet": "continuation-route",
+      "agent": "router",
+      "status": "completed",
+      "usage": null
+    },
+    {
+      "id": "frame-review-launcher-fix",
+      "packet": "frame-review",
+      "agent": "reviewer",
+      "status": "completed",
+      "usage": null
+    },
+    {
+      "id": "frame-review-buffer-followup",
+      "packet": "frame-review",
+      "agent": "reviewer",
+      "status": "completed",
+      "usage": null
+    },
+    {
+      "id": "consensus-review-cost-fix",
+      "packet": "consensus-review",
+      "agent": "reviewer",
+      "status": "completed",
+      "usage": null
+    },
+    {
+      "id": "input-owner-route",
+      "packet": "input-owner-route",
+      "agent": "router",
+      "status": "completed",
+      "usage": null
+    },
+    {
+      "id": "input-owner",
+      "packet": "input-owner",
+      "agent": "python-pro",
+      "status": "completed",
+      "usage": null
+    },
+    {
+      "id": "input-owner-review",
+      "packet": "input-owner-review",
+      "agent": "reviewer",
+      "status": "completed",
+      "usage": null
+    },
+    {
+      "id": "input-owner-review-fixes",
+      "packet": "input-owner",
+      "agent": "python-pro",
+      "status": "completed",
+      "usage": null
+    }
+  ],
+  "schema_version": 1
+}

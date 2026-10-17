@@ -1,0 +1,27 @@
+"""Evaluator-only queue/BA association from already saved complete cases."""
+import json
+from pathlib import Path
+import statistics
+import sys
+
+folder = Path(sys.argv[1])
+run = json.loads((folder / 'run.json').read_text())
+latency = json.loads((folder / 'pose-latency.json').read_text())
+publication = latency['publication_seconds']
+service = latency['consumer_service_seconds']
+ba = {b['frame'] for b in run['bundle_adjustment'] if b.get('applied')}
+rows = [{'frame': i, 'publication_s': value, 'consumer_service_s': service[i],
+         'before_consumer_s': value - service[i], 'current_ba': i in ba,
+         'previous_ba': i - 1 in ba} for i, value in enumerate(publication)]
+groups = {}
+for label, chosen in [('current_ba', [r for r in rows if r['current_ba']]),
+                      ('previous_ba', [r for r in rows if r['previous_ba']]),
+                      ('neither', [r for r in rows if not(r['current_ba'] or r['previous_ba'])])]:
+    groups[label] = {'frames': len(chosen),
+        'median_publication_s': statistics.median(r['publication_s'] for r in chosen) if chosen else None,
+        'median_before_consumer_s': statistics.median(r['before_consumer_s'] for r in chosen) if chosen else None}
+result = {'case': folder.name, 'all_frames': len(rows), 'applied_ba_frames': sorted(ba),
+          'groups': groups, 'slowest': sorted(rows, key=lambda r:r['publication_s'], reverse=True)[:12],
+          'interpretation': 'Publication minus consumer-service is time since input read before consumer take begins. BA association is observational, not an isolated causal experiment. This exposes queue age rather than subtracting it from publication latency.'}
+(folder.parent / (folder.name + '-tail-audit.json')).write_text(json.dumps(result, indent=2))
+print(json.dumps(result, indent=2))

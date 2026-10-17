@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "hypothesis": "Private one-frame SIFT and dense disparity overlap removes serial frontend work without changing estimator arithmetic or state order",
+  "decision": "predeclared",
+  "source_branch": "codex/slam-frame-pipeline",
+  "accuracy_gate": "byte-exact final and online poses, sparse map, tracking records and BA decisions; no new loss or coverage gaps",
+  "speed_gate": "at least 5 percent whole-case reduction on both04/80 and01/350 before repetition or full runs",
+  "latency": "actual image-read-start to publication including queue age; consumer-service time reported separately; investigate p95/p99 regressions over5percent",
+  "initial_cases": [
+    "control:04:80:0",
+    "prefetch:04:80:0"
+  ],
+  "followup_order": "if04 passes then01 pair; counterbalance repeats; seeds0/1/2; full04/full01 including507 as budgets permit",
+  "resource_limits": {
+    "authorized_s": 21600,
+    "campaign_logical_cap_bytes": 2147483648,
+    "previously_spent_s": 14298.871883400041,
+    "disk_reserve_mb": 1536,
+    "initial_screen_and_repeat_allocation_s": 1800
+  },
+  "authorization": "Continue, change lane requirements to allow it to keep going; task-specific Lane24-call allowance and previously requested7200s extension",
+  "input": "owner loads cached images; one private producer thread, one future frame; no shared map mutation",
+  "compute": "OpenCV OMP MKL OPENBLAS threads1; serial cases; no competing tests",
+  "conventions": "loops off; original SIFT1500 precise LSMR bounded_fixed BA; fast-supported-rows both arms; original images retained, no image copy exports; every frame evaluated including held/lost; GT evaluator only; stereo scale1",
+  "variants": "Only prefetch scheduling differs; synchronous original mapper and publication",
+  "evidence_usage": "No kernel/profile time substituted for whole-case runtime; setup, queue drain, shutdown and export included"
+}

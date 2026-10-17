@@ -1,0 +1,482 @@
+[
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-04-80-s0-r1\\poses.txt",
+    "bytes": 16792,
+    "sha256": "81434b1734123d3ef53257ffc5690f673f09899a6e540e53085ff8268d555760"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-04-80-s0-r1\\online-poses.txt",
+    "bytes": 16793,
+    "sha256": "a8b40c5652ea3cbc152478c20f5b0e6e372f2881149e832b8f006a2b85af5022"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-04-80-s0-r1\\sparse.ply",
+    "bytes": 351369,
+    "sha256": "29f46dbb243551abfea6ab1a9166f59f7bd96771be73ef5dd916d162346ac950"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-04-80-s0-r1\\run.json",
+    "bytes": 3036170,
+    "sha256": "acf052bca55886e6778dbff9a111096aa98288eaa5036dc9af223ebe67961026"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-04-80-s0-r1\\evaluation.json",
+    "bytes": 10999,
+    "sha256": "6890de080490590824e81ea295a92cf8bde337d49bd07591f0419e7decf276e9"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-04-80-s0-r1\\pose-latency.json",
+    "bytes": 6899,
+    "sha256": "7f242d3d059937ded6adb540c03695cb0bcbf094615f14458e4ea465750f0b47"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-04-80-s0-r1\\poses.txt",
+    "bytes": 16792,
+    "sha256": "81434b1734123d3ef53257ffc5690f673f09899a6e540e53085ff8268d555760"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-04-80-s0-r1\\online-poses.txt",
+    "bytes": 16793,
+    "sha256": "a8b40c5652ea3cbc152478c20f5b0e6e372f2881149e832b8f006a2b85af5022"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-04-80-s0-r1\\sparse.ply",
+    "bytes": 351369,
+    "sha256": "29f46dbb243551abfea6ab1a9166f59f7bd96771be73ef5dd916d162346ac950"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-04-80-s0-r1\\run.json",
+    "bytes": 3036168,
+    "sha256": "7a1deb99a334b835a523640c998b064d432fe72ce85102dae3ed82ba2da7fa67"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-04-80-s0-r1\\evaluation.json",
+    "bytes": 11770,
+    "sha256": "7902eb10d298e3a98374cc3cb71dad0b55bada91961b15940e33e202ba4073ce"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-04-80-s0-r1\\pose-latency.json",
+    "bytes": 6914,
+    "sha256": "b7d90a9a997d7af306a4a970b3da0538610fc76ada4864c5d5d97b513439aa2f"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-04-80-s0-r2\\poses.txt",
+    "bytes": 16792,
+    "sha256": "81434b1734123d3ef53257ffc5690f673f09899a6e540e53085ff8268d555760"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-04-80-s0-r2\\online-poses.txt",
+    "bytes": 16793,
+    "sha256": "a8b40c5652ea3cbc152478c20f5b0e6e372f2881149e832b8f006a2b85af5022"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-04-80-s0-r2\\sparse.ply",
+    "bytes": 351369,
+    "sha256": "29f46dbb243551abfea6ab1a9166f59f7bd96771be73ef5dd916d162346ac950"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-04-80-s0-r2\\run.json",
+    "bytes": 3036168,
+    "sha256": "ec7187bab6b57f9926eac139c18a80ec275abd212ba4366a1daeee860d80b4ac"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-04-80-s0-r2\\evaluation.json",
+    "bytes": 11772,
+    "sha256": "df45ae6cd9d931a5a6ab14ef63f514fc1e5b13f1420eb118e72c6e2835b93ec6"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-04-80-s0-r2\\pose-latency.json",
+    "bytes": 6921,
+    "sha256": "afda894c453f38beb0879dcbcbe3ca8a24bc59739252c29a4ffb7fb44be0ec55"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-04-80-s0-r2\\poses.txt",
+    "bytes": 16792,
+    "sha256": "81434b1734123d3ef53257ffc5690f673f09899a6e540e53085ff8268d555760"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-04-80-s0-r2\\online-poses.txt",
+    "bytes": 16793,
+    "sha256": "a8b40c5652ea3cbc152478c20f5b0e6e372f2881149e832b8f006a2b85af5022"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-04-80-s0-r2\\sparse.ply",
+    "bytes": 351369,
+    "sha256": "29f46dbb243551abfea6ab1a9166f59f7bd96771be73ef5dd916d162346ac950"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-04-80-s0-r2\\run.json",
+    "bytes": 3036169,
+    "sha256": "f113d124489d6321b709907eb62b65f6473a8b23ac4896baf6fe6b735da5b9ee"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-04-80-s0-r2\\evaluation.json",
+    "bytes": 10999,
+    "sha256": "5d360f37e0b76aa3987c4e5acb8b072a31e37cb6c1f1ce564258fc66c66ab4da"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-04-80-s0-r2\\pose-latency.json",
+    "bytes": 6904,
+    "sha256": "ed0cc033f344bca41bba2522b632448f965bd8b8c140a379f9b9227484d88ae9"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-01-350-s0\\poses.txt",
+    "bytes": 73322,
+    "sha256": "d0c7ea092ad18f59754ebd091297ee8d01be418ec5be688579ccdb6c3cd73653"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-01-350-s0\\online-poses.txt",
+    "bytes": 73324,
+    "sha256": "797e5603ecca956d3eac1457c33b23e6cd2cfaed3df8e25305b24f847df5fecf"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-01-350-s0\\sparse.ply",
+    "bytes": 2881942,
+    "sha256": "22b2d5e497d4e1d6fb310860ea7fc54148bfed3289cfb08fe8537e17b76229f6"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-01-350-s0\\run.json",
+    "bytes": 23109228,
+    "sha256": "489c35268d02389c3fa6a95af63a36327dc99fe0b8f8c49b3304d872043c0513"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-01-350-s0\\evaluation.json",
+    "bytes": 11381,
+    "sha256": "16b3f7957ff0a98f18aeb2cd1a00f74d9fdd47bce0cc090bc959fdf2663f1ee3"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-01-350-s0\\pose-latency.json",
+    "bytes": 29745,
+    "sha256": "98e904b7cc327bf34d36d113cb9b6c0d925dcf2e19303e9d9fbbb8d10987bf83"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-01-350-s0\\poses.txt",
+    "bytes": 73322,
+    "sha256": "d0c7ea092ad18f59754ebd091297ee8d01be418ec5be688579ccdb6c3cd73653"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-01-350-s0\\online-poses.txt",
+    "bytes": 73324,
+    "sha256": "797e5603ecca956d3eac1457c33b23e6cd2cfaed3df8e25305b24f847df5fecf"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-01-350-s0\\sparse.ply",
+    "bytes": 2881942,
+    "sha256": "22b2d5e497d4e1d6fb310860ea7fc54148bfed3289cfb08fe8537e17b76229f6"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-01-350-s0\\run.json",
+    "bytes": 23109215,
+    "sha256": "62890f10ff065442a468549c53be566203dcd93703def4cbb7d5ef97c347323a"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-01-350-s0\\evaluation.json",
+    "bytes": 12158,
+    "sha256": "57a16f92aa626e105a9ec708d43bbd6cac0aa6eb0b8052fab416622a59b76dbd"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-01-350-s0\\pose-latency.json",
+    "bytes": 29812,
+    "sha256": "6003e23c960bb96e3ad22799cb189f2619c6f5a506b690f0c8e029dd5d62bbb7"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-04-80-s1\\poses.txt",
+    "bytes": 16792,
+    "sha256": "81434b1734123d3ef53257ffc5690f673f09899a6e540e53085ff8268d555760"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-04-80-s1\\online-poses.txt",
+    "bytes": 16793,
+    "sha256": "a8b40c5652ea3cbc152478c20f5b0e6e372f2881149e832b8f006a2b85af5022"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-04-80-s1\\sparse.ply",
+    "bytes": 351369,
+    "sha256": "29f46dbb243551abfea6ab1a9166f59f7bd96771be73ef5dd916d162346ac950"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-04-80-s1\\run.json",
+    "bytes": 3036169,
+    "sha256": "3c5f84054a24f48b9ff94045d1e98307337f8734daf42f97b66692890c29206e"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-04-80-s1\\evaluation.json",
+    "bytes": 11002,
+    "sha256": "464c456791699c401a6925c03cc00ddcb96a0fdc93c9642441f7abc898d29022"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-04-80-s1\\pose-latency.json",
+    "bytes": 6868,
+    "sha256": "22f65fda9c2713bef4a85c4365162908a44de66eb6f5e38455d5f82308fa3508"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-04-80-s1\\poses.txt",
+    "bytes": 16792,
+    "sha256": "81434b1734123d3ef53257ffc5690f673f09899a6e540e53085ff8268d555760"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-04-80-s1\\online-poses.txt",
+    "bytes": 16793,
+    "sha256": "a8b40c5652ea3cbc152478c20f5b0e6e372f2881149e832b8f006a2b85af5022"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-04-80-s1\\sparse.ply",
+    "bytes": 351369,
+    "sha256": "29f46dbb243551abfea6ab1a9166f59f7bd96771be73ef5dd916d162346ac950"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-04-80-s1\\run.json",
+    "bytes": 3036171,
+    "sha256": "997fddba55584c9cce035aa48994325001e2983a017a164199d8644e14a4d6fc"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-04-80-s1\\evaluation.json",
+    "bytes": 11771,
+    "sha256": "047176f35a390d30fafafa3143383acd433534243cc91c183930d8db40d157e6"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-04-80-s1\\pose-latency.json",
+    "bytes": 6913,
+    "sha256": "a652ba169ff4576e214a52dc1d84e5701e4b2178c60630a6d10cd51f88abddf5"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-04-80-s2\\poses.txt",
+    "bytes": 16792,
+    "sha256": "81434b1734123d3ef53257ffc5690f673f09899a6e540e53085ff8268d555760"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-04-80-s2\\online-poses.txt",
+    "bytes": 16793,
+    "sha256": "a8b40c5652ea3cbc152478c20f5b0e6e372f2881149e832b8f006a2b85af5022"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-04-80-s2\\sparse.ply",
+    "bytes": 351369,
+    "sha256": "29f46dbb243551abfea6ab1a9166f59f7bd96771be73ef5dd916d162346ac950"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-04-80-s2\\run.json",
+    "bytes": 3036169,
+    "sha256": "a50c6b12aea59482852c45f980fcf266ca46b80608cd7b287efa05fe4f1bbcf3"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-04-80-s2\\evaluation.json",
+    "bytes": 11762,
+    "sha256": "152a1faa206cdbc3fca56a33914c60911a531ae0d76d40a778ce79129e1a66fa"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-04-80-s2\\pose-latency.json",
+    "bytes": 6924,
+    "sha256": "5fab50d27e877f30370ef3ff7265faeff5e6bed9908f692be289ad3bfbf15a71"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-04-80-s2\\poses.txt",
+    "bytes": 16792,
+    "sha256": "81434b1734123d3ef53257ffc5690f673f09899a6e540e53085ff8268d555760"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-04-80-s2\\online-poses.txt",
+    "bytes": 16793,
+    "sha256": "a8b40c5652ea3cbc152478c20f5b0e6e372f2881149e832b8f006a2b85af5022"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-04-80-s2\\sparse.ply",
+    "bytes": 351369,
+    "sha256": "29f46dbb243551abfea6ab1a9166f59f7bd96771be73ef5dd916d162346ac950"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-04-80-s2\\run.json",
+    "bytes": 3036171,
+    "sha256": "23fd9410158ea55d52ca2f7602421ad67826afde5c58e135ae0f3fd6ef7201e6"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-04-80-s2\\evaluation.json",
+    "bytes": 11001,
+    "sha256": "957d97aee9cf2ffabbcb845a6ef565482d5a18f39690a9610f430dcd1227069a"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-04-80-s2\\pose-latency.json",
+    "bytes": 6897,
+    "sha256": "98234c68c4c0989a38645d5d830a72df571730950c9dc23e42131fea23f69bf1"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-01-350-s1\\poses.txt",
+    "bytes": 73322,
+    "sha256": "17ae1b402b480a1aac29801b3e4f425792e33bad1626bf4b19544fcbd1cda32c"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-01-350-s1\\online-poses.txt",
+    "bytes": 73324,
+    "sha256": "63f51827a1b95221c9f7ad5f385f27ce1a8a41dabb6f2edc2a90bef83a8e3d97"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-01-350-s1\\sparse.ply",
+    "bytes": 2881922,
+    "sha256": "b55e92b202844b7b043867607ac9b51203b012b058f659548df886415c62ad4e"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-01-350-s1\\run.json",
+    "bytes": 23108922,
+    "sha256": "7dac4e5870c92c54bbc20d9bac8c56955c829b6d6eaf44318366f1159b5edcba"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-01-350-s1\\evaluation.json",
+    "bytes": 12160,
+    "sha256": "e8c62f770be4c14d3ef02b404da5c6fc23cd88e10120daf64ecdd490093f9204"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-01-350-s1\\pose-latency.json",
+    "bytes": 29847,
+    "sha256": "52003b1ed9fa747d7c01ab6a7ae6f576b2e60101e4777b2d7506c45b782c6f69"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-01-350-s1\\poses.txt",
+    "bytes": 73322,
+    "sha256": "17ae1b402b480a1aac29801b3e4f425792e33bad1626bf4b19544fcbd1cda32c"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-01-350-s1\\online-poses.txt",
+    "bytes": 73324,
+    "sha256": "63f51827a1b95221c9f7ad5f385f27ce1a8a41dabb6f2edc2a90bef83a8e3d97"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-01-350-s1\\sparse.ply",
+    "bytes": 2881922,
+    "sha256": "b55e92b202844b7b043867607ac9b51203b012b058f659548df886415c62ad4e"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-01-350-s1\\run.json",
+    "bytes": 23108925,
+    "sha256": "5bc742350deecccbb1150d4e20fc637293b20294d2e34988a156dc74e6eb448a"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-01-350-s1\\evaluation.json",
+    "bytes": 11386,
+    "sha256": "0ec77a7e42250cab999223b33c851ee958948c97821777ededac448562aac2ad"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-01-350-s1\\pose-latency.json",
+    "bytes": 29799,
+    "sha256": "79830c6608552f26789cecac30a2aa797b14bc99af58ac64fefe2803bee2d5c0"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-01-350-s2\\poses.txt",
+    "bytes": 73322,
+    "sha256": "296e6d59b070ba852af591b45b8aff1d9ab52c3f8fc0f2bfc846c109c20714fd"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-01-350-s2\\online-poses.txt",
+    "bytes": 73324,
+    "sha256": "a8735410b0e1d424374bca6462f775d14cbbdc0f60d20814ebbd6e57aa06c5b8"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-01-350-s2\\sparse.ply",
+    "bytes": 2881921,
+    "sha256": "2d42ce6f13c9892ffff1f7c1e561f9f7fd0f7cfcaacdc2ca2c0a64cbfaf6a43d"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-01-350-s2\\run.json",
+    "bytes": 23108974,
+    "sha256": "21586833c4fdcfb314437ddffdd077e081b253476b3cd7381373f64d69b75480"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-01-350-s2\\evaluation.json",
+    "bytes": 11379,
+    "sha256": "4e80254044c1daa0fc00c40fb8d64271d8444d04e56f3922afa5649779d497c4"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\control-01-350-s2\\pose-latency.json",
+    "bytes": 29721,
+    "sha256": "46e6369702abf683642f70ebd25bdf225571efc2dee3a93d8c9ae17eba12351f"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-01-350-s2\\poses.txt",
+    "bytes": 73322,
+    "sha256": "296e6d59b070ba852af591b45b8aff1d9ab52c3f8fc0f2bfc846c109c20714fd"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-01-350-s2\\online-poses.txt",
+    "bytes": 73324,
+    "sha256": "a8735410b0e1d424374bca6462f775d14cbbdc0f60d20814ebbd6e57aa06c5b8"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-01-350-s2\\sparse.ply",
+    "bytes": 2881921,
+    "sha256": "2d42ce6f13c9892ffff1f7c1e561f9f7fd0f7cfcaacdc2ca2c0a64cbfaf6a43d"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-01-350-s2\\run.json",
+    "bytes": 23108982,
+    "sha256": "e6f149d5b0c84a06f7c2aef79a810f03f0fdeec114aec546caf58349942e3573"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-01-350-s2\\evaluation.json",
+    "bytes": 12158,
+    "sha256": "adb8211bdcc0700adb996eb880928ecdd49442f1c3ebfd9e49e4bbb4f28f9462"
+  },
+  {
+    "path": "results\\slam-frame-pipeline-20261016\\prefetch-01-350-s2\\pose-latency.json",
+    "bytes": 29836,
+    "sha256": "a2e631940ab48488c49cc92d22f23b3b49713cb945f7f28e9bf2d05ea4a8502f"
+  },
+  {
+    "path": "results\\slam-map-consensus-20261016\\control-04-80-s0\\poses.txt",
+    "bytes": 16792,
+    "sha256": "81434b1734123d3ef53257ffc5690f673f09899a6e540e53085ff8268d555760"
+  },
+  {
+    "path": "results\\slam-map-consensus-20261016\\control-04-80-s0\\online-poses.txt",
+    "bytes": 16793,
+    "sha256": "a8b40c5652ea3cbc152478c20f5b0e6e372f2881149e832b8f006a2b85af5022"
+  },
+  {
+    "path": "results\\slam-map-consensus-20261016\\control-04-80-s0\\sparse.ply",
+    "bytes": 351369,
+    "sha256": "29f46dbb243551abfea6ab1a9166f59f7bd96771be73ef5dd916d162346ac950"
+  },
+  {
+    "path": "results\\slam-map-consensus-20261016\\control-04-80-s0\\run.json",
+    "bytes": 3036212,
+    "sha256": "00e08ff0b8f50a8372453419592e3e23d24c3234d628f4ef605c75dca102c482"
+  },
+  {
+    "path": "results\\slam-map-consensus-20261016\\control-04-80-s0\\evaluation.json",
+    "bytes": 10633,
+    "sha256": "f3cb2d7f23fbf988509a485fdc9100090c2103fda875b4bd04e8116bc9ba2ee2"
+  },
+  {
+    "path": "results\\slam-map-consensus-20261016\\control-04-80-s0\\pose-latency.json",
+    "bytes": 4818,
+    "sha256": "8a92bb9ad387f5f3994940b1d60bc79ca97978fc359c0639a2c876cc16639d44"
+  },
+  {
+    "path": "results\\slam-map-consensus-20261016\\consensus-04-80-s0\\poses.txt",
+    "bytes": 16794,
+    "sha256": "3686928dce9e651576bffdfb3c0e5f372cf51d866fbfb3322a6c320d258266ba"
+  },
+  {
+    "path": "results\\slam-map-consensus-20261016\\consensus-04-80-s0\\online-poses.txt",
+    "bytes": 16794,
+    "sha256": "8745b01074b69f651750cc459a3f920c31b94cd699f2e10b271e362fdd908a8f"
+  },
+  {
+    "path": "results\\slam-map-consensus-20261016\\consensus-04-80-s0\\sparse.ply",
+    "bytes": 352812,
+    "sha256": "df45f43be05f8bbeadbad071e21de28f57d8139e3c8019bca3e405a7d7d8cf0e"
+  },
+  {
+    "path": "results\\slam-map-consensus-20261016\\consensus-04-80-s0\\run.json",
+    "bytes": 3330758,
+    "sha256": "bdf828d2ccd356940ec20b3b853a547e0ad0f1cad3bb00c23b779256351e5b0b"
+  },
+  {
+    "path": "results\\slam-map-consensus-20261016\\consensus-04-80-s0\\evaluation.json",
+    "bytes": 10633,
+    "sha256": "3bbb5aed1b482a8da084f45bad0f7ab0c3ca34e852ebca26fb758c7cd2367c2f"
+  },
+  {
+    "path": "results\\slam-map-consensus-20261016\\consensus-04-80-s0\\pose-latency.json",
+    "bytes": 4817,
+    "sha256": "17517001a92089393de04cd4ec3f20dd5b5d8ae9cb63578b938a0d1ab0dc5da5"
+  }
+]

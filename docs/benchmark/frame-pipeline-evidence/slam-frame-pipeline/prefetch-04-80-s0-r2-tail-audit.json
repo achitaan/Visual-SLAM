@@ -1,0 +1,131 @@
+{
+  "case": "prefetch-04-80-s0-r2",
+  "all_frames": 80,
+  "applied_ba_frames": [
+    14,
+    22,
+    30,
+    37,
+    42,
+    50,
+    59,
+    67,
+    75
+  ],
+  "groups": {
+    "current_ba": {
+      "frames": 9,
+      "median_publication_s": 2.362134299997706,
+      "median_before_consumer_s": 0.18555050002760254
+    },
+    "previous_ba": {
+      "frames": 9,
+      "median_publication_s": 2.3298030000005383,
+      "median_before_consumer_s": 2.0596181000000797
+    },
+    "neither": {
+      "frames": 62,
+      "median_publication_s": 0.4684756000060588,
+      "median_before_consumer_s": 0.20548849999613594
+    }
+  },
+  "slowest": [
+    {
+      "frame": 51,
+      "publication_s": 2.5404503000027034,
+      "consumer_service_s": 0.32285339999361895,
+      "before_consumer_s": 2.2175969000090845,
+      "current_ba": false,
+      "previous_ba": true
+    },
+    {
+      "frame": 31,
+      "publication_s": 2.5395273999893107,
+      "consumer_service_s": 0.2793227999936789,
+      "before_consumer_s": 2.2602045999956317,
+      "current_ba": false,
+      "previous_ba": true
+    },
+    {
+      "frame": 30,
+      "publication_s": 2.525109100010013,
+      "consumer_service_s": 2.3395585999824107,
+      "before_consumer_s": 0.18555050002760254,
+      "current_ba": true,
+      "previous_ba": false
+    },
+    {
+      "frame": 42,
+      "publication_s": 2.508576499996707,
+      "consumer_service_s": 2.309931299998425,
+      "before_consumer_s": 0.1986451999982819,
+      "current_ba": true,
+      "previous_ba": false
+    },
+    {
+      "frame": 43,
+      "publication_s": 2.4870839999930467,
+      "consumer_service_s": 0.271814199979417,
+      "before_consumer_s": 2.2152698000136297,
+      "current_ba": false,
+      "previous_ba": true
+    },
+    {
+      "frame": 76,
+      "publication_s": 2.4857519999786746,
+      "consumer_service_s": 0.3382193999714218,
+      "before_consumer_s": 2.1475326000072528,
+      "current_ba": false,
+      "previous_ba": true
+    },
+    {
+      "frame": 50,
+      "publication_s": 2.4807362999999896,
+      "consumer_service_s": 2.305893000011565,
+      "before_consumer_s": 0.1748432999884244,
+      "current_ba": true,
+      "previous_ba": false
+    },
+    {
+      "frame": 75,
+      "publication_s": 2.408412499993574,
+      "consumer_service_s": 2.219714599981671,
+      "before_consumer_s": 0.18869790001190268,
+      "current_ba": true,
+      "previous_ba": false
+    },
+    {
+      "frame": 37,
+      "publication_s": 2.362134299997706,
+      "consumer_service_s": 2.124620500020683,
+      "before_consumer_s": 0.23751379997702315,
+      "current_ba": true,
+      "previous_ba": false
+    },
+    {
+      "frame": 38,
+      "publication_s": 2.3298030000005383,
+      "consumer_service_s": 0.2701849000004586,
+      "before_consumer_s": 2.0596181000000797,
+      "current_ba": false,
+      "previous_ba": true
+    },
+    {
+      "frame": 59,
+      "publication_s": 2.302754200005438,
+      "consumer_service_s": 2.1295184000045992,
+      "before_consumer_s": 0.17323580000083894,
+      "current_ba": true,
+      "previous_ba": false
+    },
+    {
+      "frame": 60,
+      "publication_s": 2.280872100003762,
+      "consumer_service_s": 0.23856729999533854,
+      "before_consumer_s": 2.0423048000084236,
+      "current_ba": false,
+      "previous_ba": true
+    }
+  ],
+  "interpretation": "Publication minus consumer-service is time since input read before consumer take begins. BA association is observational, not an isolated causal experiment. This exposes queue age rather than subtracting it from publication latency."
+}

@@ -1,0 +1,92 @@
+[
+  {
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\integration\\precise-bundle-pairs\\c657b10ab6be\\01-350-group-1791155121281714000\\precise\\run\\run.json",
+    "sha256_before": "866ed5fece6f27d50a063aaabdf9f8184c998bc5ae93843fbb448d99d9d999aa",
+    "sha256_after": "866ed5fece6f27d50a063aaabdf9f8184c998bc5ae93843fbb448d99d9d999aa",
+    "mtime_unchanged": true,
+    "allocated_before": 42023711,
+    "allocated_after": 15802368,
+    "compact_exit_code": 0
+  },
+  {
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\integration\\current-selector-ba-ablation\\70c4c2eeb8a7\\focused\\published-ba-comparison-audited\\audit.json",
+    "sha256_before": "bf14da0360c582a55d6f3ee9b8b783c0597967db9e7124d21f94195cfd3988e9",
+    "sha256_after": "bf14da0360c582a55d6f3ee9b8b783c0597967db9e7124d21f94195cfd3988e9",
+    "mtime_unchanged": true,
+    "allocated_before": 41216448,
+    "allocated_after": 10305536,
+    "compact_exit_code": 0
+  },
+  {
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\integration\\connected-arbitration-focused\\f18bd9ea4df7\\focused\\01-bundle-c867b7837b64\\run.json",
+    "sha256_before": "626c37bcdf6ca40e6ce386b35e6230780a0995f9c6b81cd6f2359445c3ee4e38",
+    "sha256_after": "626c37bcdf6ca40e6ce386b35e6230780a0995f9c6b81cd6f2359445c3ee4e38",
+    "mtime_unchanged": true,
+    "allocated_before": 41208201,
+    "allocated_after": 15577088,
+    "compact_exit_code": 0
+  },
+  {
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\integration\\misses-only\\eadb7b48c291\\focused\\01-bundle-7361cd9c57fe\\run.json",
+    "sha256_before": "fdb9b168b6067a1368e86046ab3e5f9c6edf31ef5e122fb26705c1edccdab576",
+    "sha256_after": "fdb9b168b6067a1368e86046ab3e5f9c6edf31ef5e122fb26705c1edccdab576",
+    "mtime_unchanged": true,
+    "allocated_before": 40975866,
+    "allocated_after": 15499264,
+    "compact_exit_code": 0
+  },
+  {
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\integration\\reference-retention-ba-ablation\\9730849a8d3b\\focused\\01-map-only-e72e38043d1a\\run.json",
+    "sha256_before": "1e3d8e06691fa2f9355a232298e2cebaefe958953cb1d288667d6671cbef7fa4",
+    "sha256_after": "1e3d8e06691fa2f9355a232298e2cebaefe958953cb1d288667d6671cbef7fa4",
+    "mtime_unchanged": true,
+    "allocated_before": 40300292,
+    "allocated_after": 15265792,
+    "compact_exit_code": 0
+  },
+  {
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\integration\\pre-full-heldout\\70c4c2eeb8a7\\focused\\01-bundle-3652996b2eae\\run.json",
+    "sha256_before": "b0c701c1054d9752845eb762fcb2b701b93fcd4c99c21933151e26d5669b3db2",
+    "sha256_after": "b0c701c1054d9752845eb762fcb2b701b93fcd4c99c21933151e26d5669b3db2",
+    "mtime_unchanged": true,
+    "allocated_before": 40203962,
+    "allocated_after": 15253504,
+    "compact_exit_code": 0
+  },
+  {
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\integration\\current-selector-ba-ablation\\70c4c2eeb8a7\\focused\\01-map-only-ef27105bc2ae\\run.json",
+    "sha256_before": "952c99511f2ddf5b198c23d016eafc227be7f9b7d021b5aa1d405ea31a85741c",
+    "sha256_after": "952c99511f2ddf5b198c23d016eafc227be7f9b7d021b5aa1d405ea31a85741c",
+    "mtime_unchanged": true,
+    "allocated_before": 40194312,
+    "allocated_after": 15245312,
+    "compact_exit_code": 0
+  },
+  {
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\integration\\verified-reference-connectivity\\9730849a8d3b\\focused\\01-bundle-673ac3cdc52a\\run.json",
+    "sha256_before": "dd3b6ed3e46e5ce39752cb06b03f120c71143e35655e45fc954a44538cfeef39",
+    "sha256_after": "dd3b6ed3e46e5ce39752cb06b03f120c71143e35655e45fc954a44538cfeef39",
+    "mtime_unchanged": true,
+    "allocated_before": 39787498,
+    "allocated_after": 15081472,
+    "compact_exit_code": 0
+  },
+  {
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\stereo-rework\\0df30054bd50\\frozen01-350\\run.json",
+    "sha256_before": "1ebf9e1c6ee4bb63887e8b57f6c3f149b0dd0fa35caacf683b7e201214a7c2d8",
+    "sha256_after": "1ebf9e1c6ee4bb63887e8b57f6c3f149b0dd0fa35caacf683b7e201214a7c2d8",
+    "mtime_unchanged": true,
+    "allocated_before": 39719040,
+    "allocated_after": 14901248,
+    "compact_exit_code": 0
+  },
+  {
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\stereo-rework\\24b12b1886a9\\frozen01-350\\run.json",
+    "sha256_before": "b2292edf87a3b78e8e3e38996314b2032914c68f2d4542314be8bbc720789ec1",
+    "sha256_after": "b2292edf87a3b78e8e3e38996314b2032914c68f2d4542314be8bbc720789ec1",
+    "mtime_unchanged": true,
+    "allocated_before": 38965466,
+    "allocated_after": 14614528,
+    "compact_exit_code": 0
+  }
+]

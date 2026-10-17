@@ -48,6 +48,7 @@ def main():
         row = {k: case[k] for k in ('name', 'arm', 'sequence', 'frames', 'seed')}
         row.update(coverage=evaluation['coverage'], elapsed_s=evaluation['elapsed_s'],
                    whole_case_s=case['elapsed_s'], fps=evaluation['processing_fps'],
+                   whole_case_fps=len(poses) / case['elapsed_s'],
                    peak_memory_mb=evaluation['peak_memory_mb'], lost_frames=evaluation['lost_frames'])
         row.update(evaluation['metrics'])
         row.update({'online_'+k:v for k,v in evaluation['online_metrics'].items()})

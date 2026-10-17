@@ -1,0 +1,54 @@
+[
+  {
+    "depth_scale": 1.0,
+    "disparity_offset": 0.0,
+    "missing_right": false,
+    "original_translation_error_m": 0.005609672249170519,
+    "refit_translation_error_m": 5.552849575635886e-16,
+    "original_rotation_error_rad": 0.0008078224163474762,
+    "refit_rotation_error_rad": 0.0,
+    "returned_rows": 112,
+    "membership_identical": true,
+    "history": [
+      {
+        "cohort": "original_pnp",
+        "rows": 120,
+        "initial_cost": 464.0000000000033,
+        "final_cost": 461.99944414055057
+      },
+      {
+        "cohort": "fixed_original_survivors",
+        "rows": 112,
+        "initial_cost": 1.7101849172120547,
+        "final_cost": 1.9033635921172573e-25,
+        "candidate_cost": 1.9033635921172573e-25
+      }
+    ]
+  },
+  {
+    "depth_scale": 10.0,
+    "disparity_offset": 15.0,
+    "missing_right": true,
+    "original_translation_error_m": 0.05404654447445721,
+    "refit_translation_error_m": 5.519452858782046e-15,
+    "original_rotation_error_rad": 0.0007871601876786573,
+    "refit_rotation_error_rad": 0.0,
+    "returned_rows": 112,
+    "membership_identical": true,
+    "history": [
+      {
+        "cohort": "original_pnp",
+        "rows": 120,
+        "initial_cost": 464.0000000000034,
+        "final_cost": 462.03459774590414
+      },
+      {
+        "cohort": "fixed_original_survivors",
+        "rows": 112,
+        "initial_cost": 1.6621298236154016,
+        "final_cost": 1.5802461653387308e-25,
+        "candidate_cost": 1.5802461653387308e-25
+      }
+    ]
+  }
+]

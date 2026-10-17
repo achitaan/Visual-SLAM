@@ -1,0 +1,185 @@
+{
+  "case": "prefetch-01-350-s1",
+  "all_frames": 350,
+  "applied_ba_frames": [
+    8,
+    14,
+    21,
+    26,
+    29,
+    34,
+    41,
+    48,
+    53,
+    58,
+    63,
+    69,
+    74,
+    79,
+    85,
+    89,
+    93,
+    96,
+    99,
+    107,
+    114,
+    118,
+    124,
+    128,
+    133,
+    138,
+    142,
+    146,
+    151,
+    156,
+    160,
+    164,
+    170,
+    175,
+    179,
+    184,
+    188,
+    192,
+    196,
+    199,
+    203,
+    205,
+    207,
+    209,
+    212,
+    214,
+    216,
+    218,
+    220,
+    249,
+    251,
+    253,
+    266,
+    305,
+    307,
+    308,
+    318,
+    320,
+    321,
+    323,
+    331,
+    335,
+    337
+  ],
+  "groups": {
+    "current_ba": {
+      "frames": 63,
+      "median_publication_s": 2.1574908000184223,
+      "median_before_consumer_s": 0.23303210001904517
+    },
+    "previous_ba": {
+      "frames": 63,
+      "median_publication_s": 2.146677200013073,
+      "median_before_consumer_s": 1.877114500006428
+    },
+    "neither": {
+      "frames": 226,
+      "median_publication_s": 0.6681659999885596,
+      "median_before_consumer_s": 0.3258991500042612
+    }
+  },
+  "slowest": [
+    {
+      "frame": 264,
+      "publication_s": 3.14857300001313,
+      "consumer_service_s": 1.6544357000093441,
+      "before_consumer_s": 1.4941373000037856,
+      "current_ba": false,
+      "previous_ba": false
+    },
+    {
+      "frame": 265,
+      "publication_s": 2.7166978000022937,
+      "consumer_service_s": 1.0622772999922745,
+      "before_consumer_s": 1.6544205000100192,
+      "current_ba": false,
+      "previous_ba": false
+    },
+    {
+      "frame": 93,
+      "publication_s": 2.6442162999883294,
+      "consumer_service_s": 2.2346599999873433,
+      "before_consumer_s": 0.4095563000009861,
+      "current_ba": true,
+      "previous_ba": false
+    },
+    {
+      "frame": 203,
+      "publication_s": 2.6237290000135545,
+      "consumer_service_s": 2.1452680999937,
+      "before_consumer_s": 0.4784609000198543,
+      "current_ba": true,
+      "previous_ba": false
+    },
+    {
+      "frame": 99,
+      "publication_s": 2.537622100004228,
+      "consumer_service_s": 2.3018329000042286,
+      "before_consumer_s": 0.23578919999999925,
+      "current_ba": true,
+      "previous_ba": false
+    },
+    {
+      "frame": 100,
+      "publication_s": 2.504239800007781,
+      "consumer_service_s": 0.2795462000067346,
+      "before_consumer_s": 2.2246936000010464,
+      "current_ba": false,
+      "previous_ba": true
+    },
+    {
+      "frame": 171,
+      "publication_s": 2.48103940000874,
+      "consumer_service_s": 0.3762683999957517,
+      "before_consumer_s": 2.1047710000129882,
+      "current_ba": false,
+      "previous_ba": true
+    },
+    {
+      "frame": 161,
+      "publication_s": 2.4461923000053503,
+      "consumer_service_s": 0.28329640001174994,
+      "before_consumer_s": 2.1628958999936003,
+      "current_ba": false,
+      "previous_ba": true
+    },
+    {
+      "frame": 207,
+      "publication_s": 2.444630500016501,
+      "consumer_service_s": 2.155369200016139,
+      "before_consumer_s": 0.2892613000003621,
+      "current_ba": true,
+      "previous_ba": false
+    },
+    {
+      "frame": 160,
+      "publication_s": 2.44006160000572,
+      "consumer_service_s": 2.2070294999866746,
+      "before_consumer_s": 0.23303210001904517,
+      "current_ba": true,
+      "previous_ba": false
+    },
+    {
+      "frame": 208,
+      "publication_s": 2.435989099991275,
+      "consumer_service_s": 0.28239499998744577,
+      "before_consumer_s": 2.1535941000038292,
+      "current_ba": false,
+      "previous_ba": true
+    },
+    {
+      "frame": 179,
+      "publication_s": 2.4239015000057407,
+      "consumer_service_s": 2.111363900010474,
+      "before_consumer_s": 0.31253759999526665,
+      "current_ba": true,
+      "previous_ba": false
+    }
+  ],
+  "interpretation": "Publication minus consumer-service is time since input read before consumer take begins. BA association is observational, not an isolated causal experiment. This exposes queue age rather than subtracting it from publication latency."
+}

@@ -1,0 +1,24 @@
+"""Read-only exact-output gate for an already completed pair."""
+import json
+from pathlib import Path
+import sys
+
+control, candidate = map(Path, sys.argv[1:3])
+a, b = [json.loads((folder / 'run.json').read_text()) for folder in (control, candidate)]
+checks = {name + '_byte_exact': (control / name).read_bytes() == (candidate / name).read_bytes()
+          for name in ('poses.txt', 'online-poses.txt', 'sparse.ply')}
+checks['tracking_exact'] = a['tracking'] == b['tracking']
+checks['keyframes_and_observations_exact'] = a['keyframes'] == b['keyframes']
+for key in ('revision', 'independent_stereo_motion', 'loop_events', 'verified_loops',
+            'camera_matrix', 'configuration', 'performance_configuration',
+            'translation_scale', 'sparse_points'):
+    checks[key + '_exact'] = a[key] == b[key]
+ea, eb = [json.loads((folder / 'evaluation.json').read_text()) for folder in (control, candidate)]
+checks['evaluator_metrics_exact'] = ea['metrics'] == eb['metrics'] and ea['online_metrics'] == eb['online_metrics']
+checks['ba_acceptance_exact'] = [
+    (v['frame'], v.get('applied'), v.get('reason')) for v in a['bundle_adjustment']
+] == [(v['frame'], v.get('applied'), v.get('reason')) for v in b['bundle_adjustment']]
+result = {'control': control.name, 'candidate': candidate.name, 'checks': checks,
+          'passed': all(checks.values())}
+print(json.dumps(result, indent=2))
+raise SystemExit(0 if result['passed'] else 1)

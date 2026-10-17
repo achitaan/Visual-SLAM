@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "scope": "SLAM continuation only",
+  "authorization": "User: Continue, change lane requirements to allow it to keep going",
+  "max_calls": 24,
+  "max_retries_per_packet": 2,
+  "previous_calls": 8,
+  "token_usage": "unknown; not zero",
+  "benchmark_authorized_seconds": 21600,
+  "benchmark_spent_seconds": 16544.980883400065,
+  "benchmark_remaining_seconds": 5055.019116599935,
+  "safeguards": [
+    "independent consequential-change review",
+    "integrity checks",
+    "serial heavy runs",
+    "unchanged accuracy gates",
+    "no push merge or production defaults"
+  ],
+  "benchmark_base_spent_seconds": 14298.871883400041,
+  "benchmark_run_ledgers": [
+    "results/slam-frame-pipeline-20261016/runs.json",
+    "results/slam-map-consensus-20261016/runs.json"
+  ],
+  "campaign_logical_cap_bytes": 2147483648
+}

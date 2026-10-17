@@ -1,0 +1,56 @@
+[
+  {
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\recovery-campaign\\20261006T003837Z\\owned_value_commit_full_control_00_seed0\\run.json",
+    "sha256_before": "1fd5c8c5803287e719004a74c2e25c6ded2d442daf5543bc0e043a392a7f4a61",
+    "sha256_after": "1fd5c8c5803287e719004a74c2e25c6ded2d442daf5543bc0e043a392a7f4a61",
+    "mtime_unchanged": true,
+    "allocated_before": 149772809,
+    "allocated_after": 58589184,
+    "compact_exit_code": 0
+  },
+  {
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\stereo-rework\\0df30054bd50\\frozen01-full\\run.json",
+    "sha256_before": "91f6e9c3124cec2806801ab07266138e5347fcc07b523572ad077cc71cb5ac73",
+    "sha256_after": "91f6e9c3124cec2806801ab07266138e5347fcc07b523572ad077cc71cb5ac73",
+    "mtime_unchanged": true,
+    "allocated_before": 129428215,
+    "allocated_after": 48447488,
+    "compact_exit_code": 0
+  },
+  {
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\recovery-campaign\\20261006T003837Z\\owned_value_full_control_01_seed0\\run.json",
+    "sha256_before": "4d55fe5806b06a4be457b25896a0ea399aec292f69d3858351934e50b93fa714",
+    "sha256_after": "4d55fe5806b06a4be457b25896a0ea399aec292f69d3858351934e50b93fa714",
+    "mtime_unchanged": true,
+    "allocated_before": 76789154,
+    "allocated_after": 29417472,
+    "compact_exit_code": 0
+  },
+  {
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\shared-slam\\kitti01-final-stereo\\run.json",
+    "sha256_before": "2f2182a5503aac519c5f8eef6df1cd6e0c6cc99f667c3a88b6039bcc5f48c12d",
+    "sha256_after": "2f2182a5503aac519c5f8eef6df1cd6e0c6cc99f667c3a88b6039bcc5f48c12d",
+    "mtime_unchanged": true,
+    "allocated_before": 74186143,
+    "allocated_after": 74186143,
+    "compact_exit_code": 0
+  },
+  {
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\integration\\pose-stage-runs\\923af4b0a3b6\\group-1791103520810106200\\capture\\pose-stages.json",
+    "sha256_before": "db2d3153f746f628569ec1740387f37cbd325dc06a8d8a695c403825448cc8a1",
+    "sha256_after": "db2d3153f746f628569ec1740387f37cbd325dc06a8d8a695c403825448cc8a1",
+    "mtime_unchanged": true,
+    "allocated_before": 71963693,
+    "allocated_after": 22491136,
+    "compact_exit_code": 0
+  },
+  {
+    "path": "C:\\Users\\Achita\\Documents\\ChatGPT\\VSLAM\\results\\recovery-campaign\\20261006T003837Z\\owned_value_remaining_full_control_09_seed0\\run.json",
+    "sha256_before": "8556a4c8abcf711c2ae3432775c2f92c791a7c80e12858ef3b16f4b633f87698",
+    "sha256_after": "8556a4c8abcf711c2ae3432775c2f92c791a7c80e12858ef3b16f4b633f87698",
+    "mtime_unchanged": true,
+    "allocated_before": 55420891,
+    "allocated_after": 21696512,
+    "compact_exit_code": 0
+  }
+]

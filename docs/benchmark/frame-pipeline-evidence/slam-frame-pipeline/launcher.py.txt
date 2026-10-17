@@ -1,0 +1,124 @@
+"""Serial owned cases; cumulative authorization is never reset."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+REPO = ROOT / '.worktrees/slam-frame-pipeline'
+OUT = ROOT / 'results/slam-frame-pipeline-20261016'
+PYTHON = Path('C:/Users/Achita/.codex/worktrees/e824/VSLAM/.venv-performance-gpu/Scripts/python.exe')
+sys.path.insert(0, str(REPO / 'scripts'))
+from run_development_tests import run_owned
+
+
+def dump(path, value):
+    path.write_text(json.dumps(value, indent=2), encoding='utf-8')
+
+
+def spent_seconds(policy):
+    total = policy['benchmark_base_spent_seconds']
+    for relative in policy['benchmark_run_ledgers']:
+        path = ROOT / relative
+        if not path.exists():
+            continue
+        for row in json.loads(path.read_text()):
+            if row['status'] == 'running' or 'elapsed_s' not in row:
+                raise RuntimeError('A case is active or its elapsed time is unknown: ' + row['name'])
+            total += float(row['elapsed_s'])
+    return total
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('cases', nargs='+', help='arm:sequence:frames:seed[:repeat]')
+    args = parser.parse_args()
+    protocol = json.loads((OUT / 'protocol.json').read_text())
+    ledger_path = OUT / 'runs.json'
+    ledger = json.loads(ledger_path.read_text()) if ledger_path.exists() else []
+    env = dict(os.environ, OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1', OMP_NUM_THREADS='1')
+    for spec in args.cases:
+        parts = spec.split(':')
+        arm, sequence, frames, seed = parts[:4]
+        suffix = '-r' + parts[4] if len(parts) == 5 else ''
+        if arm not in ('control', 'prefetch') or sequence not in ('01', '04', '06'):
+            raise ValueError(spec)
+        requested_frames = int(frames)
+        full_frames = {'01': 1101, '04': 271, '06': 1101}[sequence]
+        expected_frames = requested_frames or full_frames
+        if not 2 <= expected_frames <= full_frames:
+            raise ValueError('Frame count must cover at least two and at most all original frames')
+        frames = str(expected_frames)
+        name = f'{arm}-{sequence}-{frames}-s{seed}' + suffix
+        output = OUT / name
+        if output.exists() or any(r['name'] == name for r in ledger):
+            raise RuntimeError(f'Existing run is preserved: {name}')
+        policy = json.loads((ROOT / '.cache/slam-next-lane/continuation-policy.json').read_text())
+        spent = spent_seconds(policy)
+        remaining = policy['benchmark_authorized_seconds'] - spent
+        forecast = 80 if sequence == '04' and frames == '80' else 420
+        if int(frames) > 350:
+            forecast = 1900
+        if remaining < forecast + 30:
+            raise RuntimeError(f'Budget admission: {remaining:.1f}s remain, {forecast}s forecast')
+        campaigns = [p for p in (ROOT / 'results').glob('slam-*-20261016') if p.is_dir()]
+        logical = sum(p.stat().st_size for folder in campaigns for p in folder.rglob('*') if p.is_file())
+        reserve = 70 * 1024**2 if int(frames) <= 350 else 150 * 1024**2
+        physical_reserve = max(reserve, 256 * 1024**2)
+        if logical + reserve > policy['campaign_logical_cap_bytes'] or shutil.disk_usage(OUT).free < 1536 * 1024**2 + physical_reserve:
+            raise RuntimeError(f'Storage admission failed: logical={logical}, free={shutil.disk_usage(OUT).free}')
+        deadline = min(remaining - 20, forecast + 60)
+        command = [str(PYTHON), '-B', '-u', str(REPO / 'scripts/evaluate_shared_slam.py'),
+            '--data-root', str(ROOT / '.datasets/shared-kitti'),
+            '--poses-root', str(ROOT / 'results/benchmark-batch/reference/poses'),
+            '--sequence', sequence, '--seed', seed, '--stereo', '--loop-mode', 'off',
+            '--features', '1500', '--matching-backend', 'cuda', '--opencv-threads', '1',
+            '--stereo-depth-policy', 'verified_fallback', '--stereo-pose-arbitration',
+            '--stereo-raw-reference-retry', '--stereo-verified-reference-retry',
+            '--stereo-descriptor-association-retry', '--stereo-map-depth-policy', 'verified',
+            '--bundle-solver-accuracy', 'precise', '--bundle-landmark-policy', 'bounded_fixed',
+            '--stereo-bundle-gauge-mode', 'veto', '--min-free-mb', '1536',
+            '--max-wall-seconds', str(deadline), '--output', str(output),
+            '--fast-supported-rows', '--no-export-images']
+        if expected_frames < full_frames:
+            command += ['--max-frames', frames]
+        if arm == 'prefetch':
+            command += ['--prefetch-frontend']
+        source = {str(p.relative_to(REPO)): hashlib.sha256(p.read_bytes()).hexdigest()
+                  for p in [*(REPO / 'src').glob('*.py'), REPO / 'scripts/evaluate_shared_slam.py']}
+        row = {'name': name, 'arm': arm, 'sequence': sequence, 'frames': int(frames), 'seed': int(seed),
+               'repeat': parts[4] if len(parts) == 5 else None,
+               'launcher_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+               'budget_before_seconds': {'spent': spent, 'remaining': remaining},
+               'command': command, 'source': source, 'status': 'running', 'started': time.time()}
+        ledger.append(row)
+        dump(ledger_path, ledger)
+        result = run_owned(command, OUT / (name + '.log'), deadline + 10, env,
+                           on_start=lambda pid: (row.update(pid=pid), dump(ledger_path, ledger)))
+        row.update(result)
+        row['source_unchanged'] = all(hashlib.sha256((REPO / p).read_bytes()).hexdigest() == digest for p, digest in source.items())
+        evaluation = output / 'evaluation.json'
+        saved = json.loads(evaluation.read_text()) if evaluation.exists() else {}
+        valid = saved.get('status') in ('completed', 'completed_with_tracking_loss') and saved.get('frames') == int(frames)
+        row.update(evaluation_status=saved.get('status'), lost_frames=saved.get('lost_frames'), actual_frames=saved.get('frames'))
+        failures = []
+        if result['exit_code'] != 0:
+            failures.append('nonzero_exit')
+        if not valid:
+            failures.append('incomplete_or_wrong_frame_coverage')
+        if not row['source_unchanged']:
+            failures.append('source_changed')
+        row['validation_failures'] = failures
+        row['status'] = 'completed' if not failures else 'failed_validation'
+        dump(ledger_path, ledger)
+        print(name, row['status'], round(result['elapsed_s'], 3), flush=True)
+        if row['status'] != 'completed':
+            raise RuntimeError(f'Incomplete case preserved: {name}')
+
+
+if __name__ == '__main__':
+    main()

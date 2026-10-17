@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="294" viewBox="0 0 1000 294">
+<rect width="100%" height="100%" fill="white"/>
+<text x="20" y="24" font-family="sans-serif" font-size="17">KITTI 04 / 80 frames: whole-case seconds; labels show aligned ATE (m)</text>
+<text x="15" y="66" font-family="monospace" font-size="12">control-04-80-s0-r1</text>
+<rect x="270" y="52" width="537.79" height="19" fill="#3975ac"/>
+<text x="817.79" y="66" font-family="sans-serif" font-size="12">57.1s / 0.079m</text>
+<text x="15" y="94" font-family="monospace" font-size="12">prefetch-04-80-s0-r1</text>
+<rect x="270" y="80" width="419.82" height="19" fill="#d38a31"/>
+<text x="699.82" y="94" font-family="sans-serif" font-size="12">44.6s / 0.079m</text>
+<text x="15" y="122" font-family="monospace" font-size="12">prefetch-04-80-s0-r2</text>
+<rect x="270" y="108" width="403.93" height="19" fill="#d38a31"/>
+<text x="683.93" y="122" font-family="sans-serif" font-size="12">42.9s / 0.079m</text>
+<text x="15" y="150" font-family="monospace" font-size="12">control-04-80-s0-r2</text>
+<rect x="270" y="136" width="550.00" height="19" fill="#3975ac"/>
+<text x="830.00" y="150" font-family="sans-serif" font-size="12">58.4s / 0.079m</text>
+<text x="15" y="178" font-family="monospace" font-size="12">control-04-80-s1</text>
+<rect x="270" y="164" width="529.99" height="19" fill="#3975ac"/>
+<text x="809.99" y="178" font-family="sans-serif" font-size="12">56.3s / 0.079m</text>
+<text x="15" y="206" font-family="monospace" font-size="12">prefetch-04-80-s1</text>
+<rect x="270" y="192" width="414.52" height="19" fill="#d38a31"/>
+<text x="694.52" y="206" font-family="sans-serif" font-size="12">44.0s / 0.079m</text>
+<text x="15" y="234" font-family="monospace" font-size="12">prefetch-04-80-s2</text>
+<rect x="270" y="220" width="406.14" height="19" fill="#d38a31"/>
+<text x="686.14" y="234" font-family="sans-serif" font-size="12">43.1s / 0.079m</text>
+<text x="15" y="262" font-family="monospace" font-size="12">control-04-80-s2</text>
+<rect x="270" y="248" width="503.22" height="19" fill="#3975ac"/>
+<text x="783.22" y="262" font-family="sans-serif" font-size="12">53.5s / 0.079m</text>
+</svg>

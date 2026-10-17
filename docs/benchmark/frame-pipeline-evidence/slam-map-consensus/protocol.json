@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "hypothesis": "Already rejected right-image rows can retain Huber influence in the pre-cull map-pose fit; one refit on frozen accepted rows may remove that bias",
+  "classification": "Algorithm experiment, not a correction of invalid original mathematics",
+  "source_branch": "codex/slam-map-consensus",
+  "source_runtime_commit": "1a2d9b5",
+  "intervention": "ONE six-parameter pose refit, original projection, Huber2 and max20 evaluations; fixed original surviving rows; strict fixed-cohort objective decrease; all old gates; original solution fallback",
+  "forbidden": [
+    "resurrecting rows",
+    "repeated trimming",
+    "new weights or priors",
+    "claiming independent validation from fitting rows",
+    "threshold rescue sweep"
+  ],
+  "first_cases": [
+    "control:04:80:0",
+    "consensus:04:80:0"
+  ],
+  "admission": "Manufactured known-pose near/far reproduction and focused/full tests first; independent source review",
+  "accuracy_gate": "No new losses; every final/online aligned ATE,rawATE,translation drift,rotation drift regression at most2percent with1e-6 absolute floor;01translation drift target at least5percent lower",
+  "advance": "04screen mustpass before01; failedtrajectorygate ends unchangedpacket",
+  "resource_limits": {
+    "shared_spend_ledgers": [
+      "results/slam-frame-pipeline-20261016/runs.json",
+      "results/slam-map-consensus-20261016/runs.json"
+    ],
+    "previously_spent_s": 14298.871883400041,
+    "authorized_s": 21600,
+    "campaign_logical_cap_bytes": 2147483648,
+    "disk_reserve_mb": 1536
+  },
+  "conventions": "SIFT1500; original synchronous BA; preciseLSMR;bounded_fixed;loops off;fast-supported-rowsbotharms;noexportimages;everyframeincludingheld/lost;GT evaluatoronly;stereoscale1",
+  "historical_failed_refit": "Existing reference19-to103 training-row expansion differs from removal of already rejected map-pose rows here",
+  "runtime": "Wholecase startup,processing,shutdown,exports; serialruns no competingtests;OpenCV OMP MKL OPENBLAS1",
+  "source_provenance": "Runtime files and evaluator hashed before/after each case; existingresultsneveroverwritten"
+}

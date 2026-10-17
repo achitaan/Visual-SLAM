@@ -190,6 +190,7 @@ class MappingConfig:
     stereo_bundle_holdout_guard: bool = False
     stereo_verified_reference_retry: bool = False
     stereo_kinematic_consensus: bool = False
+    stereo_kinematic_policy: str = "alternative"
     stereo_arbitration_paired_z: float | None = None
 
     def __post_init__(self):
@@ -280,6 +281,10 @@ class MappingConfig:
             raise ValueError("stereo_physical_match_pool requires stereo_pose_arbitration")
         if self.stereo_arbitration_paired_z is not None and not self.stereo_pose_arbitration:
             raise ValueError("stereo_arbitration_paired_z requires stereo_pose_arbitration")
+        if self.stereo_kinematic_policy not in ("alternative", "persistent_reject"):
+            raise ValueError("stereo_kinematic_policy must be 'alternative' or 'persistent_reject'")
+        if self.stereo_kinematic_policy != "alternative" and not self.stereo_kinematic_consensus:
+            raise ValueError("stereo_kinematic_policy requires stereo_kinematic_consensus")
 
 
 class SharedSlam:
@@ -1141,6 +1146,17 @@ class SharedSlam:
         self.map.revision += 1
         return ident
 
+    def _kinematic_persistent(self):
+        return getattr(self.config, "stereo_kinematic_policy", "alternative") == "persistent_reject"
+
+    def _kinematic_limit(self, target):
+        """0.5 m existing consistency tolerance; the persistent policy widens it
+        by a 1 g deceleration bound per elapsed frame (9.81 m/s^2 * (0.1 s)^2,
+        nominal 10 Hz) while a plausible velocity is latched."""
+        if not self._kinematic_persistent() or self._kinematic_latch is None:
+            return 0.5
+        return 0.5 + 9.81 * 0.1**2 * max(0, int(target) - self._kinematic_latch["start"])
+
     def _kinematic_velocity(self, target):
         """Return ``(anchor_frame, one_frame_increment)`` or ``None``.
 
@@ -1149,7 +1165,11 @@ class SharedSlam:
         age after ``bundle_window`` frames; held poses carry no velocity.
         """
         window = self.config.bundle_window
-        if self._kinematic_latch is not None and target - self._kinematic_latch["start"] > window:
+        if self._kinematic_latch is not None and self._kinematic_persistent():
+            speed = float(np.linalg.norm(self._kinematic_latch["velocity"][:3, 3]))
+            if self._kinematic_limit(target) >= speed:
+                self._kinematic_latch = None  # bound no longer informative
+        elif self._kinematic_latch is not None and target - self._kinematic_latch["start"] > window:
             self._kinematic_latch = None
         with self.map.lock:
             count = len(self.map.poses)
@@ -1197,7 +1217,7 @@ class SharedSlam:
                 if not 0 <= source_index < target:
                     return None
                 predicted = np.linalg.inv(self.map.poses[source_index]) @ predicted
-        return predicted, 0.5
+        return predicted, self._kinematic_limit(target)
 
     def _update_kinematic_latch(self, index, status):
         """Latch the plausible increment when the published motion departs from it.
@@ -1213,7 +1233,7 @@ class SharedSlam:
             published = np.linalg.inv(self.map.poses[anchor]) @ self.map.poses[index]
         expected = np.linalg.matrix_power(velocity, index - anchor)
         deviation = float(np.linalg.norm(published[:3, 3] - expected[:3, 3]))
-        if deviation > 0.5:
+        if deviation > self._kinematic_limit(index):
             if self._kinematic_latch is None:
                 self._kinematic_latch = {"velocity": velocity, "start": int(index)}
         else:
@@ -1887,6 +1907,13 @@ class SharedSlam:
                         self.stereo.disparity_offset,
                     )
                 diagnostics.update(stereo_diagnostics)
+            if (solution is not None and kinematic is not None and self._kinematic_persistent()
+                    and kinematic["triggered"] and not kinematic["selected"]):
+                # A map pose that implies a physically impossible velocity
+                # change is rejected; prior-free stereo reference paths remain.
+                solution = None
+                kinematic = {**kinematic, "rejected_primary": True}
+                diagnostics["pose_rejection_reason"] = "kinematically_implausible"
             self._record_kinematic_event(
                 getattr(self, "_tracking_trace_probe_kind", "map_pose_solve"), kinematic)
             if self._tracking_trace_enabled(getattr(self, "_tracking_trace_frame", -1)):

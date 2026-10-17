@@ -296,3 +296,29 @@ def test_stereo_reference_without_bound_passes_no_new_keyword():
     finally:
         mapping_geometry.estimate_stereo_reference = original
     assert calls == [1]
+
+
+def test_persistent_policy_widens_bound_by_one_g_and_expires_when_vacuous():
+    slam = _latch_slam(window=2)
+    slam.config.stereo_kinematic_policy = "persistent_reject"
+    _step(slam, .2)                      # latch starts at frame 2
+    assert slam._kinematic_latch["start"] == 2
+    for _ in range(6):                   # beyond bundle_window, still latched
+        bound, _ = _step(slam, .2)
+    assert slam._kinematic_latch is not None
+    assert bound[1] == pytest.approx(.5 + 9.81*.01*(len(slam.map.poses) - 1 - 2))
+    # 2.6 m/frame becomes uninformative after (2.6-.5)/.0981 ~ 21.4 frames
+    assert slam._kinematic_limit(2 + 22) >= 2.6
+    slam._kinematic_frame_reference = None
+    slam.map.poses += [slam.map.poses[-1]] * 20
+    slam.map.statuses += ["tracking"] * 20
+    slam._kinematic_velocity(len(slam.map.poses))
+    assert slam._kinematic_latch is None
+
+
+def test_policy_validation():
+    with pytest.raises(ValueError):
+        MappingConfig(stereo_kinematic_policy="persistent_reject")
+    with pytest.raises(ValueError):
+        MappingConfig(stereo_kinematic_consensus=True, stereo_kinematic_policy="other")
+    MappingConfig(stereo_kinematic_consensus=True, stereo_kinematic_policy="persistent_reject")

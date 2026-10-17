@@ -86,6 +86,8 @@ def _mapping_config_from_args(args):
         stereo_pose_arbitration=args.stereo_pose_arbitration,
         stereo_verified_reference_retry=getattr(args, "stereo_verified_reference_retry", False),
         stereo_kinematic_consensus=getattr(args, "stereo_kinematic_consensus", False),
+        **({} if getattr(args, "stereo_kinematic_policy", None) is None else
+           {"stereo_kinematic_policy": args.stereo_kinematic_policy}),
         stereo_arbitration_paired_z=getattr(args, "stereo_arbitration_paired_z", None),
         stereo_descriptor_association_retry=getattr(
             args, 'stereo_descriptor_association_retry', False),
@@ -147,6 +149,9 @@ def main():
     parser.add_argument('--stereo-kinematic-consensus', action='store_true',
                         help='Opt-in: when a stereo/map PnP consensus departs >0.5 m from constant motion, '
                              'try one prior-free consensus on the remaining rows (dynamic-object lock check)')
+    parser.add_argument('--stereo-kinematic-policy', choices=('alternative', 'persistent_reject'),
+                        help='persistent_reject: keep the plausible velocity under a 1 g bound and reject '
+                             'implausible map poses that have no plausible alternative')
     parser.add_argument('--stereo-arbitration-paired-z', type=float,
                         help='Opt-in: require a paired z-test improvement on reserved rows before replacing the map pose')
     parser.add_argument('--stereo-verified-reference-retry', action='store_true',

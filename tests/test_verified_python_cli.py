@@ -24,7 +24,7 @@ def test_application_config_matches_confirmed_original_python_case():
     assert actual == {**expected, "bundle_jacobian": "finite_difference",
                       "bundle_selection": "recent", "bundle_max_residual_rows": 6000,
                       "bundle_execution": "synchronous",
-                      "stereo_kinematic_consensus": False,
+                      "stereo_kinematic_consensus": False, "stereo_kinematic_policy": "alternative",
                       "stereo_arbitration_paired_z": None}
 
 

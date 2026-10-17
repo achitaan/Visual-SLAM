@@ -394,6 +394,7 @@ class SharedSlam:
         if not np.isfinite(contrast) or contrast <= 0:
             raise ValueError("Feature contrast threshold must be finite and positive")
         self.detector = cv.SIFT_create(nfeatures=self.config.features, contrastThreshold=contrast)
+        self._frame_pipeline_original_detector = self.detector
         self.initial = None
         self.last_keyframe = None
         self.diagnostics = []
@@ -5797,17 +5798,24 @@ class SharedSlam:
             }
         return provider
 
-    def process(self, index, image, right=None):
+    def process(self, index, image, right=None, *, prepared=None):
+        if prepared is not None:
+            from frame_pipeline import PreparedFrame
+            if not isinstance(prepared, PreparedFrame):
+                raise TypeError("prepared must be a PreparedFrame")
+            prepared.consume(self, index, image, right)
         # A frontend seed may be consumed only by the keyframe created during
         # this process call. Never let an early return or exception carry it to
         # a later frame.
         self._active_frontend_seed_payload = None
         try:
-            return self._process_frame(index, image, right)
+            if prepared is None:
+                return self._process_frame(index, image, right)
+            return self._process_frame(index, image, right, prepared=prepared)
         finally:
             self._active_frontend_seed_payload = None
 
-    def _process_frame(self, index, image, right=None):
+    def _process_frame(self, index, image, right=None, *, prepared=None):
         if index != len(self.map.poses):
             raise ValueError(
                 "Frames must arrive in consecutive order, starting at zero"
@@ -5858,7 +5866,17 @@ class SharedSlam:
         if raw_stereo_enabled:
             self._supported_extraction = None
             self._arbitration_context = None
-        pixels, desc, points, right_u = self._extract(image, right)
+        if prepared is None:
+            pixels, desc, points, right_u = self._extract(image, right)
+        else:
+            pixels, desc = prepared.pixels, prepared.descriptors
+            points = np.full((len(pixels), 3), np.nan)
+            right_u = np.full(len(pixels), np.nan)
+            if self.stereo is not None:
+                self.current_disparity = prepared.disparity
+                points, right_u = self._measure_stereo_pixels(
+                    pixels, capture_supported=(self.config.stereo_pose_arbitration
+                                               or self.config.stereo_raw_reference_retry))
         frontend_seed_payload = self._extract_frontend_seed_payload(
             index, pixels, points, right_u
         )

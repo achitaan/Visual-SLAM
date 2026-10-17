@@ -52,7 +52,7 @@ def _cells(pixels, size):
     return len(np.unique(np.clip((pixels / np.asarray(size) * 3).astype(int), 0, 2), axis=0)) if len(pixels) else 0
 
 
-def _score(pose, evidence, matrix, baseline, offset, size, minimum):
+def _score(pose, evidence, matrix, baseline, offset, size, minimum, rows=None):
     n = len(evidence.points)
     report = {'cost': None, 'inliers': 0, 'cells': 0, 'eligible': False}
     pose = np.asarray(pose, float)
@@ -77,10 +77,14 @@ def _score(pose, evidence, matrix, baseline, offset, size, minimum):
     # No fitting, RANSAC, trimming, or candidate-specific normalization here.
     absolute = np.abs(residuals)
     with np.errstate(over='ignore'):
-        cost = float(np.mean(np.where(absolute <= 2., .5*residuals**2, 2.*(absolute-1.))))
+        row_losses = np.where(absolute <= 2., .5*residuals**2, 2.*(absolute-1.))
+        cost = float(np.mean(row_losses))
     if not np.isfinite(cost):
         report['reason'] = 'nonfinite_objective'
         return report
+    if rows is not None:
+        # Per-observation loss (sum of its three components); its mean is 3*cost.
+        rows.append(row_losses.sum(axis=1))
     left_error = np.linalg.norm(residuals[:, :2], axis=1)
     right_error = absolute[:, 2]
     mask = (left_error <= 2.) & (right_error <= 2.)
@@ -99,13 +103,20 @@ def arbitrate_stereo_pose(map_relative, independent_relative, evidence, matrix, 
                           calibration_identity=None, independent_training_verified=False,
                           map_holdout_excluded=False, independent_fit_source_ids=None,
                           independent_fit_target_ids=None, map_fit_target_ids=None,
-                          map_fit_landmark_ids=None):
+                          map_fit_landmark_ids=None, paired_z=None, paired_diagnostics=False):
     """Return ``map`` unless independent reserved evidence justifies replacement.
 
     Relative poses express the current camera in the previous camera coordinates.
     The previous world pose is composed by the caller after selection. Existing
     independent .5m/1.5deg checks remain the caller's responsibility.
+
+    With ``paired_z`` the independent pose must also improve the mean
+    per-observation loss on the identical reserved rows by more than
+    ``paired_z`` standard errors of the paired differences. Otherwise the
+    incumbent map hypothesis is retained as a statistical tie.
     """
+    if paired_z is not None and (isinstance(paired_z, bool) or not np.isfinite(paired_z) or paired_z <= 0):
+        raise ValueError('paired_z must be a positive finite number')
     report = {'choice': 'map', 'reason': 'missing_metadata', 'holdout_count': 0,
               'map': None, 'independent': None}
     if (evidence is None or not isinstance(evidence, SupportedStereoHoldout)
@@ -160,9 +171,21 @@ def arbitrate_stereo_pose(map_relative, independent_relative, evidence, matrix, 
             or np.any(evidence.right_u < 0) or np.any(evidence.right_u >= image_size[0])):
         report['reason'] = 'invalid_image_domain'
         return report
-    a = _score(map_relative, evidence, matrix, baseline, disparity_offset, image_size, minimum_inliers)
-    b = _score(independent_relative, evidence, matrix, baseline, disparity_offset, image_size, minimum_inliers)
+    paired = paired_z is not None or paired_diagnostics
+    map_rows, independent_rows = ([], []) if paired else (None, None)
+    a = _score(map_relative, evidence, matrix, baseline, disparity_offset, image_size, minimum_inliers, map_rows)
+    b = _score(independent_relative, evidence, matrix, baseline, disparity_offset, image_size, minimum_inliers, independent_rows)
     report.update(map=a, independent=b)
+    statistic = None
+    if paired and map_rows and independent_rows:
+        difference = map_rows[0] - independent_rows[0]
+        count = len(difference)
+        mean = float(np.mean(difference))
+        error = float(np.std(difference, ddof=1) / np.sqrt(count)) if count > 1 else float('inf')
+        statistic = {'rows': int(count), 'mean_improvement': mean, 'standard_error': error,
+                     'z': (mean/error if error > 0 else (np.inf if mean > 0 else 0.)),
+                     'required_z': None if paired_z is None else float(paired_z)}
+        report['paired'] = statistic
     if not b['eligible']:
         report['reason'] = 'independent_support_failed'
         return report
@@ -172,6 +195,9 @@ def arbitrate_stereo_pose(map_relative, independent_relative, evidence, matrix, 
     tolerance = 64*np.finfo(float).eps*max(1., a['cost'] or 0., b['cost'])
     if a['cost'] is not None and not b['cost'] < a['cost']-tolerance:
         report['reason'] = 'no_strict_cost_improvement'
+        return report
+    if paired_z is not None and statistic is not None and not statistic['z'] > paired_z:
+        report['reason'] = 'paired_improvement_not_significant'
         return report
     report.update(choice='independent', reason='reserved_stereo_evidence_improved')
     return report

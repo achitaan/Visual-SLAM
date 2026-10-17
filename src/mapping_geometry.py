@@ -185,8 +185,59 @@ def initialize_monocular(first, second, matrix, size):
     return pose, points, ids
 
 
+def kinematic_consensus(points, pixels, matrix, size, min_inliers, primary, bound):
+    """Return a second, kinematically plausible consensus when the first is not.
+
+    ``bound`` is ``(reference_pose, limit_m)`` in the same convention as the
+    returned pose. Only when the primary camera centre deviates from the
+    reference by more than ``limit_m`` is one prior-free RANSAC run on the rows
+    outside the primary consensus. The alternative must pass every original
+    acceptance gate, keep the original inlier ratio relative to ALL rows, and
+    lie within the bound itself. The reference never enters any fit.
+    """
+    reference, limit = bound
+    reference = np.asarray(reference, float)
+    pose, ids, _ = primary
+    deviation = float(np.linalg.norm(pose[:3, 3] - reference[:3, 3]))
+    report = {"limit_m": float(limit), "primary_deviation_m": deviation,
+              "primary_inliers": int(len(ids)), "triggered": deviation > limit,
+              "selected": False}
+    if deviation <= limit:
+        return primary, report
+    remaining = np.setdiff1d(np.arange(len(points)), np.asarray(ids, int))
+    report["remaining_rows"] = int(len(remaining))
+    if len(remaining) < min_inliers:
+        report["reason"] = "insufficient_remaining_rows"
+        return primary, report
+    alternative_diagnostics = {}
+    try:
+        alternative = _estimate_pose_hypothesis(
+            points[remaining], pixels[remaining], matrix, size, min_inliers,
+            diagnostics=alternative_diagnostics)
+    except cv.error:
+        alternative = None
+    if alternative is None:
+        report["reason"] = alternative_diagnostics.get(
+            "pose_rejection_reason", "alternative_solver_failed")
+        return primary, report
+    alternative_pose, local_ids, error = alternative
+    alternative_ids = remaining[local_ids]
+    alternative_deviation = float(np.linalg.norm(alternative_pose[:3, 3] - reference[:3, 3]))
+    report.update(alternative_inliers=int(len(alternative_ids)),
+                  alternative_deviation_m=alternative_deviation)
+    if len(alternative_ids) / len(points) < 0.25:
+        report["reason"] = "alternative_insufficient_inlier_ratio"
+        return primary, report
+    if alternative_deviation > limit:
+        report["reason"] = "alternative_also_implausible"
+        return primary, report
+    report.update(selected=True, reason="kinematically_plausible_alternative")
+    return (alternative_pose, alternative_ids, error), report
+
+
 def estimate_pose(
-    points, pixels, matrix, size, min_inliers=15, initial_pose=None, diagnostics=None
+    points, pixels, matrix, size, min_inliers=15, initial_pose=None, diagnostics=None,
+    kinematic_bound=None,
 ):
     """Keep a geometrically validated seeded pose; retry independently on failure.
 
@@ -194,8 +245,18 @@ def estimate_pose(
     Both hypotheses use the same support, cheirality and reprojection checks.
     Selecting independent PnP unconditionally introduced monocular scale drift
     in complete sequence tests, so valid seeded estimates are preserved.
+    The optional ``kinematic_bound`` applies :func:`kinematic_consensus`.
     """
     diagnostics = diagnostics if diagnostics is not None else {}
+    if kinematic_bound is not None:
+        result = estimate_pose(points, pixels, matrix, size, min_inliers,
+                               initial_pose, diagnostics)
+        if result is not None:
+            result, report = kinematic_consensus(
+                np.asarray(points, float), np.asarray(pixels, float), matrix, size,
+                min_inliers, result, kinematic_bound)
+            diagnostics["kinematic_consensus"] = report
+        return result
     seeded_diagnostics = {}
     if initial_pose is not None:
         seeded = None
@@ -349,7 +410,7 @@ def _refine_supported_pose_seed(points, pixels, matrix, size, min_inliers, seed)
 
 def estimate_stereo_reference(
     source, target, matrix, min_inliers=15, initial_pose=None, matcher=None,
-    *, capture_rows=False,
+    *, capture_rows=False, kinematic_bound=None,
 ):
     """Frame tracking with the map tracker's PnP checks, never a loop constraint.
 
@@ -363,6 +424,7 @@ def estimate_stereo_reference(
     a, b = pairs.T
     available = np.isfinite(source.points[a]).all(axis=1)
     a_source, b_target = a[available], b[available]
+    forward_diagnostics = {}
     result = estimate_pose(
         source.points[a_source],
         target.pixels[b_target],
@@ -370,6 +432,8 @@ def estimate_stereo_reference(
         target.image_size,
         min_inliers,
         initial_pose=initial_pose,
+        diagnostics=forward_diagnostics,
+        kinematic_bound=kinematic_bound,
     )
     if result is None:
         return None
@@ -443,6 +507,8 @@ def estimate_stereo_reference(
         "target_features": b_target[valid].tolist(),
         "bidirectional_refinement": refinement,
     }
+    if kinematic_bound is not None:
+        result["kinematic_consensus"] = forward_diagnostics.get("kinematic_consensus")
     if capture_rows:
         # Keep the original matching-pool row numbers so downstream diagnostics
         # can distinguish actual solver membership from reconstructed support.
@@ -536,7 +602,7 @@ def refine_bidirectional_stereo(pose, source_points, target_pixels, target_point
 
 def estimate_stereo_reference_with_verified_retry(
     source, target, matrix, min_inliers=15, initial_pose=None, matcher=None,
-    *, fallback_matcher=None, capture_rows=False,
+    *, fallback_matcher=None, capture_rows=False, kinematic_bound=None,
 ):
     """Keep strong original geometry; retry only accepted one-way proposals.
 
@@ -546,14 +612,15 @@ def estimate_stereo_reference_with_verified_retry(
     """
     original = estimate_stereo_reference(
         source, target, matrix, min_inliers, initial_pose, matcher,
-        capture_rows=capture_rows)
+        capture_rows=capture_rows, kinematic_bound=kinematic_bound)
     if (fallback_matcher is None or original is None
             or original.get('reverse_checked', False)):
         return original
     try:
         candidate = estimate_stereo_reference(
             source, target, matrix, min_inliers, initial_pose=None,
-            matcher=fallback_matcher, capture_rows=capture_rows)
+            matcher=fallback_matcher, capture_rows=capture_rows,
+            kinematic_bound=kinematic_bound)
     except (cv.error, ValueError, np.linalg.LinAlgError):
         candidate = None
     if candidate is None or not candidate.get('reverse_checked', False):

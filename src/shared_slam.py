@@ -188,9 +188,17 @@ class MappingConfig:
     stereo_bundle_gauge_mode: str = "veto"
     stereo_bundle_holdout_guard: bool = False
     stereo_verified_reference_retry: bool = False
+    stereo_kinematic_consensus: bool = False
+    stereo_arbitration_paired_z: float | None = None
 
     def __post_init__(self):
         object.__setattr__(self, "features", validate_feature_budget(self.features))
+        if self.stereo_arbitration_paired_z is not None and (
+                isinstance(self.stereo_arbitration_paired_z, bool)
+                or not isinstance(self.stereo_arbitration_paired_z, (int, float))
+                or not np.isfinite(self.stereo_arbitration_paired_z)
+                or self.stereo_arbitration_paired_z <= 0):
+            raise ValueError("stereo_arbitration_paired_z must be a positive finite number")
         if self.bundle_jacobian not in ("finite_difference", "analytic"):
             raise ValueError("bundle_jacobian must be finite_difference or analytic")
         if self.bundle_selection not in ("recent", "recent_budgeted", "connected"):
@@ -269,6 +277,8 @@ class MappingConfig:
             raise ValueError("nondefault stereo_two_view_solver requires stereo_two_view_refinement")
         if self.stereo_physical_match_pool and not self.stereo_pose_arbitration:
             raise ValueError("stereo_physical_match_pool requires stereo_pose_arbitration")
+        if self.stereo_arbitration_paired_z is not None and not self.stereo_pose_arbitration:
+            raise ValueError("stereo_arbitration_paired_z requires stereo_pose_arbitration")
 
 
 class SharedSlam:
@@ -286,6 +296,9 @@ class SharedSlam:
         self._identity_conflict_cache = {}
         self._last_map_track_inlier_misses = None
         self._process_frame_token = None
+        self._kinematic_events = []
+        self._kinematic_frame_reference = None
+        self._kinematic_latch = None
         self._descriptor_association_retry_snapshot = None
         self._active_frontend_seed_payload = None
         self.K = np.asarray(matrix, float).copy()
@@ -1127,6 +1140,68 @@ class SharedSlam:
         self.map.revision += 1
         return ident
 
+    def _kinematic_bound(self, source_index=None, target_index=None):
+        """Constant-motion reference for the opt-in kinematic consensus check.
+
+        Returns ``(reference_pose, limit_m)`` in world coordinates, or relative
+        to ``source_index`` when supplied. A held pose carries no velocity and
+        disables the check. The 0.5 m limit reuses the existing independent
+        pose-consistency translation tolerance; it is not tuned on any data.
+        After a published pose departs from its reference, the last plausible
+        velocity is kept for at most ``bundle_window`` frames (see
+        ``_update_kinematic_latch``), so a locked estimate cannot become the
+        next reference.
+        """
+        if not getattr(self.config, "stereo_kinematic_consensus", False) or self.stereo is None:
+            return None
+        with self.map.lock:
+            last = self.map.poses[-1].copy() if self.map.poses else None
+        if last is None:
+            return None
+        if self._kinematic_frame_reference is None:
+            if self._kinematic_latch is not None:
+                velocity = self._kinematic_latch["velocity"]
+            else:
+                recorded_source = self.motion_prediction_source
+                predicted = self._motion_prediction()
+                usable = self.motion_prediction_source != "held_pose"
+                self.motion_prediction_source = recorded_source
+                if not usable:
+                    return None
+                velocity = np.linalg.inv(last) @ predicted
+            self._kinematic_frame_reference = (last @ velocity, velocity)
+        predicted = self._kinematic_frame_reference[0]
+        if source_index is not None:
+            with self.map.lock:
+                if (not 0 <= source_index < len(self.map.poses)
+                        or (target_index is not None and target_index != len(self.map.poses))):
+                    return None
+                predicted = np.linalg.inv(self.map.poses[source_index]) @ predicted
+        return predicted, 0.5
+
+    def _update_kinematic_latch(self, index, status):
+        reference = self._kinematic_frame_reference
+        if reference is None or status not in ("tracking", "relocalized"):
+            return None  # unresolved/held frames leave the latch unchanged
+        with self.map.lock:
+            published = self.map.poses[index][:3, 3].copy()
+        deviation = float(np.linalg.norm(published - reference[0][:3, 3]))
+        count = self._kinematic_latch["count"] if self._kinematic_latch is not None else 0
+        if deviation > 0.5 and count < self.config.bundle_window:
+            self._kinematic_latch = {"velocity": reference[1], "count": count + 1}
+        else:
+            self._kinematic_latch = None
+        return {"published_deviation_m": deviation,
+                "latched_frames": 0 if self._kinematic_latch is None else self._kinematic_latch["count"]}
+
+    def _kinematic_arguments(self, source_index, target_index):
+        bound = self._kinematic_bound(source_index, target_index)
+        return {} if bound is None else {"kinematic_bound": bound}
+
+    def _record_kinematic_event(self, path, report):
+        if report is not None and getattr(self.config, "stereo_kinematic_consensus", False):
+            self._kinematic_events.append({"path": path, **report})
+
     def _motion_prediction(self):
         predicted = self.map.poses[-1].copy()
         self.motion_prediction_source = "held_pose"
@@ -1729,8 +1804,10 @@ class SharedSlam:
                     descriptor_candidates, candidates, pixels, frame_token,
                     track_revision, track_geometry_revision, arbitration))
         seed = None
+        kinematic_bound = None
         if not relocalize:
             seed = self._motion_prediction()
+            kinematic_bound = self._kinematic_bound()
 
         def solve(measurements):
             identifiers = list(measurements)
@@ -1749,7 +1826,11 @@ class SharedSlam:
                 self.config.min_inliers if not relocalize else 20,
                 initial_pose=seed,
                 diagnostics=diagnostics,
+                **({} if kinematic_bound is None else {"kinematic_bound": kinematic_bound}),
             )
+            self._record_kinematic_event(
+                getattr(self, "_tracking_trace_probe_kind", "map_pose_solve"),
+                diagnostics.get("kinematic_consensus"))
             measured_right = None
             if solution is not None and self.stereo is not None:
                 _, measured_right = self._measure_stereo_pixels(observations)
@@ -2859,18 +2940,23 @@ class SharedSlam:
             context['held_pairs'] = np.array(held, dtype=np.int64, copy=True)
         source_frame = StereoLoopFrame(previous.pixels, previous.points, previous.descriptors, previous.image_size)
         target_frame = StereoLoopFrame(current.pixels, current.points, current.descriptors, current.image_size)
+        kinematic_arguments = self._kinematic_arguments(previous.frame, current.frame)
         if capture_rows:
             verified = self.profile.call(
                 'stereo_pose_arbitration_fit', estimate_stereo_reference,
                 source_frame, target_frame, self.K, min_inliers=minimum,
                 initial_pose=None, matcher=lambda first, second: fit.copy(),
-                capture_rows=True,
+                capture_rows=True, **kinematic_arguments,
             )
         else:
             verified = self.profile.call(
                 'stereo_pose_arbitration_fit', estimate_stereo_reference,
                 source_frame, target_frame, self.K, min_inliers=minimum,
-                initial_pose=None, matcher=lambda first, second: fit.copy())
+                initial_pose=None, matcher=lambda first, second: fit.copy(),
+                **kinematic_arguments)
+        if isinstance(verified, dict):
+            self._record_kinematic_event('arbitration_independent_fit',
+                                         verified.get('kinematic_consensus'))
         if verified is None or not verified['reverse_checked']:
             report['reason'] = 'independent_training_failed'
             return None, report
@@ -2979,7 +3065,10 @@ class SharedSlam:
             independent_fit_source_ids=context['fit'][:, 0],
             independent_fit_target_ids=context['fit'][:, 1],
             map_fit_target_ids=list(context['map_fit_targets']),
-            map_fit_landmark_ids=list(context['map_fit_landmarks']))
+            map_fit_landmark_ids=list(context['map_fit_landmarks']),
+            **({} if getattr(self.config, "stereo_arbitration_paired_z", None) is None else {
+                'paired_z': getattr(self.config, "stereo_arbitration_paired_z", None),
+                'paired_diagnostics': True}))
         physical_identity = (
             "strict_full_alias_edges_v1"
             if getattr(self.config, "stereo_physical_match_pool", False)
@@ -3585,12 +3674,18 @@ class SharedSlam:
         target_frame = StereoLoopFrame(target.pixels, target_points,
                                        target.descriptors, target.image_size)
         try:
+            kinematic_arguments = self._kinematic_arguments(previous_index, index)
             verified = self.profile.call(
                 ('stereo_pose_raw_supported_retry_fit' if physical_canonical
                  else 'stereo_pose_full_supported_fallback_fit'), estimate_stereo_reference,
                 source_frame, target_frame, self.K,
                 min_inliers=self.config.min_inliers, initial_pose=None,
-                matcher=lambda first, second: pairs.copy())
+                matcher=lambda first, second: pairs.copy(),
+                **kinematic_arguments)
+            if isinstance(verified, dict):
+                self._record_kinematic_event(
+                    'raw_supported_retry_fit' if physical_canonical else 'full_supported_fallback_fit',
+                    verified.get('kinematic_consensus'))
         except (cv.error, np.linalg.LinAlgError, TypeError, ValueError, IndexError):
             return None, {**report, 'eligible': False,
                           'reason': 'full_supported_reference_fit_error'}
@@ -5824,6 +5919,8 @@ class SharedSlam:
         # commit before tracking reads any geometry for the next frame.
         self._drain_bundle()
         self._process_frame_token = int(index)
+        self._kinematic_events = []
+        self._kinematic_frame_reference = None
         self._descriptor_association_retry_snapshot = None
         self.loop_worker.poll(self.map)
         source_history_capture = (
@@ -6092,8 +6189,12 @@ class SharedSlam:
                         min_inliers=self.config.min_inliers,
                         initial_pose=prior,
                         matcher=reference_matcher,
+                        **self._kinematic_arguments(previous_index, index),
                         **retry_arguments,
                     ))
+                    if arbitration is None and isinstance(verified, dict):
+                        self._record_kinematic_event(
+                            'stereo_reference', verified.get('kinematic_consensus'))
                     if (verified is None and arbitration is None
                             and self.config.stereo_raw_reference_retry):
                         raw_reference_retry_attempted = True
@@ -7117,6 +7218,9 @@ class SharedSlam:
         if getattr(self.config, 'stereo_map_depth_policy', 'inherit') == 'verified':
             info['stereo_map_depth_source'] = 'verified_right_image_correspondence'
             info['stereo_map_depth_verification'] = dict(self.stereo_map_depth_verification)
+        if getattr(self.config, "stereo_kinematic_consensus", False):
+            info['kinematic_consensus'] = list(self._kinematic_events)
+            info['kinematic_latch'] = self._update_kinematic_latch(index, status)
         if trace_capture:
             try:
                 ledger = self._tracking_trace_reference_context(index, arbitration_report, info)

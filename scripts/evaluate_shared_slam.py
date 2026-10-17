@@ -85,6 +85,8 @@ def _mapping_config_from_args(args):
         loop_mode=args.loop_mode, stereo_depth_policy=args.stereo_depth_policy,
         stereo_pose_arbitration=args.stereo_pose_arbitration,
         stereo_verified_reference_retry=getattr(args, "stereo_verified_reference_retry", False),
+        stereo_kinematic_consensus=getattr(args, "stereo_kinematic_consensus", False),
+        stereo_arbitration_paired_z=getattr(args, "stereo_arbitration_paired_z", None),
         stereo_descriptor_association_retry=getattr(
             args, 'stereo_descriptor_association_retry', False),
         stereo_physical_match_pool=args.stereo_physical_match_pool,
@@ -142,6 +144,11 @@ def main():
                         help='Map geometry source only; verified uses full-range right-image correspondences')
     parser.add_argument('--stereo-map-frontend-seed-fallback', action='store_true',
                         help='Use valid current-frame frontend XYZ as a left-only seed when verified map stereo abstains')
+    parser.add_argument('--stereo-kinematic-consensus', action='store_true',
+                        help='Opt-in: when a stereo/map PnP consensus departs >0.5 m from constant motion, '
+                             'try one prior-free consensus on the remaining rows (dynamic-object lock check)')
+    parser.add_argument('--stereo-arbitration-paired-z', type=float,
+                        help='Opt-in: require a paired z-test improvement on reserved rows before replacing the map pose')
     parser.add_argument('--stereo-verified-reference-retry', action='store_true',
                         help='Retry only unverified one-way full-pool proposals with independently reverse-verified appearance geometry')
     parser.add_argument('--stereo-pose-arbitration', action='store_true',
@@ -216,6 +223,10 @@ def main():
         parser.error(str(error))
     if args.stereo_verified_reference_retry and not args.stereo:
         parser.error('--stereo-verified-reference-retry requires --stereo')
+    if args.stereo_kinematic_consensus and not args.stereo:
+        parser.error('--stereo-kinematic-consensus requires --stereo')
+    if args.stereo_arbitration_paired_z is not None and not args.stereo_pose_arbitration:
+        parser.error('--stereo-arbitration-paired-z requires --stereo-pose-arbitration')
     if not args.stereo and args.stereo_depth_policy != 'supported':
         parser.error('--stereo-depth-policy verification requires --stereo')
     if not args.stereo and args.stereo_map_depth_policy != 'inherit':

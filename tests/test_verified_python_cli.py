@@ -23,7 +23,9 @@ def test_application_config_matches_confirmed_original_python_case():
     # and behavior remain the oracle; new switches must select the old path.
     assert actual == {**expected, "bundle_jacobian": "finite_difference",
                       "bundle_selection": "recent", "bundle_max_residual_rows": 6000,
-                      "bundle_execution": "synchronous"}
+                      "bundle_execution": "synchronous",
+                      "stereo_kinematic_consensus": False,
+                      "stereo_arbitration_paired_z": None}
 
 
 @pytest.mark.parametrize('flag,message', [

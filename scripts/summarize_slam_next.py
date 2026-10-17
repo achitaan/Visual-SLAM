@@ -67,6 +67,8 @@ def main():
             vals = [b[key] for b in ba if key in b]
             extra[key] = {'max':max(vals), 'median':float(np.median(vals))} if vals else None
         control = args.campaign/f"control-{case['sequence']}-{case['frames']}-s{case['seed']}"
+        if case.get('repeat') is not None:
+            control = args.campaign/f"control-{case['sequence']}-{case['frames']}-s{case['seed']}-r{case['repeat']}"
         if not control.exists() and args.historical_control_root is not None and evaluation['coverage']=='full':
             archived=args.historical_control_root/f"owned_value_full_candidate_{case['sequence']}_seed{case['seed']}"
             if archived.exists():

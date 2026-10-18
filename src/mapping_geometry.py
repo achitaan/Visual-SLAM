@@ -185,7 +185,8 @@ def initialize_monocular(first, second, matrix, size):
     return pose, points, ids
 
 
-def kinematic_consensus(points, pixels, matrix, size, min_inliers, primary, bound):
+def kinematic_consensus(points, pixels, matrix, size, min_inliers, primary, bound,
+                        minority=False):
     """Return a second, kinematically plausible consensus when the first is not.
 
     ``bound`` is ``(reference_pose, limit_m)`` in the same convention as the
@@ -194,8 +195,15 @@ def kinematic_consensus(points, pixels, matrix, size, min_inliers, primary, boun
     outside the primary consensus. The alternative must pass every original
     acceptance gate, keep the original inlier ratio relative to ALL rows, and
     lie within the bound itself. The reference never enters any fit.
+
+    ``minority=True`` (only reached after the primary is already kinematically
+    implausible) waives the 25% inlier-ratio rules, which assume unstructured
+    outliers, and runs 2000 RANSAC iterations so a static minority can be
+    sampled. Minimum inlier count, spatial coverage, reprojection, cheirality
+    and the kinematic bound itself still apply.
     """
-    reference, limit = bound
+    reference, limit = bound[:2]
+    minority = minority or (len(bound) > 2 and bool(bound[2]))
     reference = np.asarray(reference, float)
     pose, ids, _ = primary
     deviation = float(np.linalg.norm(pose[:3, 3] - reference[:3, 3]))
@@ -213,7 +221,8 @@ def kinematic_consensus(points, pixels, matrix, size, min_inliers, primary, boun
     try:
         alternative = _estimate_pose_hypothesis(
             points[remaining], pixels[remaining], matrix, size, min_inliers,
-            diagnostics=alternative_diagnostics)
+            diagnostics=alternative_diagnostics,
+            **({"min_ratio": 0.0, "iterations": 2000} if minority else {}))
     except cv.error:
         alternative = None
     if alternative is None:
@@ -225,7 +234,7 @@ def kinematic_consensus(points, pixels, matrix, size, min_inliers, primary, boun
     alternative_deviation = float(np.linalg.norm(alternative_pose[:3, 3] - reference[:3, 3]))
     report.update(alternative_inliers=int(len(alternative_ids)),
                   alternative_deviation_m=alternative_deviation)
-    if len(alternative_ids) / len(points) < 0.25:
+    if not minority and len(alternative_ids) / len(points) < 0.25:
         report["reason"] = "alternative_insufficient_inlier_ratio"
         return primary, report
     if alternative_deviation > limit:
@@ -303,7 +312,8 @@ def estimate_pose(
 
 
 def _estimate_pose_hypothesis(
-    points, pixels, matrix, size, min_inliers=15, initial_pose=None, diagnostics=None
+    points, pixels, matrix, size, min_inliers=15, initial_pose=None, diagnostics=None,
+    *, min_ratio=0.25, iterations=200,
 ):
     diagnostics = diagnostics if diagnostics is not None else {}
     if len(points) < min_inliers:
@@ -322,7 +332,7 @@ def _estimate_pose_hypothesis(
         np.asarray(pixels, np.float64),
         matrix,
         None,
-        iterationsCount=200,
+        iterationsCount=iterations,
         reprojectionError=2.0,
         confidence=0.995,
         flags=cv.SOLVEPNP_ITERATIVE if initial_pose is not None else cv.SOLVEPNP_EPNP,
@@ -332,7 +342,7 @@ def _estimate_pose_hypothesis(
         not ok
         or inliers is None
         or len(inliers) < min_inliers
-        or len(inliers) / len(points) < 0.25
+        or len(inliers) / len(points) < min_ratio
     ):
         diagnostics.update(
             candidate_inliers=0 if inliers is None else len(inliers),
@@ -444,7 +454,7 @@ def estimate_stereo_reference(
         result = _stereo_reference_from_pairs(
             source, target, matrix, min_inliers, initial_pose, pairs, capture_rows,
             forward=candidate)
-        reference, limit = kinematic_bound
+        reference, limit = kinematic_bound[:2]
         final_deviation = (None if result is None else float(np.linalg.norm(
             result["measurement"][:3, 3] - np.asarray(reference, float)[:3, 3])))
         if result is not None and result["reverse_checked"] and final_deviation <= limit:

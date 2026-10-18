@@ -336,3 +336,24 @@ def test_persistent_prior_predicts_with_latched_velocity():
     slam._kinematic_frame_reference = None
     slam._motion_prediction()
     assert slam.motion_prediction_source != "kinematic_latch"
+
+
+def test_minority_alternative_found_only_when_ratio_rules_waived():
+    import cv2 as cv
+    rng = np.random.default_rng(21)
+    points, pixels, truth = _scene(rng, static=40, moving=200)
+    cv.setRNGSeed(0)
+    primary = estimate_pose(points, pixels, K, SIZE, 15, initial_pose=_pose(.25))
+    assert abs(primary[0][2, 3] - .25) < .1
+    cv.setRNGSeed(0)
+    kept, strict = kinematic_consensus(points, pixels, K, SIZE, 15, primary, (_pose(2.6), .5))
+    assert kept is primary and not strict["selected"]
+    cv.setRNGSeed(0)
+    chosen, relaxed = kinematic_consensus(points, pixels, K, SIZE, 15, primary, (_pose(2.6), .5, True))
+    assert relaxed["selected"], relaxed
+    assert np.linalg.norm(chosen[0][:3, 3] - truth[:3, 3]) < .1
+
+
+def test_minority_policy_validates_and_defaults_unchanged():
+    MappingConfig(stereo_kinematic_consensus=True, stereo_kinematic_policy="persistent_prior_minority")
+    assert MappingConfig().stereo_kinematic_policy == "alternative"

@@ -293,7 +293,7 @@ class MappingConfig:
             raise ValueError("stereo_physical_match_pool requires stereo_pose_arbitration")
         if self.stereo_arbitration_paired_z is not None and not self.stereo_pose_arbitration:
             raise ValueError("stereo_arbitration_paired_z requires stereo_pose_arbitration")
-        if self.stereo_kinematic_policy not in ("alternative", "persistent_reject", "persistent_prior"):
+        if self.stereo_kinematic_policy not in ("alternative", "persistent_reject", "persistent_prior", "persistent_prior_minority"):
             raise ValueError("stereo_kinematic_policy must be 'alternative' or 'persistent_reject'")
         if self.stereo_kinematic_policy != "alternative" and not self.stereo_kinematic_consensus:
             raise ValueError("stereo_kinematic_policy requires stereo_kinematic_consensus")
@@ -1164,13 +1164,13 @@ class SharedSlam:
 
     def _kinematic_persistent(self):
         return getattr(self.config, "stereo_kinematic_policy", "alternative") in (
-            "persistent_reject", "persistent_prior")
+            "persistent_reject", "persistent_prior", "persistent_prior_minority")
 
     def _latched_prediction(self):
         """persistent_prior: while a plausible velocity is latched, predict
         with it (visibility, flow seeding, PnP seed) instead of the locked
         estimate. Returns None when inactive."""
-        if (getattr(self.config, "stereo_kinematic_policy", "alternative") != "persistent_prior"
+        if (getattr(self.config, "stereo_kinematic_policy", "alternative") not in ("persistent_prior", "persistent_prior_minority")
                 or self._kinematic_latch is None or not self._kinematic_frame_reference):
             return None
         anchor, velocity = self._kinematic_frame_reference
@@ -1246,7 +1246,8 @@ class SharedSlam:
                 if not 0 <= source_index < target:
                     return None
                 predicted = np.linalg.inv(self.map.poses[source_index]) @ predicted
-        return predicted, self._kinematic_limit(target)
+        return (predicted, self._kinematic_limit(target),
+                getattr(self.config, "stereo_kinematic_policy", "alternative") == "persistent_prior_minority")
 
     def _update_kinematic_latch(self, index, status):
         """Latch the plausible increment when the published motion departs from it.
@@ -1279,7 +1280,7 @@ class SharedSlam:
             self._kinematic_events.append({"path": path, **report})
 
     def _motion_prediction(self):
-        if getattr(self.config, "stereo_kinematic_policy", "alternative") == "persistent_prior":
+        if getattr(self.config, "stereo_kinematic_policy", "alternative") in ("persistent_prior", "persistent_prior_minority"):
             if (self._kinematic_frame_reference is None and self._kinematic_latch is not None
                     and not getattr(self, "_kinematic_resolving", False)):
                 self._kinematic_resolving = True

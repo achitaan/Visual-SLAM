@@ -9,6 +9,28 @@ from scipy.sparse import lil_matrix
 from mapping_geometry import project, right_pixel
 from pose_observability import original_image_pose_observability
 
+# Diagnostic only (Priority A falsification): when set, the FIRST committed
+# bundle correction of the process moves the newest non-origin keyframe by this
+# many metres along camera-world x. Never enabled by default or by any
+# estimator option; set only by the evaluator's --diagnostic-* flag.
+DIAGNOSTIC_FIRST_BA_TRANSLATION_PERTURBATION_M = None
+_diagnostic_perturbation_applied = False
+
+
+def _apply_diagnostic_perturbation(poses):
+    global _diagnostic_perturbation_applied
+    eps = DIAGNOSTIC_FIRST_BA_TRANSLATION_PERTURBATION_M
+    if eps is None or _diagnostic_perturbation_applied:
+        return
+    candidates = [ident for ident in poses if ident != 0]
+    if not candidates:
+        return
+    target = max(candidates)
+    pose = np.array(poses[target], float, copy=True)
+    pose[0, 3] += float(eps)
+    poses[target] = pose
+    _diagnostic_perturbation_applied = True
+
 
 def _diagnostic_array(value):
     """Return a deep-owned primitive snapshot without retaining NumPy views."""
@@ -3168,6 +3190,7 @@ def local_bundle_adjustment(
                     "accepted": False, "reason": "validation_exception", "error_type": type(error).__name__
                 }
                 return attach_diagnostic_errors({**report, "reason": "stereo_holdout_validation_rejected"})
+        _apply_diagnostic_perturbation(poses)
         if retained_source_validation_ok:
             try:
                 applied = state.apply_corrections(revision, poses, **correction_arguments)

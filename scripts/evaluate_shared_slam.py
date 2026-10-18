@@ -138,6 +138,8 @@ def main():
     parser.add_argument("--loop-mode", choices=["off", "live", "offline"], default="live")
     parser.add_argument("--feature-cache", type=Path, help="Optional diagnostic cache; excludes timings from official performance claims")
     parser.add_argument('--fast-supported-rows', action='store_true', help='Skip redundant singleton geometry comparisons')
+    parser.add_argument('--diagnostic-first-ba-perturbation-m', type=float,
+                        help='DIAGNOSTIC ONLY: shift the newest keyframe of the first committed bundle correction by this many metres')
     parser.add_argument('--fast-texture-gate', action='store_true',
                         help='Certified double-precision stereo texture gate with exact float32 fallback near threshold')
     parser.add_argument('--prefetch-frontend', action='store_true', help='Prepare one following frame with private OpenCV objects')
@@ -435,6 +437,9 @@ def main():
         vo = None
         right = None
     camera = StereoCamera(vo.stereo, vo.Q, vo.baseline) if args.stereo else None
+    if getattr(args, "diagnostic_first_ba_perturbation_m", None) is not None:
+        import local_bundle as _local_bundle
+        _local_bundle.DIAGNOSTIC_FIRST_BA_TRANSLATION_PERTURBATION_M = args.diagnostic_first_ba_perturbation_m
     performance = PerformanceConfig(retrieval=args.retrieval, matching_backend=args.matching_backend,
                                     cpu_optimizations=not args.no_cpu_optimizations, profile=args.profile is not None,
                                     compact_ownership=getattr(args, "compact_ownership", False),
@@ -637,6 +642,12 @@ def main():
         "ground_truth_used_for_estimation": False,
     }
     report["export_images_requested"] = not args.no_export_images
+    if getattr(args, "diagnostic_first_ba_perturbation_m", None) is not None:
+        import local_bundle as _local_bundle
+        report["diagnostic_first_ba_perturbation"] = {
+            "metres": args.diagnostic_first_ba_perturbation_m,
+            "applied": bool(_local_bundle._diagnostic_perturbation_applied),
+            "purpose": "Priority A falsification only; not an estimator option"}
     report["source_sha256"] = source_hashes
     report["evaluator_sha256"] = hashlib.sha256(evaluator_source).hexdigest()
     report["stage_timings"] = slam.profile.report()

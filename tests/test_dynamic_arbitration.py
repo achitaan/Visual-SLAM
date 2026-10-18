@@ -322,3 +322,17 @@ def test_policy_validation():
     with pytest.raises(ValueError):
         MappingConfig(stereo_kinematic_consensus=True, stereo_kinematic_policy="other")
     MappingConfig(stereo_kinematic_consensus=True, stereo_kinematic_policy="persistent_reject")
+
+
+def test_persistent_prior_predicts_with_latched_velocity():
+    slam = _latch_slam(window=2)
+    slam.config.stereo_kinematic_policy = "persistent_prior"
+    _step(slam, .2)                          # frame 2 departs; latch starts
+    slam._kinematic_frame_reference = None
+    predicted = slam._motion_prediction()
+    assert slam.motion_prediction_source == "kinematic_latch"
+    np.testing.assert_allclose(predicted[:3, 3] - slam.map.poses[-1][:3, 3], [0, 0, 2.6])
+    slam._kinematic_latch = None
+    slam._kinematic_frame_reference = None
+    slam._motion_prediction()
+    assert slam.motion_prediction_source != "kinematic_latch"

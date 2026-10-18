@@ -149,7 +149,7 @@ def main():
     parser.add_argument('--stereo-kinematic-consensus', action='store_true',
                         help='Opt-in: when a stereo/map PnP consensus departs >0.5 m from constant motion, '
                              'try one prior-free consensus on the remaining rows (dynamic-object lock check)')
-    parser.add_argument('--stereo-kinematic-policy', choices=('alternative', 'persistent_reject'),
+    parser.add_argument('--stereo-kinematic-policy', choices=('alternative', 'persistent_reject', 'persistent_prior'),
                         help='persistent_reject: keep the plausible velocity under a 1 g bound and reject '
                              'implausible map poses that have no plausible alternative')
     parser.add_argument('--stereo-arbitration-paired-z', type=float,

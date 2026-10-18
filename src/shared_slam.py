@@ -281,7 +281,7 @@ class MappingConfig:
             raise ValueError("stereo_physical_match_pool requires stereo_pose_arbitration")
         if self.stereo_arbitration_paired_z is not None and not self.stereo_pose_arbitration:
             raise ValueError("stereo_arbitration_paired_z requires stereo_pose_arbitration")
-        if self.stereo_kinematic_policy not in ("alternative", "persistent_reject"):
+        if self.stereo_kinematic_policy not in ("alternative", "persistent_reject", "persistent_prior"):
             raise ValueError("stereo_kinematic_policy must be 'alternative' or 'persistent_reject'")
         if self.stereo_kinematic_policy != "alternative" and not self.stereo_kinematic_consensus:
             raise ValueError("stereo_kinematic_policy requires stereo_kinematic_consensus")
@@ -1147,7 +1147,20 @@ class SharedSlam:
         return ident
 
     def _kinematic_persistent(self):
-        return getattr(self.config, "stereo_kinematic_policy", "alternative") == "persistent_reject"
+        return getattr(self.config, "stereo_kinematic_policy", "alternative") in (
+            "persistent_reject", "persistent_prior")
+
+    def _latched_prediction(self):
+        """persistent_prior: while a plausible velocity is latched, predict
+        with it (visibility, flow seeding, PnP seed) instead of the locked
+        estimate. Returns None when inactive."""
+        if (getattr(self.config, "stereo_kinematic_policy", "alternative") != "persistent_prior"
+                or self._kinematic_latch is None or not self._kinematic_frame_reference):
+            return None
+        anchor, velocity = self._kinematic_frame_reference
+        with self.map.lock:
+            return self.map.poses[anchor] @ np.linalg.matrix_power(
+                velocity, len(self.map.poses) - anchor)
 
     def _kinematic_limit(self, target):
         """0.5 m existing consistency tolerance; the persistent policy widens it
@@ -1250,6 +1263,18 @@ class SharedSlam:
             self._kinematic_events.append({"path": path, **report})
 
     def _motion_prediction(self):
+        if getattr(self.config, "stereo_kinematic_policy", "alternative") == "persistent_prior":
+            if (self._kinematic_frame_reference is None and self._kinematic_latch is not None
+                    and not getattr(self, "_kinematic_resolving", False)):
+                self._kinematic_resolving = True
+                try:
+                    self._kinematic_bound()  # resolve this frame's reference once
+                finally:
+                    self._kinematic_resolving = False
+            latched = self._latched_prediction()
+            if latched is not None:
+                self.motion_prediction_source = "kinematic_latch"
+                return latched
         predicted = self.map.poses[-1].copy()
         self.motion_prediction_source = "held_pose"
         # A held output is not a zero-velocity measurement. Keep a short-lived
@@ -1907,7 +1932,8 @@ class SharedSlam:
                         self.stereo.disparity_offset,
                     )
                 diagnostics.update(stereo_diagnostics)
-            if (solution is not None and kinematic is not None and self._kinematic_persistent()
+            if (solution is not None and kinematic is not None
+                    and getattr(self.config, "stereo_kinematic_policy", "alternative") == "persistent_reject"
                     and kinematic["triggered"] and not kinematic["selected"]):
                 # A map pose that implies a physically impossible velocity
                 # change is rejected; prior-free stereo reference paths remain.

@@ -234,6 +234,9 @@ def main():
         parser.error('--stereo-verified-reference-retry requires --stereo')
     if args.stereo_kinematic_consensus and not args.stereo:
         parser.error('--stereo-kinematic-consensus requires --stereo')
+    if (getattr(args, 'diagnostic_first_ba_perturbation_m', None) is not None
+            and getattr(args, 'bundle_execution', 'synchronous') != 'synchronous'):
+        parser.error('--diagnostic-first-ba-perturbation-m requires synchronous bundle execution')
     if args.stereo_arbitration_paired_z is not None and not args.stereo_pose_arbitration:
         parser.error('--stereo-arbitration-paired-z requires --stereo-pose-arbitration')
     if not args.stereo and args.stereo_depth_policy != 'supported':

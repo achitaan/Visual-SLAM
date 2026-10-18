@@ -42,7 +42,7 @@ def rows(root, poses, frames, sift, matcher):
         rel = np.linalg.inv(poses[i - 1]) @ poses[i]
         for qq, tt in zip(q, t):
             out.append((i, p0[qq, 0], p0[qq, 1], p0[qq, 0] - xr[qq], p1[tt, 0], p1[tt, 1], *rel[:3, :4].ravel()))
-    return np.array(out), fx, cx, cy, baseline
+    return np.array(out, float).reshape(-1, 18), fx, cx, cy, baseline
 
 
 def residuals(data, delta, fx, cx, cy, baseline):
@@ -77,6 +77,10 @@ def main():
         data, fx, cx, cy, b = rows(root, poses, list(frames), sift, matcher)
         inlier = residuals(data, 0., fx, cx, cy, b)[0] < 3
         data = data[inlier]
+        if len(data) < 50:
+            report[seq] = {'rows': int(len(data)), 'best_delta_px': None, 'reason': 'insufficient_data'}
+            print(seq, report[seq], flush=True)
+            continue
         grid = np.round(np.arange(-1., 1.0001, .02), 3)
         cost = [float(np.mean(np.minimum(residuals(data, g, fx, cx, cy, b)[0], 3.) ** 2)) for g in grid]
         best = float(grid[int(np.argmin(cost))])

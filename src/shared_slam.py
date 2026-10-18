@@ -1936,7 +1936,10 @@ class SharedSlam:
                 diagnostics.update(stereo_diagnostics)
             if (solution is not None and kinematic is not None
                     and getattr(self.config, "stereo_kinematic_policy", "alternative") == "persistent_reject"
-                    and kinematic["triggered"] and not kinematic["selected"]):
+                    and not kinematic["selected"]
+                    and float(np.linalg.norm(solution[0][:3, 3] - kinematic_bound[0][:3, 3]))
+                    > kinematic_bound[1]):
+                # Judge the refined pose that would actually be accepted.
                 # A map pose that implies a physically impossible velocity
                 # change is rejected; prior-free stereo reference paths remain.
                 solution = None

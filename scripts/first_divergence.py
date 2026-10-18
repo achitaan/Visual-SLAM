@@ -38,7 +38,9 @@ def main(a, b):
     A = json.loads((Path(a) / 'run.json').read_text())
     B = json.loads((Path(b) / 'run.json').read_text())
     pa = np.loadtxt(Path(a) / 'online-poses.txt'); pb = np.loadtxt(Path(b) / 'online-poses.txt')
-    n = min(len(pa), len(pb))
+    if len(pa) != len(pb) or len(A['tracking']) != len(B['tracking']):
+        raise SystemExit(f'Unequal run lengths ({len(pa)} vs {len(pb)} poses); compare equal coverage only')
+    n = len(pa)
     pose_diff = np.abs(pa[:n] - pb[:n]).max(axis=1)
     first_pose = int(np.argmax(pose_diff > 0)) if (pose_diff > 0).any() else None
     first_discrete = None

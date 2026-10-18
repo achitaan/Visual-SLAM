@@ -18,18 +18,24 @@ _diagnostic_perturbation_applied = False
 
 
 def _apply_diagnostic_perturbation(poses):
-    global _diagnostic_perturbation_applied
+    """Return an undo callback; the one-shot is consumed only via ``commit``."""
     eps = DIAGNOSTIC_FIRST_BA_TRANSLATION_PERTURBATION_M
     if eps is None or _diagnostic_perturbation_applied:
-        return
+        return None
     candidates = [ident for ident in poses if ident != 0]
     if not candidates:
-        return
+        return None
     target = max(candidates)
     pose = np.array(poses[target], float, copy=True)
     pose[0, 3] += float(eps)
     poses[target] = pose
-    _diagnostic_perturbation_applied = True
+    return target
+
+
+def _commit_diagnostic_perturbation(target, applied):
+    global _diagnostic_perturbation_applied
+    if target is not None and applied:
+        _diagnostic_perturbation_applied = True
 
 
 def _diagnostic_array(value):
@@ -3190,7 +3196,7 @@ def local_bundle_adjustment(
                     "accepted": False, "reason": "validation_exception", "error_type": type(error).__name__
                 }
                 return attach_diagnostic_errors({**report, "reason": "stereo_holdout_validation_rejected"})
-        _apply_diagnostic_perturbation(poses)
+        perturbed = _apply_diagnostic_perturbation(poses)
         if retained_source_validation_ok:
             try:
                 applied = state.apply_corrections(revision, poses, **correction_arguments)
@@ -3199,6 +3205,7 @@ def local_bundle_adjustment(
                 applied = False
         else:
             applied = state.apply_corrections(revision, poses, **correction_arguments)
+        _commit_diagnostic_perturbation(perturbed, applied)
         if not applied:
             if training_bundle_summary is not None and owned_training_rows is not None:
                 training_bundle_summary.update(status="rejected", reason="atomic_apply_rejected")

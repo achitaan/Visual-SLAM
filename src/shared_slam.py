@@ -154,6 +154,9 @@ class StereoCamera:
             raise ValueError("Invalid stereo geometry")
 
 
+LOSS_BRIDGE_MAX_FRAMES = 30  # ~3 s of dead reckoning at 10 Hz
+
+
 @dataclass(frozen=True)
 class MappingConfig:
     """One configuration per sensor mode; max_landmarks bounds active tracking."""
@@ -192,6 +195,7 @@ class MappingConfig:
     stereo_verified_reference_retry: bool = False
     stereo_kinematic_consensus: bool = False
     stereo_kinematic_policy: str = "alternative"
+    stereo_loss_bridge: bool = False
     stereo_arbitration_paired_z: float | None = None
 
     def __post_init__(self):
@@ -317,6 +321,7 @@ class SharedSlam:
         self._kinematic_events = []
         self._kinematic_frame_reference = None
         self._kinematic_latch = None
+        self._loss_bridge = None
         self._descriptor_association_retry_snapshot = None
         self._active_frontend_seed_payload = None
         self.K = np.asarray(matrix, float).copy()
@@ -1161,6 +1166,69 @@ class SharedSlam:
         self.last_keyframe = ident
         self.map.revision += 1
         return ident
+
+    def _loss_bridge_recover(self, index, pixels, desc, points, size):
+        """Opt-in recovery after every existing tracking/relocalization path failed.
+
+        Dead-reckons the lost frame from the last accepted frame with the last
+        verified (or consecutive accepted) one-frame increment, and attempts a
+        reverse-verified stereo PnP from the most recent frame's own stereo
+        (accepted or bridged) to the current frame. The kinematic minority
+        bound (limit widened by 1 g per elapsed frame) protects the measurement
+        against a co-moving majority. Returns ``(pose|None, report, dead_reckoned|None)``.
+        The bridge is bounded to ``LOSS_BRIDGE_MAX_FRAMES`` consecutive lost frames.
+        """
+        report = {'attempted': True}
+        bridge = self._loss_bridge
+        if bridge is not None and bridge['index'] != index - 1:
+            bridge = None
+        if bridge is None:
+            with self.map.lock:
+                count = len(self.map.poses)
+                if count != index or count < 2:
+                    return None, {**report, 'reason': 'frame_index_mismatch'}, None
+                anchor = count - 1
+                if self.map.statuses[anchor] not in ("tracking", "relocalized"):
+                    return None, {**report, 'reason': 'no_recent_accepted_frame'}, None
+                increment = None
+                if (self.verified_stereo_motion is not None
+                        and index - self.verified_stereo_motion[1] <= self.config.bundle_window):
+                    increment = np.array(self.verified_stereo_motion[0], float)
+                elif self.map.statuses[anchor - 1] in ("tracking", "relocalized"):
+                    increment = np.linalg.inv(self.map.poses[anchor - 1]) @ self.map.poses[anchor]
+                source_pose = self.map.poses[anchor].copy()
+            geometry = self.previous_stereo_geometry
+            if increment is None or geometry is None or geometry[1] != anchor:
+                return None, {**report, 'reason': 'no_velocity_or_source_stereo'}, None
+            bridge = {'frame': geometry[0], 'index': anchor, 'pose': source_pose,
+                      'velocity': increment, 'lost': 0}
+        lost = bridge['lost'] + 1
+        limit = 0.5 + 9.81 * 0.1**2 * (lost - 1)
+        velocity = bridge['velocity']
+        query = StereoLoopFrame(pixels, points, desc, size)
+        try:
+            verified = estimate_stereo_reference(
+                bridge['frame'], query, self.K, min_inliers=self.config.min_inliers,
+                initial_pose=velocity, kinematic_bound=(velocity, limit, True))
+        except (cv.error, np.linalg.LinAlgError, ValueError, IndexError):
+            verified = None
+        report.update(source_frame=int(bridge['index']), lost_frames=lost, limit_m=limit,
+                      matches=0, inliers=0)
+        if isinstance(verified, dict):
+            deviation = float(np.linalg.norm(verified['measurement'][:3, 3] - velocity[:3, 3]))
+            report.update(matches=int(verified['matches']), inliers=int(verified['inliers']),
+                          reverse_checked=bool(verified['reverse_checked']), deviation_m=deviation)
+            if verified['reverse_checked'] and deviation <= limit:
+                self._loss_bridge = None
+                return bridge['pose'] @ verified['measurement'], {**report, 'reason': 'recovered'}, None
+        if lost > LOSS_BRIDGE_MAX_FRAMES:
+            self._loss_bridge = None
+            return None, {**report, 'reason': 'bridge_expired'}, None
+        dead_reckoned = bridge['pose'] @ velocity
+        self._loss_bridge = {'frame': StereoLoopFrame(pixels.copy(), points.copy(), desc.copy(), size),
+                             'index': int(index), 'pose': dead_reckoned, 'velocity': velocity,
+                             'lost': lost}
+        return None, {**report, 'reason': 'not_recovered_dead_reckoned'}, dead_reckoned.copy()
 
     def _kinematic_persistent(self):
         return getattr(self.config, "stereo_kinematic_policy", "alternative") in (
@@ -6900,6 +6968,19 @@ class SharedSlam:
                     stereo_reference = (
                         stats.get("pose_source") == "keyframe_stereo_reference"
                     )
+            if result is None and getattr(self.config, "stereo_loss_bridge", False):
+                bridged, bridge_report, dead_reckoned = self._loss_bridge_recover(
+                    index, pixels, desc, points, size)
+                info['stereo_loss_bridge'] = bridge_report
+                if bridged is not None:
+                    result = (bridged, {})
+                    recovered = True
+                    stereo_reference = True
+                    self.accepted_tracks = []
+                    info.update(pose_source="stereo_loss_bridge", num_inliers=bridge_report['inliers'],
+                                num_matches=bridge_report['matches'])
+                elif dead_reckoned is not None:
+                    pose = dead_reckoned
             if result is not None:
                 pose, associations = result
                 inlier_features = set(associations) or set(
@@ -7320,6 +7401,7 @@ class SharedSlam:
                     self._arbitration_context, self.map.poses[-1], arbitration_measurement)
             info['stereo_pose_arbitration_after_bundle'] = after_bundle['map']
         if info["tracking_ok"] and self.stereo is not None:
+            self._loss_bridge = None
             self.previous_stereo_geometry = (
                 StereoLoopFrame(pixels.copy(), points.copy(), desc.copy(), size),
                 index,

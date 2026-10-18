@@ -405,3 +405,57 @@ def test_refine_stereo_map_pose_min_ratio_waiver():
     strict, _ = refine_stereo_map_pose(solution, points, pixels, right, K, .537, SIZE, 15)
     relaxed, _ = refine_stereo_map_pose(solution, points, pixels, right, K, .537, SIZE, 15, min_ratio=0.)
     assert strict is None and relaxed is not None and len(relaxed[1]) == 30
+
+
+def _bridge_slam(min_inliers=15):
+    import threading
+    from types import SimpleNamespace
+    from shared_slam import SharedSlam
+    slam = SharedSlam.__new__(SharedSlam)
+    slam.config = SimpleNamespace(stereo_loss_bridge=True, bundle_window=5, min_inliers=min_inliers)
+    slam.K = K
+    slam.stereo = object()
+    slam.map = SimpleNamespace(lock=threading.RLock(), poses=[np.eye(4), _pose(2.6)],
+                               statuses=["tracking", "tracking"])
+    slam.verified_stereo_motion = (_pose(2.6), 1)
+    slam._loss_bridge = None
+    return slam
+
+
+def test_loss_bridge_recovers_static_motion_despite_comoving_majority():
+    from loop_geometry import StereoLoopFrame
+    import cv2 as cv
+    source, target, pairs, truth = _stereo_scene(41, static=60, moving=200)
+    slam = _bridge_slam()
+    slam.previous_stereo_geometry = (StereoLoopFrame(source.pixels, source.points, np.eye(len(pairs), dtype=np.float32), SIZE), 1)
+    cv.setRNGSeed(0)
+    pose, report, dead = slam._loss_bridge_recover(2, target.pixels, np.eye(len(pairs), dtype=np.float32), target.points, SIZE)
+    assert report['reason'] == 'recovered', report
+    np.testing.assert_allclose(pose[:3, 3], [0, 0, 5.2], atol=.2)
+    assert dead is None and slam._loss_bridge is None
+
+
+def test_loss_bridge_dead_reckons_and_expires():
+    from loop_geometry import StereoLoopFrame
+    import shared_slam
+    rng = np.random.default_rng(42)
+    slam = _bridge_slam()
+    junk = lambda n: (rng.uniform(0, 1000, (n, 2)), np.full((n, 3), np.nan), rng.normal(size=(n, 128)).astype(np.float32))
+    p, pts, d = junk(40)
+    slam.previous_stereo_geometry = (StereoLoopFrame(p, pts, d, SIZE), 1)
+    index = 2
+    for lost in range(1, shared_slam.LOSS_BRIDGE_MAX_FRAMES + 2):
+        p, pts, d = junk(40)
+        pose, report, dead = slam._loss_bridge_recover(index, p, d, pts, SIZE)
+        assert pose is None
+        if lost <= shared_slam.LOSS_BRIDGE_MAX_FRAMES:
+            assert report['reason'] == 'not_recovered_dead_reckoned'
+            np.testing.assert_allclose(dead[:3, 3], [0, 0, 2.6 * (lost + 1)])
+            slam.map.poses.append(dead); slam.map.statuses.append("lost")
+        else:
+            assert report['reason'] == 'bridge_expired' and dead is None and slam._loss_bridge is None
+        index += 1
+
+
+def test_loss_bridge_default_off():
+    assert MappingConfig().stereo_loss_bridge is False

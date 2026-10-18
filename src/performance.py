@@ -18,6 +18,7 @@ class PerformanceConfig:
     profile: bool = False
     compact_ownership: bool = False
     fast_supported_rows: bool = False
+    fast_texture_gate: bool = False
 
     def __post_init__(self):
         if self.retrieval not in ("current", "indexed", "exhaustive"):

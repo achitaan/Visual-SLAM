@@ -138,6 +138,8 @@ def main():
     parser.add_argument("--loop-mode", choices=["off", "live", "offline"], default="live")
     parser.add_argument("--feature-cache", type=Path, help="Optional diagnostic cache; excludes timings from official performance claims")
     parser.add_argument('--fast-supported-rows', action='store_true', help='Skip redundant singleton geometry comparisons')
+    parser.add_argument('--fast-texture-gate', action='store_true',
+                        help='Certified double-precision stereo texture gate with exact float32 fallback near threshold')
     parser.add_argument('--prefetch-frontend', action='store_true', help='Prepare one following frame with private OpenCV objects')
     parser.add_argument('--compact-ownership', action='store_true', help='Use equivalent scalar ownership claims')
     parser.add_argument('--matching-backend', choices=['cpu', 'cuda', 'auto'], default='cpu')
@@ -436,7 +438,9 @@ def main():
     performance = PerformanceConfig(retrieval=args.retrieval, matching_backend=args.matching_backend,
                                     cpu_optimizations=not args.no_cpu_optimizations, profile=args.profile is not None,
                                     compact_ownership=getattr(args, "compact_ownership", False),
-                                    fast_supported_rows=getattr(args, "fast_supported_rows", False))
+                                    fast_supported_rows=getattr(args, "fast_supported_rows", False),
+                                    **({"fast_texture_gate": True}
+                                       if getattr(args, "fast_texture_gate", False) else {}))
     bundle_diagnostic_writer = None
     if args.bundle_diagnostics_dir is not None:
         from bundle_diagnostics import BundleDiagnosticsWriter

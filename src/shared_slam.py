@@ -402,7 +402,9 @@ class SharedSlam:
         if self.stereo is not None:
             identity.update(np.float64(self.stereo.baseline).tobytes())
         self.stereo_calibration_identity = identity.hexdigest()
-        self.stereo_search_config = StereoSearchConfig()
+        self.stereo_search_config = StereoSearchConfig(
+            **({"certified_texture_gate": True}
+               if getattr(self.performance, "fast_texture_gate", False) else {}))
         self.current_left_gray = self.current_right_gray = None
         self.stereo_depth_verification = {}
         self.stereo_map_depth_verification = {}

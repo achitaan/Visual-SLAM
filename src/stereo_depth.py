@@ -14,6 +14,11 @@ class StereoSearchConfig:
     uniqueness_ratio: float = 0.7
     round_trip_px: float = 0.5
     minimum_texture_std: float = 2.0
+    # Performance-only: decide the texture gate from a double-precision
+    # standard deviation unless it lies within TEXTURE_CERTIFICATE_MARGIN of
+    # the threshold; then the original float32 np.std decides. Decisions are
+    # identical whenever the two computations differ by less than the margin.
+    certified_texture_gate: bool = False
 
     def __post_init__(self):
         if (not isinstance(self.patch_size, (int, np.integer)) or not isinstance(self.max_disparity, (int, np.integer))
@@ -25,6 +30,18 @@ class StereoSearchConfig:
             raise ValueError('Invalid stereo verification tolerances')
 
 
+TEXTURE_CERTIFICATE_MARGIN = 0.01
+
+
+def _low_texture(patch, config):
+    threshold = config.minimum_texture_std
+    if config.certified_texture_gate:
+        deviation = float(cv.meanStdDev(patch)[1][0, 0])
+        if abs(deviation - threshold) > TEXTURE_CERTIFICATE_MARGIN:
+            return deviation < threshold
+    return float(np.std(patch)) < threshold
+
+
 def _search(source, target, pixel, direction, config, disparity_bounds):
     radius = config.patch_size // 2
     height, width = source.shape
@@ -32,7 +49,7 @@ def _search(source, target, pixel, direction, config, disparity_bounds):
     if not (radius <= x <= width-1-radius and radius <= y <= height-1-radius):
         return None, 'patch_bounds'
     patch = cv.getRectSubPix(source, (config.patch_size, config.patch_size), (x, y))
-    if float(np.std(patch)) < config.minimum_texture_std:
+    if _low_texture(patch, config):
         return None, 'low_texture'
     strip_width = config.patch_size + config.max_disparity
     strip_center = x + direction * config.max_disparity / 2
@@ -72,7 +89,7 @@ def _search(source, target, pixel, direction, config, disparity_bounds):
     if not (radius <= result <= width-1-radius and disparity_bounds[0] < direction*(result-x) < disparity_bounds[1]):
         return None, 'refined_bounds'
     actual = cv.getRectSubPix(target, (config.patch_size, config.patch_size), (result, y))
-    if float(np.std(actual)) < config.minimum_texture_std:
+    if _low_texture(actual, config):
         return None, 'low_target_texture'
     correlation = float(cv.matchTemplate(actual, patch, cv.TM_CCOEFF_NORMED)[0, 0])
     if not np.isfinite(correlation) or correlation < config.minimum_correlation:

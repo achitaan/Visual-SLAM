@@ -104,6 +104,7 @@ def _mapping_config_from_args(args):
         stereo_map_frontend_seed_fallback=getattr(
             args, 'stereo_map_frontend_seed_fallback', False),
         bundle_solver_accuracy=args.bundle_solver_accuracy,
+        bundle_linear_solver=getattr(args, 'bundle_linear_solver', 'lsmr'),
         bundle_landmark_policy=getattr(args, 'bundle_landmark_policy', 'bounded_fixed'),
         bundle_jacobian=getattr(args, 'bundle_jacobian', 'finite_difference'),
         bundle_selection=getattr(args, 'bundle_selection', 'recent'),
@@ -131,7 +132,7 @@ def main():
     parser.add_argument("--stereo", action="store_true")
     parser.add_argument("--max-frames", type=int)
     parser.add_argument("--features", type=int, default=1500,
-                        help="Requested SIFT feature budget (1â€“10000; default 1500)")
+                        help="Requested SIFT feature budget (1Ã¢â‚¬â€œ10000; default 1500)")
     parser.add_argument("--max-wall-seconds", type=float)
     parser.add_argument("--stop-file", type=Path)
     parser.add_argument("--disable-bundle", action="store_true")
@@ -186,6 +187,8 @@ def main():
     parser.add_argument('--bundle-landmark-policy', choices=['bounded_fixed', 'joint_tracks'],
                         default='bounded_fixed',
                         help='Experimental joint tracks optimize capped-out landmark XYZ using their existing image observations')
+    parser.add_argument('--bundle-linear-solver', choices=['lsmr', 'schur'], default='lsmr',
+                        help='Experimental damped point-block inner solve; precise image-only bundle required')
     parser.add_argument('--bundle-jacobian', choices=['finite_difference', 'analytic'], default='finite_difference')
     parser.add_argument('--bundle-selection', choices=['recent', 'recent_budgeted', 'connected'], default='recent')
     parser.add_argument('--bundle-max-residual-rows', type=int, default=6000)
@@ -318,7 +321,7 @@ def main():
     if args.max_frames is not None and args.max_frames < 2:
         parser.error("--max-frames must be at least 2")
     if args.remote and not re.fullmatch(r"(0[0-9]|1[0-9]|2[01])", args.sequence):
-        parser.error("KITTI sequence must be 00â€“21")
+        parser.error("KITTI sequence must be 00Ã¢â‚¬â€œ21")
     if args.remote and args.dataset != "kitti":
         parser.error("--remote supports KITTI only")
     if args.dataset == 'euroc' and not args.stereo:
@@ -634,6 +637,7 @@ def main():
         "configuration": slam.config.__dict__,
         "features": getattr(slam.config, "features", 1500),
         "bundle_solver_accuracy": getattr(slam.config, "bundle_solver_accuracy", "default"),
+        "bundle_linear_solver": getattr(slam.config, "bundle_linear_solver", "lsmr"),
         "stereo_owned_image_bundle": bool(getattr(slam.config, "stereo_owned_image_bundle", False)),
         "stereo_source_history_bundle": bool(getattr(slam.config, "stereo_source_history_bundle", False)),
         "stereo_retained_source_observations": bool(getattr(slam.config, "stereo_retained_source_observations", False)),

@@ -226,7 +226,19 @@ def local_bundle_adjustment(
     profile_solver=False,
     selection_policy="recent",
     max_residual_rows=6000,
+    linear_solver="lsmr",
 ):
+    if linear_solver not in ("lsmr", "schur"):
+        raise ValueError("linear_solver must be 'lsmr' or 'schur'")
+    if linear_solver == "schur" and (
+            not state.metric or training_factor_provider is not None
+            or source_history_provider is not None or retain_source_observations
+            or retained_source_calibration_identity is not None
+            or retained_source_exclusions is not None or gauge_mode != "veto"
+            or landmark_policy != "bounded_fixed" or selection_policy != "recent"
+            or jacobian_mode != "finite_difference" or solver_accuracy != "precise"):
+        raise ValueError("Schur requires original precise metric image-only finite-difference bundle")
+    linear_report = None
     if selection_policy not in ("recent", "recent_budgeted", "connected"):
         raise ValueError("Invalid selection_policy")
     selection_report = None
@@ -277,6 +289,7 @@ def local_bundle_adjustment(
                 "not_run" if effective == "not_run" else jacobian_effective
             ),
             "solver_jacobian_fallback_reason": jacobian_fallback_reason,
+            **({"linear_solver": linear_report} if linear_report is not None else {}),
             **({"selection": selection_report} if selection_report is not None else {}),
         }
 
@@ -2536,7 +2549,14 @@ def local_bundle_adjustment(
                         solver_call_profile["jacobian_elapsed_s"] += time.perf_counter() - started
 
                 solver_options["jac"] = timed_jacobian
-    result = least_squares(solver_residual, initial, **solver_options)
+    if linear_solver == "schur":
+        from bundle_schur import schur_least_squares
+        linear_report = {}
+        result = schur_least_squares(
+            solver_residual, initial, camera_columns=point_offset,
+            point_limit=point_limit, report=linear_report, **solver_options)
+    else:
+        result = least_squares(solver_residual, initial, **solver_options)
     if gauge_certificate is not None:
         from bundle_gauge import canonicalize_two_bridge_candidate
         raw_solver_vector = np.asarray(result.x, dtype=float).copy()

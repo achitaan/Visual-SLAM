@@ -76,14 +76,17 @@ def _clone(function,replacements):
     return result
 
 
-def _specialized_solver():
+def _specialized_solver(linear_step=None):
     if scipy.__version__!='1.18.1' or not EXPECTED_KERNEL_HASHES:
         return original_least_squares
     for name,digest in EXPECTED_KERNEL_HASHES.items():
         module=importlib.import_module(name)
         if hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest()!=digest:
             return original_least_squares
-    no_bounds=_clone(_trf.trf_no_bounds,{'right_multiplied_operator':scaled_sparse_operator})
+    replacements = {'right_multiplied_operator':scaled_sparse_operator}
+    if linear_step is not None:
+        replacements['lsmr'] = linear_step
+    no_bounds=_clone(_trf.trf_no_bounds,replacements)
     trf=_clone(_trf.trf,{'trf_no_bounds':no_bounds})
     least=_clone(inspect.unwrap(original_least_squares),{'trf':trf})
     # Preserve SciPy's worker-map lifetime wrapper as well as its solver code.

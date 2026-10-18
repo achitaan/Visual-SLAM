@@ -98,7 +98,7 @@ class BundleCandidate:
 
 def _options(options: dict) -> tuple:
     allowed = {"window", "max_landmarks", "optimized", "solver_accuracy",
-               "selection_policy", "jacobian_mode", "profile_solver", "max_residual_rows"}
+               "selection_policy", "jacobian_mode", "profile_solver", "max_residual_rows", "linear_solver"}
     defaults = {"gauge_mode": "veto", "landmark_policy": "bounded_fixed",
                 "retain_source_observations": False}
     result = {}

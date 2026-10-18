@@ -181,6 +181,7 @@ class MappingConfig:
     stereo_two_view_solver: str = "sparse_lsmr"
     stereo_physical_match_pool: bool = False
     bundle_solver_accuracy: str = "default"
+    bundle_linear_solver: str = "lsmr"
     bundle_landmark_policy: str = "bounded_fixed"
     bundle_jacobian: str = "finite_difference"
     bundle_selection: str = "recent"
@@ -201,6 +202,17 @@ class MappingConfig:
                 or not np.isfinite(self.stereo_arbitration_paired_z)
                 or self.stereo_arbitration_paired_z <= 0):
             raise ValueError("stereo_arbitration_paired_z must be a positive finite number")
+        if self.bundle_linear_solver not in ("lsmr", "schur"):
+            raise ValueError("Invalid bundle_linear_solver")
+        if self.bundle_linear_solver == "schur" and (
+                not self.bundle_enabled or self.loop_mode != "off"
+                or self.bundle_solver_accuracy != "precise"
+                or self.bundle_landmark_policy != "bounded_fixed"
+                or self.bundle_jacobian != "finite_difference" or self.bundle_selection != "recent"
+                or self.stereo_owned_image_bundle or self.stereo_source_history_bundle
+                or self.stereo_retained_source_observations
+                or self.stereo_bundle_gauge_mode != "veto"):
+            raise ValueError("Schur requires original precise image bundle with loops off")
         if self.bundle_jacobian not in ("finite_difference", "analytic"):
             raise ValueError("bundle_jacobian must be finite_difference or analytic")
         if self.bundle_selection not in ("recent", "recent_budgeted", "connected"):
@@ -323,6 +335,8 @@ class SharedSlam:
                 "Stereo input must contain calibration and disparity computation only"
             )
         self.config = config or MappingConfig()
+        if stereo is None and self.config.bundle_linear_solver == "schur":
+            raise ValueError("Schur bundle currently requires calibrated stereo")
         if self.config.bundle_execution != "synchronous" and bundle_diagnostic_writer is not None:
             raise ValueError("Snapshot bundle does not support live diagnostic callbacks")
         if stereo is None and self.config.bundle_landmark_policy == "joint_tracks":
@@ -6952,6 +6966,8 @@ class SharedSlam:
                         "optimized": self.performance.cpu_optimizations,
                         "solver_accuracy": self.config.bundle_solver_accuracy,
                     }
+                    if self.config.bundle_linear_solver != "lsmr":
+                        bundle_kwargs["linear_solver"] = self.config.bundle_linear_solver
                     if self.config.bundle_jacobian != "finite_difference":
                         bundle_kwargs["jacobian_mode"] = self.config.bundle_jacobian
                     if self.performance.profile:

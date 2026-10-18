@@ -115,6 +115,7 @@ def _mapping_config_from_args(args):
                          stereo_map_frontend_seed_fallback=getattr(
                              args, 'stereo_map_frontend_seed_fallback', False),
                          bundle_solver_accuracy=args.bundle_solver_accuracy,
+                         bundle_linear_solver=getattr(args, 'bundle_linear_solver', 'lsmr'),
                          bundle_landmark_policy=getattr(args, 'bundle_landmark_policy', 'bounded_fixed'),
                          bundle_jacobian=getattr(args, 'bundle_jacobian', 'finite_difference'),
                          bundle_selection=getattr(args, 'bundle_selection', 'recent'),
@@ -129,7 +130,7 @@ def main() -> None:
     parser.add_argument("--sequence", default="00")
     parser.add_argument("--max-frames", type=int, default=None)
     parser.add_argument("--features", type=int, default=1500,
-                        help="Requested SharedSlam SIFT feature budget (1–10000; default 1500)")
+                        help="Requested SharedSlam SIFT feature budget (1â€“10000; default 1500)")
     parser.add_argument('--loop-mode', choices=['off', 'live', 'offline'], default='live',
                         help='Loop processing policy; the confirmed benchmark profile uses off')
     parser.add_argument("--realtime", action="store_true")
@@ -168,6 +169,8 @@ def main() -> None:
                         help='Retain individually validated old landmark observations after an independently accepted stereo pose fails only spatial coverage')
     parser.add_argument('--bundle-solver-accuracy', choices=['default', 'precise'], default='default',
                         help='Default keeps current policy; precise applies tight LSMR tolerances to all bundle solves')
+    parser.add_argument('--bundle-linear-solver', choices=['lsmr', 'schur'], default='lsmr',
+                        help='Experimental damped point-block inner solve; precise image-only bundle required')
     parser.add_argument('--bundle-jacobian', choices=['finite_difference', 'analytic'], default='finite_difference')
     parser.add_argument('--bundle-selection', choices=['recent', 'recent_budgeted', 'connected'], default='recent')
     parser.add_argument('--bundle-max-residual-rows', type=int, default=6000)
@@ -232,7 +235,8 @@ def main() -> None:
         parser.error('--stereo-mapping-observation-retention requires --slam --stereo and an independent stereo reference path')
     if args.bundle_solver_accuracy != 'default' and not args.slam:
         parser.error('--bundle-solver-accuracy precise requires --slam')
-    if not args.slam and (args.bundle_jacobian != 'finite_difference'
+    if not args.slam and (args.bundle_linear_solver != 'lsmr'
+                         or args.bundle_jacobian != 'finite_difference'
                          or args.bundle_selection != 'recent'
                          or args.bundle_execution != 'synchronous'):
         parser.error('Experimental bundle options require --slam')

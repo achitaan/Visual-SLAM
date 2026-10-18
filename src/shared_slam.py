@@ -1200,16 +1200,25 @@ class SharedSlam:
             geometry = self.previous_stereo_geometry
             if increment is None or geometry is None or geometry[1] != anchor:
                 return None, {**report, 'reason': 'no_velocity_or_source_stereo'}, None
-            bridge = {'frame': geometry[0], 'index': anchor, 'pose': source_pose,
-                      'velocity': increment, 'lost': 0}
+            bridge = {'frame': geometry[0], 'index': anchor, 'velocity': increment, 'lost': 0}
+        # Reload the source pose every attempt so map corrections applied to it
+        # (including recorded lost poses) are respected; never cache world poses.
+        with self.map.lock:
+            if not 0 <= bridge['index'] < len(self.map.poses):
+                self._loss_bridge = None
+                return None, {**report, 'reason': 'bridge_source_missing'}, None
+            source_pose = self.map.poses[bridge['index']].copy()
         lost = bridge['lost'] + 1
         limit = 0.5 + 9.81 * 0.1**2 * (lost - 1)
         velocity = bridge['velocity']
         query = StereoLoopFrame(pixels, points, desc, size)
         try:
+            # Same physical deduplication as the existing stereo recovery paths.
+            source, physical_query, matcher = self._physical_stereo_reference_inputs(
+                bridge['frame'], query)
             verified = estimate_stereo_reference(
-                bridge['frame'], query, self.K, min_inliers=self.config.min_inliers,
-                initial_pose=velocity, kinematic_bound=(velocity, limit, True))
+                source, physical_query, self.K, min_inliers=self.config.min_inliers,
+                initial_pose=velocity, matcher=matcher, kinematic_bound=(velocity, limit, True))
         except (cv.error, np.linalg.LinAlgError, ValueError, IndexError):
             verified = None
         report.update(source_frame=int(bridge['index']), lost_frames=lost, limit_m=limit,
@@ -1220,14 +1229,13 @@ class SharedSlam:
                           reverse_checked=bool(verified['reverse_checked']), deviation_m=deviation)
             if verified['reverse_checked'] and deviation <= limit:
                 self._loss_bridge = None
-                return bridge['pose'] @ verified['measurement'], {**report, 'reason': 'recovered'}, None
+                return source_pose @ verified['measurement'], {**report, 'reason': 'recovered'}, None
         if lost > LOSS_BRIDGE_MAX_FRAMES:
             self._loss_bridge = None
             return None, {**report, 'reason': 'bridge_expired'}, None
-        dead_reckoned = bridge['pose'] @ velocity
+        dead_reckoned = source_pose @ velocity
         self._loss_bridge = {'frame': StereoLoopFrame(pixels.copy(), points.copy(), desc.copy(), size),
-                             'index': int(index), 'pose': dead_reckoned, 'velocity': velocity,
-                             'lost': lost}
+                             'index': int(index), 'velocity': velocity, 'lost': lost}
         return None, {**report, 'reason': 'not_recovered_dead_reckoned'}, dead_reckoned.copy()
 
     def _kinematic_persistent(self):

@@ -412,7 +412,9 @@ def _bridge_slam(min_inliers=15):
     from types import SimpleNamespace
     from shared_slam import SharedSlam
     slam = SharedSlam.__new__(SharedSlam)
-    slam.config = SimpleNamespace(stereo_loss_bridge=True, bundle_window=5, min_inliers=min_inliers)
+    slam.config = SimpleNamespace(stereo_loss_bridge=True, bundle_window=5, min_inliers=min_inliers,
+                                  stereo_verified_reference_retry=False)
+    slam._match = lambda first, second: np.c_[np.arange(min(len(first), len(second))), np.arange(min(len(first), len(second)))]
     slam.K = K
     slam.stereo = object()
     slam.map = SimpleNamespace(lock=threading.RLock(), poses=[np.eye(4), _pose(2.6)],
@@ -459,3 +461,36 @@ def test_loss_bridge_dead_reckons_and_expires():
 
 def test_loss_bridge_default_off():
     assert MappingConfig().stereo_loss_bridge is False
+
+
+def test_loss_bridge_follows_map_corrections_between_attempts():
+    from loop_geometry import StereoLoopFrame
+    rng = np.random.default_rng(43)
+    slam = _bridge_slam()
+    junk = lambda n: (rng.uniform(0, 1000, (n, 2)), np.full((n, 3), np.nan), rng.normal(size=(n, 128)).astype(np.float32))
+    p, pts, d = junk(40)
+    slam.previous_stereo_geometry = (StereoLoopFrame(p, pts, d, SIZE), 1)
+    _, _, dead = slam._loss_bridge_recover(2, *junk(40)[:1], junk(40)[2], junk(40)[1], SIZE)
+    slam.map.poses.append(dead); slam.map.statuses.append("lost")
+    correction = np.eye(4); correction[:3, 3] = [10., -4., 3.]
+    slam.map.poses = [correction @ pose for pose in slam.map.poses]
+    p, pts, d = junk(40)
+    _, _, dead2 = slam._loss_bridge_recover(3, p, d, pts, SIZE)
+    np.testing.assert_allclose(dead2, slam.map.poses[2] @ _pose(2.6))
+
+
+def test_loss_bridge_counts_physical_points_not_orientation_rows():
+    from loop_geometry import StereoLoopFrame
+    import cv2 as cv
+    source, target, pairs, _ = _stereo_scene(44, static=10, moving=0)
+    n = len(pairs)
+    # Each physical point appears twice (two SIFT orientations): 2n rows but n points < min_inliers.
+    src = StereoLoopFrame(np.r_[source.pixels, source.pixels], np.r_[source.points, source.points],
+                          np.eye(2 * n, dtype=np.float32), SIZE)
+    slam = _bridge_slam(min_inliers=15)
+    slam.previous_stereo_geometry = (src, 1)
+    cv.setRNGSeed(0)
+    pose, report, _ = slam._loss_bridge_recover(
+        2, np.r_[target.pixels, target.pixels], np.eye(2 * n, dtype=np.float32),
+        np.r_[target.points, target.points], SIZE)
+    assert n < 15 and pose is None and report['reason'] != 'recovered'

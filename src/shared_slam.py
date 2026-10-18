@@ -6395,8 +6395,20 @@ class SharedSlam:
                         # partition. When it hard-conflicts with a successful map
                         # solve, refit once on every unique physical supported row
                         # before installing motion, BA, or held-out diagnostics.
+                        # The opt-in minority policy also refits when the half
+                        # fit is itself kinematically implausible without a
+                        # plausible alternative (a co-moving object can lock map
+                        # and half fit together, so they never conflict).
+                        half_kinematic = (verified.get('kinematic_consensus') or {}
+                                          if isinstance(verified, dict) else {})
+                        kinematic_refit = (
+                            getattr(self.config, "stereo_kinematic_policy", "alternative")
+                            == "persistent_prior_minority"
+                            and half_kinematic.get('triggered') is True
+                            and half_kinematic.get('selected') is not True)
                         if (arbitration is not None and result is not None
-                                and verified.get('reverse_checked') is True and half_conflict):
+                                and verified.get('reverse_checked') is True
+                                and (half_conflict or kinematic_refit)):
                             # Score the immutable reserved observations before
                             # consuming them in the full-pool retry. Only a
                             # provenance-valid strict held-out win can bypass
@@ -6442,7 +6454,8 @@ class SharedSlam:
                                 source_epoch_current
                                 and arbitration_report.get('choice') == 'independent')
                         if (arbitration is not None and result is not None
-                                and verified.get('reverse_checked') is True and half_conflict
+                                and verified.get('reverse_checked') is True
+                                and (half_conflict or kinematic_refit)
                                 and not arbitration_selected):
                             full_supported_fallback_attempted = True
                             # The reserved holdout was consumed by the full-pool
@@ -6471,7 +6484,17 @@ class SharedSlam:
                                 'pre_full_reserved_arbitration': pre_full_reserved_arbitration,
                             }
                             arbitration_measurement = None
-                            if full_verified is None:
+                            if full_verified is None and kinematic_refit and not half_conflict:
+                                # Kinematic-only refit failed: keep the map solve
+                                # exactly as without the policy (no forced loss).
+                                arbitration_report = {
+                                    **(arbitration_report or {}),
+                                    'choice': 'map',
+                                    'reason': 'kinematic_refit_failed_map_retained',
+                                    'full_supported_fallback': full_supported_fallback_report,
+                                }
+                                info['full_supported_reference_fallback'] = full_supported_fallback_report
+                            elif full_verified is None:
                                 # Never fall back to the rejected half fit as a pose
                                 # or BA edge. Restore the successful map solve's
                                 # original inlier miss counts exactly once, then let

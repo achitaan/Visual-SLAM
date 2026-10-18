@@ -89,7 +89,7 @@ def right_pixel(left_u, depth, focal_length, baseline, disparity_offset=0.0):
 
 
 def refine_stereo_map_pose(solution, points, pixels, measured_right, matrix, baseline,
-                           size, min_inliers=15, disparity_offset=0.0):
+                           size, min_inliers=15, disparity_offset=0.0, min_ratio=.25):
     """Verify a left-image PnP hypothesis against current stereo observations."""
     from scipy.optimize import least_squares
 
@@ -137,7 +137,7 @@ def refine_stereo_map_pose(solution, points, pixels, measured_right, matrix, bas
         stereo_consistent_inliers=int(stereo_valid.sum()),
         stereo_rejected_inliers=int((available & ~valid).sum()),
     )
-    if (valid.sum() < min_inliers or valid.sum()/len(points) < .25
+    if (valid.sum() < min_inliers or valid.sum()/len(points) < min_ratio
             or stereo_valid.sum() < min_inliers
             or coverage(observed[stereo_valid], size) < 3
             or np.median(left_norm[valid]) > 1.5
@@ -246,7 +246,7 @@ def kinematic_consensus(points, pixels, matrix, size, min_inliers, primary, boun
 
 def estimate_pose(
     points, pixels, matrix, size, min_inliers=15, initial_pose=None, diagnostics=None,
-    kinematic_bound=None,
+    kinematic_bound=None, min_ratio=.25,
 ):
     """Keep a geometrically validated seeded pose; retry independently on failure.
 
@@ -281,6 +281,7 @@ def estimate_pose(
                     min_inliers,
                     initial_pose,
                     seeded_diagnostics,
+                    **({} if min_ratio == .25 else {"min_ratio": min_ratio}),
                 )
             except (cv.error, np.linalg.LinAlgError):
                 seeded_diagnostics["pose_rejection_reason"] = "seeded_solver_failed"
@@ -297,6 +298,7 @@ def estimate_pose(
             size,
             min_inliers,
             diagnostics=independent_diagnostics,
+            **({} if min_ratio == .25 else {"min_ratio": min_ratio}),
         )
     except cv.error:
         independent = None
@@ -389,7 +391,7 @@ def _estimate_pose_hypothesis(
     return pose, ids, float(np.median(error))
 
 
-def _refine_supported_pose_seed(points, pixels, matrix, size, min_inliers, seed):
+def _refine_supported_pose_seed(points, pixels, matrix, size, min_inliers, seed, min_ratio=.25):
     """Fit image-supported seed inliers without a new RANSAC consensus switch.
 
     The seed only selects a hypothesis. Reverse-camera 3D measurements supply
@@ -401,7 +403,7 @@ def _refine_supported_pose_seed(points, pixels, matrix, size, min_inliers, seed)
     predicted, depth = project(points, seed, matrix)
     residual = np.linalg.norm(predicted - pixels, axis=1)
     ids = np.flatnonzero(np.isfinite(residual) & (residual <= 2.) & (depth > 0))
-    if (len(ids) < min_inliers or len(ids) / len(points) < .25
+    if (len(ids) < min_inliers or len(ids) / len(points) < min_ratio
             or coverage(pixels[ids], size) < 3):
         return None
     camera = np.linalg.inv(seed)
@@ -453,7 +455,7 @@ def estimate_stereo_reference(
     if report["selected"]:
         result = _stereo_reference_from_pairs(
             source, target, matrix, min_inliers, initial_pose, pairs, capture_rows,
-            forward=candidate)
+            forward=candidate, minority=len(kinematic_bound) > 2 and bool(kinematic_bound[2]))
         reference, limit = kinematic_bound[:2]
         final_deviation = (None if result is None else float(np.linalg.norm(
             result["measurement"][:3, 3] - np.asarray(reference, float)[:3, 3])))
@@ -472,7 +474,11 @@ def estimate_stereo_reference(
 
 def _stereo_reference_from_pairs(
     source, target, matrix, min_inliers, initial_pose, pairs, capture_rows, forward=None,
+    minority=False,
 ):
+    # minority=True only for an already selected kinematic minority forward
+    # candidate: its reverse verification may also be a minority of rows.
+    ratio = {"min_ratio": 0.0} if minority else {}
     a, b = pairs.T
     available = np.isfinite(source.points[a]).all(axis=1)
     a_source, b_target = a[available], b[available]
@@ -495,6 +501,7 @@ def _stereo_reference_from_pairs(
         source.image_size,
         min_inliers,
         initial_pose=np.linalg.inv(measurement),
+        **ratio,
     )
     reverse_translation = reverse_rotation = None
     refinement = None
@@ -514,7 +521,7 @@ def _stereo_reference_from_pairs(
             try:
                 supported_reverse = _refine_supported_pose_seed(
                     target.points[b[reverse_available]], source.pixels[a[reverse_available]],
-                    matrix, source.image_size, min_inliers, np.linalg.inv(measurement))
+                    matrix, source.image_size, min_inliers, np.linalg.inv(measurement), **ratio)
             except (cv.error, np.linalg.LinAlgError, ValueError):
                 supported_reverse = None
             if supported_reverse is None:

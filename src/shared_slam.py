@@ -1932,7 +1932,8 @@ class SharedSlam:
                     # stereo verification, and only if it remains in bound.
                     refined, alternative_diagnostics = refine_stereo_map_pose(
                         alternative, positions, observations, measured_right, self.K,
-                        self.stereo.baseline, size, minimum, self.stereo.disparity_offset)
+                        self.stereo.baseline, size, minimum, self.stereo.disparity_offset,
+                        **({"min_ratio": 0.0} if len(kinematic_bound) > 2 and kinematic_bound[2] else {}))
                     final = (None if refined is None else float(np.linalg.norm(
                         refined[0][:3, 3] - kinematic_bound[0][:3, 3])))
                     if refined is not None and final <= kinematic_bound[1]:
@@ -6476,7 +6477,8 @@ class SharedSlam:
                                                    'reason': 'source_map_epoch_changed'}
                             full_supported_fallback_report = {
                                 **full_report,
-                                'half_pool_conflicted_with_map': True,
+                                'half_pool_conflicted_with_map': bool(half_conflict),
+                                'kinematic_refit_trigger': bool(kinematic_refit and not half_conflict),
                                 'half_pool_translation_error_m': half_translation_error,
                                 'half_pool_rotation_error_deg': half_rotation_error,
                                 'reservation_context_available': True,
@@ -6491,6 +6493,7 @@ class SharedSlam:
                                     **(arbitration_report or {}),
                                     'choice': 'map',
                                     'reason': 'kinematic_refit_failed_map_retained',
+                                    'held_out_arbitration_used': False,
                                     'full_supported_fallback': full_supported_fallback_report,
                                 }
                                 info['full_supported_reference_fallback'] = full_supported_fallback_report

@@ -357,3 +357,51 @@ def test_minority_alternative_found_only_when_ratio_rules_waived():
 def test_minority_policy_validates_and_defaults_unchanged():
     MappingConfig(stereo_kinematic_consensus=True, stereo_kinematic_policy="persistent_prior_minority")
     assert MappingConfig().stereo_kinematic_policy == "alternative"
+
+
+def _stereo_scene(seed, static=50, moving=220):
+    """Source/target frames with metric points; static rows are a minority."""
+    rng = np.random.default_rng(seed)
+    world = np.c_[rng.uniform(-25, 25, static), rng.uniform(-3, 2, static), rng.uniform(12, 60, static)]
+    car = np.c_[rng.uniform(-5, -2, moving), rng.uniform(-1, 1, moving), rng.uniform(6, 10, moving)]
+    target_pose, car_motion = _pose(2.6), _pose(.25)
+    src_pts = np.r_[world, car]
+    tgt_pts = np.r_[(world - target_pose[:3, 3]), (car - car_motion[:3, 3])]  # target-camera coordinates
+    tgt_px = np.r_[project(world, target_pose, K)[0], project(car, car_motion, K)[0]] + rng.normal(0, .15, (static + moving, 2))
+    src_px = project(src_pts, np.eye(4), K)[0] + rng.normal(0, .15, (static + moving, 2))
+    keep = ((tgt_px[:, 0] > 5) & (tgt_px[:, 0] < SIZE[0] - 5) & (tgt_px[:, 1] > 5) & (tgt_px[:, 1] < SIZE[1] - 5)
+            & (src_px[:, 0] > 5) & (src_px[:, 0] < SIZE[0] - 5) & (src_px[:, 1] > 5) & (src_px[:, 1] < SIZE[1] - 5))
+    source = _Frame(src_px[keep], src_pts[keep]); target = _Frame(tgt_px[keep], tgt_pts[keep])
+    pairs = np.c_[np.arange(keep.sum()), np.arange(keep.sum())]
+    return source, target, pairs, target_pose
+
+
+def test_stereo_reference_minority_survives_reverse_verification():
+    from mapping_geometry import estimate_stereo_reference
+    import cv2 as cv
+    source, target, pairs, truth = _stereo_scene(31)
+    cv.setRNGSeed(0)
+    strict = estimate_stereo_reference(source, target, K, 15, _pose(.25), lambda a, b: pairs,
+                                       kinematic_bound=(_pose(2.6), .5))
+    assert strict['kinematic_consensus']['selected'] is False
+    cv.setRNGSeed(0)
+    minority = estimate_stereo_reference(source, target, K, 15, _pose(.25), lambda a, b: pairs,
+                                         kinematic_bound=(_pose(2.6), .5, True))
+    report = minority['kinematic_consensus']
+    assert report['selected'] is True, report
+    assert minority['reverse_checked'] is True
+    assert np.linalg.norm(minority['measurement'][:3, 3] - truth[:3, 3]) < .15
+
+
+def test_refine_stereo_map_pose_min_ratio_waiver():
+    from mapping_geometry import refine_stereo_map_pose
+    rng = np.random.default_rng(32)
+    depth = rng.uniform(10, 40, 200)
+    points = np.c_[rng.uniform(-.5, .5, 200) * depth, rng.uniform(-.2, .2, 200) * depth, depth]
+    pixels = project(points, np.eye(4), K)[0]
+    right = pixels[:, 0] - K[0, 0] * .537 / points[:, 2]
+    ids = np.arange(30)                      # 15% of rows
+    solution = (np.eye(4), ids, 0.)
+    strict, _ = refine_stereo_map_pose(solution, points, pixels, right, K, .537, SIZE, 15)
+    relaxed, _ = refine_stereo_map_pose(solution, points, pixels, right, K, .537, SIZE, 15, min_ratio=0.)
+    assert strict is None and relaxed is not None and len(relaxed[1]) == 30

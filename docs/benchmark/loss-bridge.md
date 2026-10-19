@@ -40,3 +40,29 @@ only uses stale keyframes, and lost frames publish a held (zero-motion) pose.
 Pending: third nudged replicate of each candidate; Schur on full 06 (3 v 3; 2 v 2
 so far shows Schur somewhat worse but within a large 06 noise floor). The bridge
 is inert on sequences without losses (04/06 had 0 lost frames).
+
+## Final decisions (2026-10-18)
+
+Decision rule: `scripts/ensemble_gate.py` (3 perturbation runs per arm; >2% mean
+change and |t|>=2; accept only if no metric regresses, no new losses, >=1 primary
+improves) on full KITTI 01, plus no change/regression on full 04 and 06.
+
+| Candidate | Full01 (3 v 3 vs control) | Full04 / Full06 | Decision |
+|---|---|---|---|
+| **minority v3 + loss bridge (original LSMR solver)** `--stereo-kinematic-consensus --stereo-kinematic-policy persistent_prior_minority --stereo-loss-bridge` | aligned 69.48 -> **48.59 m (-30.1%, t=-10.9)**; trans 7.73 -> **5.54% (-28.3%, t=-20.3)**; rot -4.5% (t=-1.8, n.s.); raw +4.3% (n.s.); lost 1 -> **0** | **byte-identical** poses, online poses, map, keyframes and BA decisions on both (car-lock never triggers; no losses) | **Accept as opt-in** (not default) |
+| loss bridge only `--stereo-loss-bridge` | aligned **-8.6%** (t=-2.93), trans -4.2% (t=-4.8), rot -3.5% (t=-2.0), raw n.s., lost 1 -> 0 | covered by the byte-identical m3b runs (bridge enabled, never invoked) | **Accept as opt-in** |
+| Schur + v3 + bridge | aligned -28.7%, trans -27.7%, rot -3.9% | full06 Schur: aligned +34.5% (t=2.95), rot +12.8% (t=2.21) | Reject (Schur) |
+| Schur + minority v2 | 1 of 3 runs lost 878 frames | — | Reject |
+
+Review: two independent reviews of the bridge, one final review of v3 + bridge;
+all major findings fixed except one deliberate design choice, now documented and
+pinned by a test: the bridge's own recovery measurement always uses the minority
+waiver, independent of `stereo_kinematic_policy` (the accepted bridge-only
+ensemble was measured this way). Full suite: 590 passed, 2 optional skips.
+
+Remaining gap to the historical native C++ reference on 01 (~14.9 m aligned,
+1.87% drift): 48.6 m / 5.54%. Remaining frames 463-491 car-lock frames and the
+sequence-01 heading (forward-motion yaw/lateral ambiguity) are the largest
+residual mechanisms. Deferred: Schur with a bounded total correction
+(shifted-RHS formulation; snapshot diagnostic first), controlled timing campaign
+on a quiet machine.

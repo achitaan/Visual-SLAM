@@ -159,7 +159,7 @@ def main():
                         help='persistent_reject: keep the plausible velocity under a 1 g bound and reject '
                              'implausible map poses that have no plausible alternative')
     parser.add_argument('--stereo-loss-bridge', action='store_true',
-                        help='Opt-in: after all recovery fails, dead-reckon up to 30 frames and retry reverse-verified frame-to-frame stereo')
+                        help='Opt-in: after all recovery fails, dead-reckon up to 30 frames and retry reverse-verified frame-to-frame stereo (its own measurement always uses the kinematic minority waiver)')
     parser.add_argument('--stereo-arbitration-paired-z', type=float,
                         help='Opt-in: require a paired z-test improvement on reserved rows before replacing the map pose')
     parser.add_argument('--stereo-verified-reference-retry', action='store_true',

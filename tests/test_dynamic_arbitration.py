@@ -494,3 +494,20 @@ def test_loss_bridge_counts_physical_points_not_orientation_rows():
         2, np.r_[target.pixels, target.pixels], np.eye(2 * n, dtype=np.float32),
         np.r_[target.points, target.points], SIZE)
     assert n < 15 and pose is None and report['reason'] != 'recovered'
+
+
+def test_loss_bridge_uses_minority_waiver_independent_of_policy(monkeypatch):
+    """Pins the reviewed design: bridge measurements always pass the minority flag."""
+    import mapping_geometry
+    import shared_slam
+    from loop_geometry import StereoLoopFrame
+    seen = []
+    monkeypatch.setattr(shared_slam, "estimate_stereo_reference",
+                        lambda *a, **k: seen.append(k.get("kinematic_bound")) or None)
+    slam = _bridge_slam()
+    slam.config.stereo_kinematic_policy = "alternative"
+    rng = np.random.default_rng(45)
+    p, d = rng.uniform(0, 1000, (30, 2)), rng.normal(size=(30, 128)).astype(np.float32)
+    slam.previous_stereo_geometry = (StereoLoopFrame(p, np.ones((30, 3)), d, SIZE), 1)
+    slam._loss_bridge_recover(2, p, d, np.ones((30, 3)), SIZE)
+    assert len(seen) == 1 and len(seen[0]) == 3 and seen[0][2] is True

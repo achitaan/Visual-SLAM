@@ -1177,6 +1177,13 @@ class SharedSlam:
         bound (limit widened by 1 g per elapsed frame) protects the measurement
         against a co-moving majority. Returns ``(pose|None, report, dead_reckoned|None)``.
         The bridge is bounded to ``LOSS_BRIDGE_MAX_FRAMES`` consecutive lost frames.
+
+        Deliberate design (recorded after review): the bridge's own recovery
+        measurement always uses the minority waiver, independent of
+        ``stereo_kinematic_policy``. It runs only after every other path failed,
+        stays within the kinematic bound and requires reverse verification. The
+        accepted bridge-only ensemble (results/slam-loss-bridge-20261018/bridge*,
+        bx1, bx2) was measured with this behavior.
         """
         report = {'attempted': True}
         bridge = self._loss_bridge

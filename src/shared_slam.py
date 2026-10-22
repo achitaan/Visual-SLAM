@@ -304,8 +304,33 @@ class MappingConfig:
 
 
 class SharedSlam:
+    # Experimental opt-ins that alter map-side or reference-selection logic.
+    # The matched-VO component arm (``persistent_map=False``) refuses them so it
+    # cannot silently run a different reference estimator than the default path.
+    _MATCHED_VO_REQUIRED_OFF = (
+        "stereo_pose_arbitration", "stereo_descriptor_association_retry",
+        "stereo_raw_reference_retry", "stereo_owned_image_bundle",
+        "stereo_source_history_bundle", "stereo_retained_source_observations",
+        "stereo_mapping_observation_retention", "stereo_two_view_refinement",
+        "stereo_physical_match_pool", "stereo_bundle_holdout_guard",
+        "stereo_verified_reference_retry", "stereo_kinematic_consensus",
+        "stereo_loss_bridge", "stereo_map_frontend_seed_fallback",
+    )
+
     def __init__(self, matrix, stereo=None, config=None, performance=None,
-                 bundle_diagnostic_writer=None, tracking_diagnostics_writer=None):
+                 bundle_diagnostic_writer=None, tracking_diagnostics_writer=None,
+                 *, persistent_map=True, profile=None):
+        """``persistent_map=False`` selects the matched stereo VO component arm.
+
+        It reuses this frontend (extraction, stereo depth, physical matching and
+        the frame-to-frame ``estimate_stereo_reference`` call) but never runs map
+        tracking, keyframe/landmark maintenance, bundle adjustment or loops.
+        ``profile`` optionally injects a StageProfile-compatible profiler; the
+        default constructs the usual StageProfile.
+        """
+        if not isinstance(persistent_map, bool):
+            raise TypeError("persistent_map must be a bool")
+        self.persistent_map = persistent_map
         self.performance = performance or PerformanceConfig()
         self.bundle_diagnostic_writer = bundle_diagnostic_writer
         self.bundle_diagnostic_errors = []
@@ -411,6 +436,19 @@ class SharedSlam:
             raise ValueError('Owned stereo bundle does not accept verified_all measurement provenance')
         if getattr(self.config, "stereo_verified_reference_retry", False) and stereo is None:
             raise ValueError("Verified reference retry requires calibrated stereo")
+        if not persistent_map:
+            if stereo is None:
+                raise ValueError("Matched stereo VO requires calibrated stereo")
+            if self.config.bundle_enabled or self.config.loop_mode != "off":
+                raise ValueError("Matched stereo VO requires bundle_enabled=False and loop_mode='off'")
+            if self.config.bundle_execution != "synchronous":
+                raise ValueError("Matched stereo VO requires synchronous (unused) bundle execution")
+            enabled = [name for name in self._MATCHED_VO_REQUIRED_OFF
+                       if getattr(self.config, name, False)]
+            if enabled:
+                raise ValueError(f"Matched stereo VO refuses experimental options: {enabled}")
+            if bundle_diagnostic_writer is not None or tracking_diagnostics_writer is not None:
+                raise ValueError("Matched stereo VO does not support map diagnostics writers")
         self.previous_supported_stereo = None
         self.current_supported_stereo = None
         self._supported_extraction = None
@@ -439,7 +477,8 @@ class SharedSlam:
         self.last_keyframe = None
         self.diagnostics = []
         self.bundle_reports = []
-        self.profile = StageProfile(detailed=self.performance.profile)
+        self.profile = (profile if profile is not None
+                        else StageProfile(detailed=self.performance.profile))
         self.loop_worker = LiveLoopWorker(self.K, self.map.metric, mode=self.config.loop_mode,
                                           performance=self.performance, profiler=self.profile, matcher=self.matcher)
         self.bundle_worker = None
@@ -6120,6 +6159,10 @@ class SharedSlam:
             raise ValueError(
                 "Frames must arrive in consecutive order, starting at zero"
             )
+        if not self.persistent_map:
+            if prepared is not None:
+                raise ValueError("Matched stereo VO does not accept prefetched frames")
+            return self._process_frame_vo(index, image, right)
         # One-frame handoff: image loading/publication can overlap the solve;
         # commit before tracking reads any geometry for the next frame.
         self._drain_bundle()
@@ -6387,7 +6430,9 @@ class SharedSlam:
                     if arbitration is None and hasattr(reference_matcher, "verified_retry"):
                         reference_estimator = estimate_stereo_reference_with_verified_retry
                         retry_arguments['fallback_matcher'] = reference_matcher.verified_retry
-                    verified = (arbitration['verified'] if arbitration is not None else reference_estimator(
+                    verified = (arbitration['verified'] if arbitration is not None else self.profile.call(
+                        'stereo_reference',
+                        reference_estimator,
                         previous_frame,
                         measured,
                         self.K,
@@ -7487,6 +7532,121 @@ class SharedSlam:
                 for k, v in info.items()
                 if k not in ("feature_points", "inlier_mask")
             }
+        )
+        return pose, info
+
+    def _process_frame_vo(self, index, image, right):
+        """Matched stereo VO component arm (``persistent_map=False``).
+
+        Frontend identical to the persistent path: ``_prepare_frame_images``,
+        ``_extract`` (same detector, stereo depth policy and measurement),
+        ``_physical_stereo_reference_inputs`` and the same profiled
+        ``estimate_stereo_reference`` call with the same constant-motion prior
+        and ``min_inliers``. Pose of frame k is ``pose(source) @ measurement``
+        where the source is the last accepted frame. No map tracking, keyframe
+        or landmark maintenance, bundle adjustment, loop scheduling or pose
+        graph is ever invoked; ``self.map`` only records the trajectory.
+
+        Initialization uses the stereo initialization test of the persistent
+        path (>= 30 unique supported rows covering >= 4 cells).
+        Failure handling, labelled as in the persistent path: a failed
+        reference holds the previous pose with status ``lost``. The source
+        frame is retried while ``index - source <= 3`` (the persistent limit);
+        a success after a loss is ``relocalized``. Without a map there is no
+        geometric relocalization: once the gap exceeds 3, the first frame that
+        passes the stereo initialization test restarts the chain at the held
+        pose (status ``relocalized``, pose_source ``vo_chain_restart``).
+        """
+        self._process_frame_token = int(index)
+        self._kinematic_events = []
+        self._kinematic_frame_reference = None
+        self._prepare_frame_images(image, right)
+        pixels, desc, points, right_u = self._extract(image, right)
+        size = (image.shape[1], image.shape[0])
+        valid = self._unique_supported_feature_rows(
+            pixels, points, right_u, singleton_fast=self.performance.fast_supported_rows)
+        info = {
+            "frame": index,
+            "features": len(pixels),
+            "valid_stereo_depth": int(len(valid)),
+            "num_matches": 0,
+            "num_inliers": 0,
+            "tracking_ok": False,
+        }
+        pose = self.map.poses[-1].copy() if self.map.poses else np.eye(4)
+        initializable = len(valid) >= 30 and coverage(pixels[valid], size) >= 4
+        inlier_features = set()
+        source = self.previous_stereo_geometry
+        status = "initializing" if source is None else "lost"
+        if source is None:
+            if initializable:
+                status = "tracking"
+                info.update(tracking_ok=True, pose_source="vo_initialization")
+                inlier_features = set(valid.tolist())
+        elif index - source[1] <= 3:
+            previous_frame, previous_index = source
+            measured = StereoLoopFrame(pixels, points, desc, size)
+            prior = (
+                np.linalg.inv(self.map.poses[previous_index])
+                @ self._motion_prediction()
+            )
+            previous_frame, measured, reference_matcher = (
+                self._physical_stereo_reference_inputs(previous_frame, measured)
+            )
+            verified = self.profile.call(
+                'stereo_reference',
+                estimate_stereo_reference,
+                previous_frame,
+                measured,
+                self.K,
+                min_inliers=self.config.min_inliers,
+                initial_pose=prior,
+                matcher=reference_matcher,
+                **self._kinematic_arguments(previous_index, index),
+            )
+            if verified is not None:
+                pose = self.map.poses[previous_index] @ verified["measurement"]
+                status = ("relocalized" if self.map.statuses and self.map.statuses[-1] == "lost"
+                          else "tracking")
+                if verified['reverse_checked'] and index - previous_index == 1:
+                    self.verified_stereo_motion = (verified['measurement'].copy(), index)
+                info.update(
+                    tracking_ok=True,
+                    num_matches=verified["matches"],
+                    num_inliers=verified["inliers"],
+                    inlier_ratio=verified["inliers"] / verified["matches"],
+                    reprojection_error=verified["median_reprojection_px"],
+                    pose_source="stereo_tracking_reference",
+                    stereo_reference_verified=True,
+                    stereo_bidirectional_refinement=verified.get('bidirectional_refinement'),
+                    stereo_reference_verification=(
+                        'bidirectional_pnp' if verified['reverse_checked']
+                        else 'source_depth_pnp'),
+                    vo_source_frame=int(previous_index),
+                )
+                inlier_features = set(verified.get("target_features", []))
+        elif initializable:
+            status = "relocalized"
+            info.update(tracking_ok=True, pose_source="vo_chain_restart")
+            inlier_features = set(valid.tolist())
+        self.map.record(pose, status, None)
+        if info["tracking_ok"]:
+            self.previous_stereo_geometry = (
+                StereoLoopFrame(pixels.copy(), points.copy(), desc.copy(), size),
+                index,
+            )
+        info.update(
+            state=status,
+            motion_prediction_source=self.motion_prediction_source,
+            map_revision=self.map.revision,
+            translation_scale="metric",
+            feature_points=pixels.tolist(),
+            inlier_mask=[j in inlier_features for j in range(len(pixels))],
+        )
+        if self.config.stereo_depth_policy in ('verified_fallback', 'verified_all'):
+            info['stereo_depth_verification'] = dict(self.stereo_depth_verification)
+        self.diagnostics.append(
+            {k: v for k, v in info.items() if k not in ("feature_points", "inlier_mask")}
         )
         return pose, info
 

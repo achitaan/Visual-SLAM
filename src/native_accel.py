@@ -18,6 +18,26 @@ import numpy as np
 _KERNEL_DIR = Path(__file__).resolve().parent / "native_kernels"
 _LOADED: dict[str, Any] = {}
 
+# Match the explicit ISA targets used by the Windows build script. NumPy's
+# runtime feature table accounts for both CPU support and OS SIMD state.
+_WINDOWS_SIMD_REQUIREMENTS = {
+    "fast_matcher": ("AVX512F", "AVX512VNNI"),
+    "fast_zncc": ("AVX512F",),
+    "fast_sift": ("AVX512F", "AVX512BW", "AVX512VL", "AVX512DQ"),
+    "fast_lk": ("AVX512F",),
+}
+
+
+def windows_missing_simd(name: str) -> tuple[str, ...]:
+    required = _WINDOWS_SIMD_REQUIREMENTS.get(name, ())
+    if not required:
+        return ()
+    if np.lib.NumpyVersion(np.__version__) >= "2.0.0":
+        from numpy._core._multiarray_umath import __cpu_features__ as features
+    else:
+        from numpy.core._multiarray_umath import __cpu_features__ as features
+    return tuple(flag for flag in required if not features.get(flag, False))
+
 
 def native_enabled() -> bool:
     return os.environ.get("VISUAL_SLAM_DISABLE_NATIVE", "0").strip().lower() not in (
@@ -30,7 +50,11 @@ def _load_library(name: str) -> ctypes.CDLL | None:
         return None
     if name in _LOADED:
         return _LOADED[name]
-    lib_path = _KERNEL_DIR / f"lib{name}.so"
+    windows = os.name == "nt"
+    if windows and windows_missing_simd(name):
+        _LOADED[name] = None
+        return None
+    lib_path = _KERNEL_DIR / f"lib{name}{'.dll' if windows else '.so'}"
     if not lib_path.is_file():
         _LOADED[name] = None
         return None
@@ -340,8 +364,60 @@ def _get_sift_lib() -> ctypes.CDLL | None:
             ctypes.POINTER(ctypes.c_int32),
         ]
         lib.extract_sift_grid_avx512.restype = ctypes.c_int32
+        if hasattr(lib, "extract_sift_pyramid_grid_avx512") and hasattr(lib, "sift_pyramid_parameters"):
+            lib.extract_sift_pyramid_grid_avx512.argtypes = [
+                ctypes.c_void_p, ctypes.c_size_t, *lib.extract_sift_grid_avx512.argtypes[1:],
+            ]
+            lib.extract_sift_pyramid_grid_avx512.restype = ctypes.c_int32
+            lib.sift_pyramid_parameters.argtypes = [ctypes.c_int32] * 3 + [ctypes.c_void_p] * 4
+            lib.sift_pyramid_parameters.restype = ctypes.c_int32
         lib._configured = True
     return lib
+
+
+def native_sift_first_octave() -> int:
+    return 0 if os.environ.get("VISUAL_SLAM_SIFT_FIRST_OCTAVE", "").strip() == "0" else -1
+
+
+def sift_pyramid_available() -> bool:
+    lib = _get_sift_lib()
+    return (lib is not None and hasattr(lib, "extract_sift_pyramid_grid_avx512")
+            and hasattr(lib, "sift_pyramid_parameters"))
+
+
+def compact_sift_functions():
+    """Return the native compact detector and descriptor weights, if available."""
+    lib = _get_sift_lib()
+    if lib is None or not hasattr(lib, "detect_sift_sparse_seeds") or not hasattr(lib, "copy_sift_descriptor_weights"):
+        return None
+    detect = lib.detect_sift_sparse_seeds
+    detect.argtypes = [
+        ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_int32,
+        *([ctypes.c_int32] * 5), ctypes.c_float, ctypes.c_int32, *([ctypes.c_void_p] * 6),
+    ]
+    detect.restype = ctypes.c_int32
+    copy_weights = lib.copy_sift_descriptor_weights
+    copy_weights.argtypes = [ctypes.c_void_p]
+    copy_weights.restype = None
+    return detect, copy_weights
+
+
+def sift_pyramid_parameters(shape: tuple[int, int], first_octave: int):
+    """Return the octave shapes and exact integer coefficients from the native SIFT kernel."""
+    lib = _get_sift_lib()
+    if lib is None or not hasattr(lib, "sift_pyramid_parameters"):
+        return None
+    heights = np.empty(6, dtype=np.int32)
+    widths = np.empty(6, dtype=np.int32)
+    weights = np.zeros((6, 25), dtype=np.int16)
+    radii = np.empty(6, dtype=np.int32)
+    count = lib.sift_pyramid_parameters(
+        *shape, first_octave, heights.ctypes.data, widths.ctypes.data,
+        weights.ctypes.data, radii.ctypes.data,
+    )
+    if not 1 <= count <= len(heights):
+        return None
+    return tuple(zip(heights[:count].tolist(), widths[:count].tolist())), weights, tuple(radii.tolist())
 
 
 def extract_sift_grid_avx512(
@@ -352,15 +428,24 @@ def extract_sift_grid_avx512(
     grid_rows: int = 6,
     contrast_threshold: float = 0.02,
     first_octave: int | None = None,
+    pyramid: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None:
     """Run AVX-512 C++ SIFT with early spatial grid bucketing before descriptor computation."""
     lib = _get_sift_lib()
     if lib is None or image_gray.dtype != np.uint8 or image_gray.ndim != 2:
         return None
     if first_octave is None:
-        raw_fo = os.environ.get("VISUAL_SLAM_SIFT_FIRST_OCTAVE", "-1").strip()
-        first_octave = int(raw_fo) if raw_fo in ("-1", "0") else -1
-    img = np.ascontiguousarray(image_gray, dtype=np.uint8)
+        first_octave = native_sift_first_octave()
+    if pyramid is None:
+        img = np.ascontiguousarray(image_gray, dtype=np.uint8)
+        extract = lib.extract_sift_grid_avx512
+        source = (img.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),)
+    elif (pyramid.dtype == np.int16 and pyramid.ndim == 1 and pyramid.flags.c_contiguous
+            and hasattr(lib, "extract_sift_pyramid_grid_avx512")):
+        extract = lib.extract_sift_pyramid_grid_avx512
+        source = (pyramid.ctypes.data, pyramid.size)
+    else:
+        return None
     target = max(1, int(target_features))
     px = np.empty((target, 2), dtype=np.float32)
     desc = np.empty((target, 128), dtype=np.float32)
@@ -368,10 +453,10 @@ def extract_sift_grid_avx512(
     angles = np.empty(target, dtype=np.float32)
     responses = np.empty(target, dtype=np.float32)
     cnt = ctypes.c_int32(0)
-    ok = lib.extract_sift_grid_avx512(
-        img.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
-        img.shape[0],
-        img.shape[1],
+    ok = extract(
+        *source,
+        image_gray.shape[0],
+        image_gray.shape[1],
         target,
         int(grid_cols),
         int(grid_rows),
@@ -393,6 +478,12 @@ def extract_sift_grid_avx512(
 def _get_ba_lib() -> ctypes.CDLL | None:
     lib = _load_library("fast_ba")
     if lib is not None and not getattr(lib, "_configured", False):
+        if hasattr(lib, "project_rank3_camera_rows"):
+            lib.project_rank3_camera_rows.argtypes = [
+                ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
+                ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_void_p,
+            ]
+            lib.project_rank3_camera_rows.restype = ctypes.c_int32
         lib.solve_schur_local_bundle_cpp.argtypes = [
             ctypes.c_int32,  # n_cams
             ctypes.c_int32,  # n_free
@@ -470,6 +561,31 @@ def _get_ba_lib() -> ctypes.CDLL | None:
         lib.refine_bidirectional_stereo_lm_f64.restype = ctypes.c_int32
         lib._configured = True
     return lib
+
+
+def project_rank3_camera_rows(
+    point_rows: np.ndarray,
+    camera_rows: np.ndarray,
+    camera_slots: np.ndarray,
+    pose_columns: int,
+) -> np.ndarray | None:
+    """Eliminate well-conditioned point blocks or defer to the reference SVD."""
+    lib = _get_ba_lib()
+    if lib is None or not hasattr(lib, "project_rank3_camera_rows") or camera_slots.ndim != 2:
+        return None
+    batch, rows = camera_slots.shape
+    if (not batch or not 4 <= rows <= 64 or not 0 < pose_columns <= 60
+            or pose_columns % 6 or point_rows.shape != (batch, rows, 3)
+            or camera_rows.shape != (batch, rows, 6)):
+        return None
+    points = np.ascontiguousarray(point_rows, dtype=np.float64)
+    cameras = np.ascontiguousarray(camera_rows, dtype=np.float64)
+    slots = np.ascontiguousarray(camera_slots, dtype=np.int32)
+    projected = np.empty((batch, rows - 3, pose_columns), dtype=np.float64)
+    status = lib.project_rank3_camera_rows(points.ctypes.data, cameras.ctypes.data,
+                                           slots.ctypes.data, batch, rows, pose_columns,
+                                           projected.ctypes.data)
+    return projected if status == 1 else None
 
 
 def solve_schur_local_bundle_cpp(
@@ -704,8 +820,30 @@ def _get_lk_lib() -> ctypes.CDLL | None:
             ctypes.c_float,
         ]
         lib.lk_track_pyramids_avx512.restype = ctypes.c_int32
+        if hasattr(lib, "nearest_lk_detector_rows"):
+            lib.nearest_lk_detector_rows.argtypes = [
+                ctypes.c_void_p, ctypes.c_int32, ctypes.c_void_p, ctypes.c_int32, ctypes.c_void_p,
+            ]
+            lib.nearest_lk_detector_rows.restype = ctypes.c_int32
         lib._configured = True
     return lib
+
+
+def nearest_lk_detector_rows(detector_pixels: np.ndarray, track_pixels: np.ndarray) -> np.ndarray | None:
+    """Match LK rays to the nearest detector row within three pixels."""
+    lib = _get_lk_lib()
+    if lib is None or not hasattr(lib, "nearest_lk_detector_rows"):
+        return None
+    for pixels in (detector_pixels, track_pixels):
+        if (pixels.ndim != 2 or pixels.shape[1] != 2 or pixels.dtype != np.float32
+                or len(pixels) >= 1 << 30):
+            return None
+    detector = np.ascontiguousarray(detector_pixels)
+    tracks = np.ascontiguousarray(track_pixels)
+    rows = np.empty(len(tracks), np.int32)
+    ok = lib.nearest_lk_detector_rows(detector.ctypes.data, len(detector),
+                                      tracks.ctypes.data, len(tracks), rows.ctypes.data)
+    return rows if ok == 1 else None
 
 
 class LkPyramid:

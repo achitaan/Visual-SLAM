@@ -31,7 +31,8 @@ import numpy as np
 from eval_kitti import _segment_weighted_mean
 from kitti import image_paths, load_poses_txt, save_poses_txt
 from metrics import evaluate_trajectory
-from performance import PerformanceConfig
+from performance import PerformanceConfig, SIFT_PYRAMID_BACKENDS
+from windows_affinity import WINDOWS_CORE_PLACEMENTS, WindowsCorePlacement
 from shared_slam import MAPPING_PRESET_NAMES, MappingConfig
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -81,6 +82,7 @@ _SANITIZED_ENV_ALLOWLIST = (
     "MPLCONFIGDIR",
     "CUDA_VISIBLE_DEVICES",
     "VISUAL_SLAM_DISABLE_NATIVE",
+    "VISUAL_SLAM_SIFT_FIRST_OCTAVE",
 )
 
 
@@ -242,9 +244,25 @@ def build_airgapped_estimator_invocation(
     openblas_threads: int = 1,
     matching_backend: str = "cpu",
     profile: bool = True,
+    frontend_backend: str = "cpu",
+    coalesce_prefetch: bool = False,
+    stereo_verification_backend: str = "cpu",
+    optical_flow_backend: str = "cpu",
+    sift_pyramid_backend: str = "cpu",
+    windows_core_placement: str = "default",
 ) -> tuple[list[str], dict[str, str], Path]:
+    if windows_core_placement not in WINDOWS_CORE_PLACEMENTS:
+        raise ValueError(f"Unknown Windows core placement: {windows_core_placement}")
     if matching_backend not in ("cpu", "cuda", "auto"):
         raise ValueError(f"Invalid matching_backend: {matching_backend!r} (expected cpu, cuda, or auto)")
+    if frontend_backend not in ("cpu", "cuda"):
+        raise ValueError(f"Invalid frontend_backend: {frontend_backend!r} (expected cpu or cuda)")
+    if stereo_verification_backend not in ("cpu", "cuda"):
+        raise ValueError("Stereo verification backend must be cpu or cuda")
+    if optical_flow_backend not in ("cpu", "cuda"):
+        raise ValueError("Optical flow backend must be cpu or cuda")
+    if sift_pyramid_backend not in SIFT_PYRAMID_BACKENDS:
+        raise ValueError("SIFT pyramid backend must be cpu, cuda or cuda-compact")
     if len(sequence) != 2 or not sequence.isdigit():
         raise ValueError(f"Invalid KITTI sequence ID: {sequence!r}")
     data_root_resolved = Path(data_root).expanduser().resolve(strict=False)
@@ -313,8 +331,20 @@ def build_airgapped_estimator_invocation(
     if pipeline_extraction:
         command.append("--pipeline-extraction")
         command.extend(["--pipeline-buffer", str(max(1, int(pipeline_buffer)))])
+        if coalesce_prefetch:
+            command.append("--coalesce-prefetch")
     if matching_backend != "cpu":
         command.extend(["--matching-backend", matching_backend])
+    if frontend_backend != "cpu":
+        command.extend(["--frontend-backend", frontend_backend])
+    if stereo_verification_backend != "cpu":
+        command.extend(["--stereo-verification-backend", stereo_verification_backend])
+    if optical_flow_backend != "cpu":
+        command.extend(["--optical-flow-backend", optical_flow_backend])
+    if sift_pyramid_backend != "cpu":
+        command.extend(["--sift-pyramid-backend", sift_pyramid_backend])
+    if windows_core_placement != "default":
+        command.extend(["--windows-core-placement", windows_core_placement])
     if not profile:
         command.append("--no-profile")
 
@@ -354,6 +384,12 @@ def run_airgapped_estimator_subprocess(
     openblas_threads: int = 1,
     matching_backend: str = "cpu",
     profile: bool = True,
+    frontend_backend: str = "cpu",
+    coalesce_prefetch: bool = False,
+    stereo_verification_backend: str = "cpu",
+    optical_flow_backend: str = "cpu",
+    sift_pyramid_backend: str = "cpu",
+    windows_core_placement: str = "default",
 ) -> dict[str, Any]:
     seq_out_dir = Path(seq_out_dir).resolve(strict=False)
     seq_out_dir.mkdir(parents=True, exist_ok=True)
@@ -372,6 +408,12 @@ def run_airgapped_estimator_subprocess(
         openblas_threads=openblas_threads,
         matching_backend=matching_backend,
         profile=profile,
+        frontend_backend=frontend_backend,
+        coalesce_prefetch=coalesce_prefetch,
+        stereo_verification_backend=stereo_verification_backend,
+        optical_flow_backend=optical_flow_backend,
+        sift_pyramid_backend=sift_pyramid_backend,
+        windows_core_placement=windows_core_placement,
     )
     log_path = seq_out_dir / "estimator.log"
     wait4_rss_mb = 0.0
@@ -540,9 +582,15 @@ def _estimator_worker_main(argv: list[str]) -> int:
     parser.add_argument("--max-frames", type=int, default=None)
     parser.add_argument("--pipeline-extraction", action="store_true")
     parser.add_argument("--pipeline-buffer", type=int, default=2)
+    parser.add_argument("--coalesce-prefetch", action="store_true")
     parser.add_argument(
         "--matching-backend", choices=["cpu", "cuda", "auto"], default="cpu"
     )
+    parser.add_argument("--frontend-backend", choices=["cpu", "cuda"], default="cpu")
+    parser.add_argument("--stereo-verification-backend", choices=["cpu", "cuda"], default="cpu")
+    parser.add_argument("--optical-flow-backend", choices=["cpu", "cuda"], default="cpu")
+    parser.add_argument("--sift-pyramid-backend", choices=SIFT_PYRAMID_BACKENDS, default="cpu")
+    parser.add_argument("--windows-core-placement", choices=WINDOWS_CORE_PLACEMENTS, default="default")
     parser.add_argument("--no-profile", action="store_true")
     args = parser.parse_args(argv)
 
@@ -551,6 +599,8 @@ def _estimator_worker_main(argv: list[str]) -> int:
     from StereoVisualOdometry import StereoVisualOdometry
     from shared_slam import SharedSlam, StereoCamera
 
+    placement = WindowsCorePlacement(args.windows_core_placement)
+    place_threads = args.windows_core_placement != "default"
     gc.set_threshold(50000, 20, 200)
     np.random.seed(args.seed)
     cv.setRNGSeed(args.seed)
@@ -564,6 +614,11 @@ def _estimator_worker_main(argv: list[str]) -> int:
         cpu_optimizations=True,
         profile=not bool(args.no_profile),
         pipeline_extraction=bool(args.pipeline_extraction),
+        frontend_backend=args.frontend_backend,
+        coalesce_prefetch=args.coalesce_prefetch,
+        stereo_verification_backend=args.stereo_verification_backend,
+        optical_flow_backend=args.optical_flow_backend,
+        sift_pyramid_backend=args.sift_pyramid_backend,
     )
 
     seq_dir = args.sequence_dir.resolve()
@@ -584,7 +639,13 @@ def _estimator_worker_main(argv: list[str]) -> int:
         )
 
     stereo_cam = StereoCamera(vo.stereo, vo.Q, vo.baseline)
-    slam = SharedSlam(vo.K1, stereo=stereo_cam, config=cfg, performance=perf)
+    slam = SharedSlam(
+        vo.K1, stereo=stereo_cam, config=cfg, performance=perf,
+        loop_thread_initializer=(lambda: placement.bind("loop")) if place_threads else None,
+    )
+    if args.frontend_backend == "cuda" and slam.cuda_frontend is None:
+        slam.close(finish=False)
+        raise RuntimeError(f"CUDA frontend is unavailable: {slam.cuda_frontend_reason}")
 
     online_first_poses: list[np.ndarray] = []
     online_end_poses: list[np.ndarray] = []
@@ -607,8 +668,11 @@ def _estimator_worker_main(argv: list[str]) -> int:
             slam,
             buffer_size=max(1, int(args.pipeline_buffer)),
             lazy_extraction=True,
+            worker_initializer=(lambda: placement.bind("frontend")) if place_threads else None,
         )
 
+    if place_threads:
+        placement.bind("tracking")
     started = time.perf_counter()
     try:
         if pipeline is not None:
@@ -716,6 +780,28 @@ def _estimator_worker_main(argv: list[str]) -> int:
         if hasattr(getattr(slam, "matcher", None), "metadata")
         else {"requested": str(args.matching_backend)}
     )
+    verifier_meta = (
+        slam.cuda_stereo_verifier.report()
+        if slam.cuda_stereo_verifier is not None
+        else {
+            "requested": args.stereo_verification_backend,
+            "fallback_reason": slam.cuda_stereo_verifier_reason,
+            "cuda_batches": 0,
+            "cuda_points": 0,
+        }
+    )
+    flow_meta = (
+        slam.cuda_optical_flow.report()
+        if slam.cuda_optical_flow is not None
+        else {"requested": args.optical_flow_backend, "fallback_reason": slam.cuda_optical_flow_reason,
+              "prepared_frames": 0, "fused_pairs": 0, "tracked_points": 0}
+    )
+    sift_pyramid_meta = (
+        slam.cuda_sift_pyramid.report()
+        if slam.cuda_sift_pyramid is not None
+        else {"requested": args.sift_pyramid_backend, "fallback_reason": slam.cuda_sift_pyramid_reason,
+              "cuda_frames": 0, "pyramid_s": 0.0, "native_descriptors_s": 0.0}
+    )
     run_payload = {
         "sequence": args.sequence,
         "frames": total_frames,
@@ -723,8 +809,13 @@ def _estimator_worker_main(argv: list[str]) -> int:
         "seed": args.seed,
         "opencv_threads": args.opencv_threads,
         "openblas_threads": int(os.environ.get("OPENBLAS_NUM_THREADS", "1")),
+        "native_sift_first_octave": 0 if os.environ.get("VISUAL_SLAM_SIFT_FIRST_OCTAVE", "").strip() == "0" else -1,
         "pipeline_extraction": bool(args.pipeline_extraction),
         "matching_backend": matcher_meta,
+        "stereo_verification_backend": verifier_meta,
+        "optical_flow_backend": flow_meta,
+        "sift_pyramid_backend": sift_pyramid_meta,
+        "windows_core_placement": placement.report,
         "preset": args.preset,
         "config_overrides": overrides,
         "configuration": asdict(slam.config),
@@ -845,6 +936,14 @@ def evaluate_sequence_posthoc(
     }
     if "matching_backend" in run_payload:
         result["matching_backend"] = run_payload["matching_backend"]
+    if "stereo_verification_backend" in run_payload:
+        result["stereo_verification_backend"] = run_payload["stereo_verification_backend"]
+    if "optical_flow_backend" in run_payload:
+        result["optical_flow_backend"] = run_payload["optical_flow_backend"]
+    if "sift_pyramid_backend" in run_payload:
+        result["sift_pyramid_backend"] = run_payload["sift_pyramid_backend"]
+    if "windows_core_placement" in run_payload:
+        result["windows_core_placement"] = run_payload["windows_core_placement"]
     if "frame_latency_ms" in run_payload:
         result["frame_latency_ms"] = run_payload["frame_latency_ms"]
     if "loop_events" in run_payload:
@@ -1397,8 +1496,16 @@ def build_cli_parser() -> argparse.ArgumentParser:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--opencv-threads", type=int, default=1)
     parser.add_argument("--openblas-threads", type=int, default=1)
+    parser.add_argument(
+        "--windows-core-placement", choices=WINDOWS_CORE_PLACEMENTS, default="default",
+        help="Place estimator work on physical cores in the Windows worker process",
+    )
     parser.add_argument("--pipeline-extraction", action="store_true")
     parser.add_argument("--pipeline-buffer", type=int, default=1)
+    parser.add_argument(
+        "--coalesce-prefetch", action="store_true",
+        help="Limit scheduled keyframe lookahead to one pending full extraction per last keyframe",
+    )
     parser.add_argument(
         "--no-profile",
         action="store_true",
@@ -1409,6 +1516,22 @@ def build_cli_parser() -> argparse.ArgumentParser:
         choices=["cpu", "cuda", "auto"],
         default="cpu",
         help="Optional descriptor matching backend (performance setting only; does not alter MappingConfig)",
+    )
+    parser.add_argument(
+        "--frontend-backend", choices=["cpu", "cuda"], default="cpu",
+        help="Frontend for full extractions, including those requested by lazy tracking",
+    )
+    parser.add_argument(
+        "--stereo-verification-backend", choices=["cpu", "cuda"], default="cpu",
+        help="Use CUDA for large sparse stereo verification batches on Windows",
+    )
+    parser.add_argument(
+        "--optical-flow-backend", choices=["cpu", "cuda"], default="cpu",
+        help="Use fused CUDA forward-backward optical flow in the pipelined stereo estimator on Windows",
+    )
+    parser.add_argument(
+        "--sift-pyramid-backend", choices=SIFT_PYRAMID_BACKENDS, default="cpu",
+        help="Use CUDA for the native SIFT pyramid or compact SIFT extraction on Windows",
     )
     parser.add_argument("--mark-baseline", action="store_true")
 
@@ -1446,6 +1569,8 @@ def resolve_loop_cli_args(argv: list[str] | None = None) -> tuple[argparse.Names
         parser.error("--openblas-threads must be positive")
     if args.pipeline_buffer < 1:
         parser.error("--pipeline-buffer must be positive")
+    if args.coalesce_prefetch and not args.pipeline_extraction:
+        parser.error("--coalesce-prefetch requires --pipeline-extraction")
     if args.tier == "custom" and not args.sequences:
         parser.error("--tier custom requires --sequences")
 
@@ -1531,6 +1656,12 @@ def execute_loop_harness(argv: list[str] | None = None) -> dict[str, Any]:
             openblas_threads=int(args.openblas_threads),
             matching_backend=str(args.matching_backend),
             profile=not bool(args.no_profile),
+            frontend_backend=args.frontend_backend,
+            coalesce_prefetch=args.coalesce_prefetch,
+            stereo_verification_backend=args.stereo_verification_backend,
+            optical_flow_backend=args.optical_flow_backend,
+            sift_pyramid_backend=args.sift_pyramid_backend,
+            windows_core_placement=args.windows_core_placement,
         )
 
     # Phase 2: Post-Exit Evaluation (parent loads poses_root only AFTER estimator subprocesses exit)
@@ -1564,6 +1695,10 @@ def execute_loop_harness(argv: list[str] | None = None) -> dict[str, Any]:
         }
         for opt_key in (
             "matching_backend",
+            "stereo_verification_backend",
+            "optical_flow_backend",
+            "sift_pyramid_backend",
+            "windows_core_placement",
             "frame_latency_ms",
             "loop_events",
             "online_first_metrics",
@@ -1602,7 +1737,12 @@ def execute_loop_harness(argv: list[str] | None = None) -> dict[str, Any]:
         "git_commit": git_commit,
         "tier": args.tier,
         "preset": args.preset,
+        "frontend_backend_requested": args.frontend_backend,
         "matching_backend_requested": str(args.matching_backend),
+        "stereo_verification_backend_requested": args.stereo_verification_backend,
+        "optical_flow_backend_requested": args.optical_flow_backend,
+        "sift_pyramid_backend_requested": args.sift_pyramid_backend,
+        "windows_core_placement_requested": args.windows_core_placement,
         "hypothesis": args.hypothesis,
         "ground_truth_used_for_estimation": False,
         "evaluation_isolation": {

@@ -25,6 +25,7 @@ from loop_harness import (
     compute_paired_baseline_comparison,
     format_comparison_markdown,
     load_reference_baselines,
+    resolve_preset_config,
 )
 from shared_slam import MappingConfig
 
@@ -50,6 +51,30 @@ def test_mapping_config_presets_and_validation():
         MappingConfig.from_preset("verified_baseline", nonexistent_flag=123)
 
 
+def test_covisible_bundle_window_override_preserves_ordinary_window():
+    control, _ = resolve_preset_config()
+    candidate, overrides = resolve_preset_config(config_overrides={"covisible_bundle_max_keyframes": 5})
+    assert control.covisible_bundle_max_keyframes == 8
+    assert candidate.covisible_bundle_max_keyframes == 5
+    assert candidate.bundle_window == control.bundle_window
+    assert candidate.use_covisible_ba
+    assert overrides == {"covisible_bundle_max_keyframes": 5}
+    for invalid in (2, True, 5.0):
+        with pytest.raises(ValueError, match="covisible_bundle_max_keyframes"):
+            resolve_preset_config(config_overrides={"covisible_bundle_max_keyframes": invalid})
+
+
+def test_sift_detection_scale_override_preserves_full_resolution_default():
+    control, _ = resolve_preset_config()
+    tuned, overrides = resolve_preset_config(config_overrides={"sift_detection_scale": 0.78})
+    assert control.sift_detection_scale == 1.0
+    assert tuned.sift_detection_scale == 0.78
+    assert overrides == {"sift_detection_scale": 0.78}
+    for invalid in (0, True, 1.1, float("nan"), "0.78"):
+        with pytest.raises(ValueError, match="sift_detection_scale"):
+            resolve_preset_config(config_overrides={"sift_detection_scale": invalid})
+
+
 def test_airgap_invocation_rejects_overlap_and_sanitizes_env(tmp_path, monkeypatch):
     seq_dir = tmp_path / "kitti" / "sequences" / "04"
     for cam in ("image_0", "image_1"):
@@ -61,6 +86,7 @@ def test_airgap_invocation_rejects_overlap_and_sanitizes_env(tmp_path, monkeypat
     poses_dir.mkdir(parents=True)
 
     monkeypatch.setenv("KITTI_POSES_ROOT", str(poses_dir))
+    monkeypatch.setenv("VISUAL_SLAM_SIFT_FIRST_OCTAVE", "0")
 
     cmd, env, resolved_seq = build_airgapped_estimator_invocation(
         sequence="04",
@@ -72,11 +98,19 @@ def test_airgap_invocation_rejects_overlap_and_sanitizes_env(tmp_path, monkeypat
         seed=0,
         opencv_threads=1,
         max_frames=2,
+        frontend_backend="cuda",
+        stereo_verification_backend="cuda",
+        pipeline_extraction=True,
+        coalesce_prefetch=True,
     )
     assert resolved_seq == seq_dir.resolve()
+    assert cmd[cmd.index("--frontend-backend") + 1] == "cuda"
+    assert cmd[cmd.index("--stereo-verification-backend") + 1] == "cuda"
+    assert "--coalesce-prefetch" in cmd
     assert "--poses-root" not in cmd
     assert str(poses_dir) not in " ".join(cmd)
     assert "KITTI_POSES_ROOT" not in env
+    assert env["VISUAL_SLAM_SIFT_FIRST_OCTAVE"] == "0"
     assert env["OPENBLAS_NUM_THREADS"] == "1"
     assert env["OMP_NUM_THREADS"] == "1"
 
@@ -302,7 +336,8 @@ def test_subprocess_isolation_metadata_matches_enforced_boundary(tmp_path, monke
     assert payload["peak_rss_mb"] == pytest.approx(42.5)
 
 
-def test_matching_backend_invocation_preserves_estimator_config(tmp_path, monkeypatch):
+@pytest.mark.parametrize("core_placement", ["split", "isolated"])
+def test_matching_backend_invocation_preserves_estimator_config(tmp_path, monkeypatch, core_placement):
     import loop_harness
 
     seq_dir = tmp_path / "kitti" / "sequences" / "04"
@@ -328,10 +363,14 @@ def test_matching_backend_invocation_preserves_estimator_config(tmp_path, monkey
             "improved_stereo",
             "--matching-backend",
             "cuda",
+            "--windows-core-placement",
+            core_placement,
         ]
     )
     assert args_cpu.matching_backend == "cpu"
     assert args_cuda.matching_backend == "cuda"
+    assert args_cpu.windows_core_placement == "default"
+    assert args_cuda.windows_core_placement == core_placement
     assert cfg_cpu == cfg_cuda
     assert ov_cpu == ov_cuda == {}
 
@@ -348,6 +387,7 @@ def test_matching_backend_invocation_preserves_estimator_config(tmp_path, monkey
         matching_backend="cpu",
     )
     assert "--matching-backend" not in cmd_cpu
+    assert "--windows-core-placement" not in cmd_cpu
     assert env_cpu["CUDA_VISIBLE_DEVICES"] == "0"
 
     cmd_cuda, _, _ = build_airgapped_estimator_invocation(
@@ -361,9 +401,15 @@ def test_matching_backend_invocation_preserves_estimator_config(tmp_path, monkey
         opencv_threads=2,
         max_frames=2,
         matching_backend="cuda",
+        sift_pyramid_backend="cuda-compact",
+        windows_core_placement=core_placement,
     )
     idx = cmd_cuda.index("--matching-backend")
     assert cmd_cuda[idx + 1] == "cuda"
+    idx = cmd_cuda.index("--sift-pyramid-backend")
+    assert cmd_cuda[idx + 1] == "cuda-compact"
+    idx = cmd_cuda.index("--windows-core-placement")
+    assert cmd_cuda[idx + 1] == core_placement
 
     with pytest.raises(ValueError):
         build_airgapped_estimator_invocation(

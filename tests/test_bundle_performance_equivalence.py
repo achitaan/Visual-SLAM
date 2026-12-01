@@ -8,6 +8,7 @@ from scipy.spatial.transform import Rotation
 import local_bundle as bundle
 from local_bundle import local_bundle_adjustment
 from mapping_geometry import project, right_pixel
+from owned_observation import OwnedObservation
 from slam_state import MapState, MappingKeyframe, Observation
 
 
@@ -133,16 +134,16 @@ def test_solver_rows_match_independent_tuple_loop_projection_oracle(monkeypatch)
     # observations remain the independently generated positive-depth pixels.
     state.landmarks[13].position[2] = -1.0
     point_offset = 6 * len(free_camera_ids)
-    expected_initial = np.r_[
-        *[
+    expected_initial = np.concatenate([
+        *(
             np.r_[
                 Rotation.from_matrix(state.keyframes[ident].pose[:3, :3]).as_rotvec(),
                 state.keyframes[ident].pose[:3, 3],
             ]
             for ident in free_camera_ids
-        ],
+        ),
         np.asarray([state.landmarks[ident].position for ident in selected_ids]).ravel(),
-    ]
+    ])
 
     optimized_dimensions = [
         3 if observation.right_u is not None else 2
@@ -199,6 +200,47 @@ def test_solver_rows_match_independent_tuple_loop_projection_oracle(monkeypatch)
     # positive-depth point's left-u row clip high; its right row stays un-clipped.
     assert captures["clipped"][1][125] == 1e4
     assert captures["clipped"][1][127] > 1e4
+
+
+@pytest.mark.parametrize("use_map_index", [False, True])
+def test_bundle_single_view_propagation_rechecks_observations_changed_during_solve(
+    monkeypatch, use_map_index,
+):
+    state = _disconnected_mixed_state()
+    anchor = 2
+    actual_point = np.array([0.5, 0.4, 8.0])
+    unchanged = state.add_landmark(
+        actual_point, np.ones(128), anchor, {anchor: Observation(np.array([290.0, 250.0]))},
+    )
+    propagated = state.add_landmark(
+        actual_point + [0.2, 0.0, 0.0], np.ones(128), anchor,
+        {anchor: Observation(np.array([296.0, 250.0]))},
+    )
+    correction = 0.04
+    state.keyframes[anchor].pose[0, 3] += correction
+
+    def solve(_residual, initial, **_kwargs):
+        # The fixture's single free camera in the metric component is camera 2.
+        # Restore its original x coordinate, which generated the image observations.
+        result = initial.copy()
+        result[3] -= correction
+        state.add_observation(unchanged, 1, Observation(np.array([300.0, 250.0])))
+        return SimpleNamespace(x=result, nfev=1, success=True)
+
+    monkeypatch.setattr(bundle, "least_squares", solve)
+    result = local_bundle_adjustment(
+        state, MATRIX, BASELINE, window=5, disparity_offset=DISPARITY_OFFSET,
+        use_map_index=use_map_index,
+    )
+    assert result["applied"]
+    assert result["anchor_propagated_single_view_landmarks"] == 1
+    # A point with two observations stays in world coordinates. The single
+    # observation follows its anchor's pure -0.04 m x translation.
+    np.testing.assert_array_equal(state.landmarks[unchanged].position, actual_point)
+    np.testing.assert_allclose(
+        state.landmarks[propagated].position,
+        actual_point + [0.2 - correction, 0.0, 0.0], rtol=0, atol=1e-12,
+    )
 
 
 def _snapshot(state):
@@ -347,3 +389,60 @@ def test_acceptance_and_independent_motion_guard_match_reference(monkeypatch, ch
         reports[1]["max_stereo_motion_rotation_error_deg"], abs=1e-10
     )
     _assert_snapshots_equal(*snapshots)
+
+
+@pytest.mark.parametrize("metric", [False, True])
+def test_batched_bundle_outlier_checks_preserve_the_last_observation(metric):
+    state = MapState(metric=metric)
+    for keyframe_id in range(3):
+        state.keyframes[keyframe_id] = MappingKeyframe(
+            keyframe_id, keyframe_id, np.eye(4), np.empty((0, 2)),
+            np.empty((0, 128)), np.empty(0, dtype=int),
+        )
+    by_landmark = [
+        ([2.0, 3.0, 1.0], {0: ([6.0, 3.0], None), 1: ([2.0, 3.0], 8.0),
+                             2: ([2.0, 3.0], 1.5)}),
+        ([0.1, 0.15, 0.05], {2: ([2.0, 3.0], None), 0: ([2.0, 3.0], None),
+                              1: ([2.0, 3.0], None)}),
+        ([12.0, 3.0, 1.0], {0: ([15.0, 3.0], None), 1: ([15.1, 3.0], None)}),
+    ]
+    records = []
+    for point, observations in by_landmark:
+        observations = {
+            key: Observation(np.asarray(pixel), right) for key, (pixel, right) in observations.items()
+        }
+        ident = state.add_landmark(point, np.ones(128), 0, observations)
+        records.extend((ident, camera, obs) for camera, obs in observations.items())
+
+    count = bundle._cull_bundle_outliers(
+        state, list(state.landmarks.values()), records, np.eye(3), 0.25, 0.25,
+    )
+
+    # With identity K and poses, (2,3,1) projects to (2,3) and right-u 1.5.
+    # The second point is at the depth cutoff and retains the last row visited.
+    # The third has left residuals of 3 and 3.1 px, straddling sqrt(9.21).
+    assert count == (5 if metric else 4)
+    remaining = [list(landmark.observations) for landmark in state.landmarks.values()]
+    assert remaining == ([[2], [1], [0]] if metric else [[1, 2], [1], [0]])
+    assert state.index.landmarks_for_keyframes([0]) == {2}
+
+
+def test_indexed_bundle_cull_reads_full_precision_owned_pixels():
+    state = MapState()
+    state.keyframes = {i: SimpleNamespace(pose=np.eye(4)) for i in range(2)}
+    boundary = np.sqrt(9.21)
+    outside = OwnedObservation(np.array([boundary + 1e-9, 0.0]))
+    inside = OwnedObservation(np.array([0.0, 0.0], dtype=np.float32))
+    ident = state.add_landmark([0.0, 0.0, 1.0], np.ones(128), 0, {0: outside, 1: inside})
+    records = [(0, 0, outside), (0, 1, inside)]
+
+    count = bundle._cull_bundle_outliers(
+        state, [state.landmarks[ident]], records, np.eye(3), 0.0, 0.0,
+        indexed_rows=(np.array([0, 0]), np.array([0, 1]), [0, 1]),
+    )
+
+    # The unit-depth point projects to the origin. Its first residual is just
+    # above sqrt(9.21) in float64 and below the cutoff after float32 rounding.
+    assert count == 1
+    assert list(state.landmarks[ident].observations) == [1]
+    assert state.index.landmarks_for_keyframes([0]) == set()

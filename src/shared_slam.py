@@ -21,8 +21,15 @@ from mapping_geometry import (
 )
 from local_bundle import local_bundle_adjustment
 from live_loops import LiveLoopWorker
+from lazy_stereo_geometry import (
+    MIN_PERSISTENT_TRACKS,
+    MIN_REFRESH_SUPPORT,
+    refine_with_lazy_stereo_geometry,
+    seed_lazy_stereo_geometry,
+)
 from loop_geometry import StereoLoopFrame, verify_loop
 from stage_profile import StageProfile
+from frontend_features import validate_sift_detection_scale
 from keyframe_retrieval import KeyframeRetrieval
 from keyframe_index import KeyframeIndex
 from descriptor_matching import DescriptorMatcher, match_vo_forward
@@ -36,6 +43,7 @@ from stereo_two_view_bundle import (
 )
 
 MAX_SIFT_FEATURES = 10_000
+_STEREO_OCTAVE_WEIGHTS = np.array([1.0 / (1.15 ** octave) for octave in range(6)])
 
 
 def validate_feature_budget(value):
@@ -185,9 +193,24 @@ class MappingConfig:
     stereo_bundle_gauge_mode: str = "veto"
     stereo_bundle_holdout_guard: bool = False
     stereo_verified_reference_retry: bool = False
+    covisible_bundle_max_keyframes: int = 8
+    sift_detection_scale: float = 1.0
+    native_seeded_pnp: bool = False
+    use_lazy_stereo_geometry: bool = False
 
     def __post_init__(self):
         object.__setattr__(self, "features", validate_feature_budget(self.features))
+        object.__setattr__(self, "sift_detection_scale",
+                           validate_sift_detection_scale(self.sift_detection_scale))
+        if not isinstance(self.native_seeded_pnp, bool):
+            raise ValueError("native_seeded_pnp must be a boolean")
+        if not isinstance(self.use_lazy_stereo_geometry, bool):
+            raise ValueError("use_lazy_stereo_geometry must be a boolean")
+        max_keyframes = self.covisible_bundle_max_keyframes
+        if (isinstance(max_keyframes, (bool, np.bool_))
+                or not isinstance(max_keyframes, (int, np.integer)) or max_keyframes < 3):
+            raise ValueError("covisible_bundle_max_keyframes must be an integer of at least 3")
+        object.__setattr__(self, "covisible_bundle_max_keyframes", int(max_keyframes))
         if self.stereo_bundle_holdout_guard and (
                 not self.stereo_pose_arbitration or not self.bundle_enabled
                 or self.stereo_owned_image_bundle or self.stereo_source_history_bundle
@@ -362,7 +385,8 @@ MAPPING_PRESET_NAMES = ("improved_stereo", "verified_baseline", "legacy_default"
 
 class SharedSlam:
     def __init__(self, matrix, stereo=None, config=None, performance=None,
-                 bundle_diagnostic_writer=None, tracking_diagnostics_writer=None):
+                 bundle_diagnostic_writer=None, tracking_diagnostics_writer=None, *,
+                 loop_thread_initializer=None):
         self.performance = performance or PerformanceConfig()
         self.bundle_diagnostic_writer = bundle_diagnostic_writer
         self.bundle_diagnostic_errors = []
@@ -393,6 +417,13 @@ class SharedSlam:
                 "Stereo input must contain calibration and disparity computation only"
             )
         self.config = config or MappingConfig()
+        self._pose_refinement_options = (
+            {"native_seeded_pnp": True} if self.config.native_seeded_pnp else {}
+        )
+        if self.config.sift_detection_scale < 1.0 and (
+            not self.config.use_grid_bucketing or self.performance.frontend_backend != "cpu"
+        ):
+            raise ValueError("sift_detection_scale requires the grid-bucketed SIFT frontend")
         if stereo is None and self.config.bundle_landmark_policy == "joint_tracks":
             raise ValueError("Joint landmark tracks currently require calibrated stereo")
         if stereo is None and getattr(self.config, "stereo_bundle_holdout_guard", False):
@@ -474,7 +505,6 @@ class SharedSlam:
         self.current_left_gray = self.current_right_gray = None
         self.stereo_depth_verification = {}
         self.stereo_map_depth_verification = {}
-        self.map = MapState(metric=stereo is not None)
         # Low-contrast road and surface texture can supply spatial support that
         # high-contrast repeated edges lack. Pose acceptance remains unchanged.
         contrast = self.config.stereo_feature_contrast_threshold if stereo is not None else 0.04
@@ -489,6 +519,49 @@ class SharedSlam:
             if getattr(self.config, "use_grid_bucketing", False)
             else None
         )
+        self.cuda_frontend = None
+        self.cuda_frontend_device = None
+        self.cuda_frontend_reason = None
+        if self.performance.frontend_backend == "cuda":
+            from local_gpu_frontend import create_cuda_frontend
+
+            self.cuda_frontend, self.cuda_frontend_device, self.cuda_frontend_reason = create_cuda_frontend(
+                features=self.config.features, grid_bucketing=self.config.use_grid_bucketing,
+            )
+        self.cuda_sift_pyramid = None
+        self.cuda_sift_pyramid_reason = None
+        if self.performance.sift_pyramid_backend != "cpu":
+            if self._grid_detector is not None and self.cuda_frontend is None:
+                from cuda_sift_pyramid import create_cuda_sift_pyramid
+
+                self.cuda_sift_pyramid, self.cuda_sift_pyramid_reason = create_cuda_sift_pyramid(
+                    compact=self.performance.sift_pyramid_backend == "cuda-compact",
+                )
+            else:
+                self.cuda_sift_pyramid_reason = "CUDA SIFT pyramid requires native grid-bucketed extraction"
+        self.cuda_stereo_verifier = None
+        self.cuda_stereo_verifier_reason = None
+        if self.stereo is not None and self.performance.stereo_verification_backend == "cuda":
+            from cuda_stereo_verification import create_cuda_stereo_verifier
+
+            self.cuda_stereo_verifier, self.cuda_stereo_verifier_reason = create_cuda_stereo_verifier()
+        self.cuda_optical_flow = None
+        self.cuda_optical_flow_reason = None
+        if self.performance.optical_flow_backend == "cuda":
+            if self.stereo is not None and self.performance.pipeline_extraction and self.performance.cpu_optimizations:
+                from cuda_optical_flow import create_cuda_optical_flow
+
+                self.cuda_optical_flow, self.cuda_optical_flow_reason = create_cuda_optical_flow()
+            else:
+                self.cuda_optical_flow_reason = "CUDA optical flow requires pipelined lazy stereo tracking"
+        self._lazy_stereo_geometry_enabled = (
+            self.config.use_lazy_stereo_geometry and self.cuda_optical_flow is not None
+            and self.config.stereo_depth_policy == "verified_all"
+            and self.config.stereo_map_depth_policy == "verified"
+        )
+        self._lazy_stereo_geometry = None
+        self.map = MapState(metric=stereo is not None,
+                            defer_bulk_landmark_positions=self._lazy_stereo_geometry_enabled)
         self._fast_stereo_sgbm = None
         if (
             self.stereo is not None
@@ -526,6 +599,10 @@ class SharedSlam:
             max_keyframes=getattr(self.config, "max_live_loop_keyframes", 300),
             use_weighted_pgo=bool(getattr(self.config, "use_weighted_pgo", False)),
             use_vlad_retrieval=bool(getattr(self.config, "use_vlad_loop_retrieval", False)),
+            min_schedule_frame_gap=(
+                16 if self._lazy_stereo_geometry_enabled and self.config.loop_mode == "live" else 20
+            ),
+            thread_initializer=loop_thread_initializer,
         )
         self.retrieval = KeyframeRetrieval()
         self.retrieval_index = KeyframeIndex() if self.performance.retrieval == 'indexed' else None
@@ -545,6 +622,36 @@ class SharedSlam:
     def _match(self, first, second):
         self.profile.count('descriptor_pairs', len(first) * len(second))
         return self.profile.call('matching', self.matcher, first, second)
+
+    def _verify_stereo_candidates(self, left, right, pixels, config, bounds):
+        verify = getattr(self, "cuda_stereo_verifier", None) or verify_stereo_depth_candidates
+        return verify(left, right, pixels, config, bounds)
+
+    def _stereo_pose_weights(self, landmark_ids, pixels, right_u):
+        landmarks = [self.map.landmarks.get(ident) for ident in landmark_ids]
+        octave = np.fromiter(
+            (min(max(int(getattr(landmark, "octave", 0)), 0), 5) for landmark in landmarks),
+            dtype=np.intp, count=len(landmarks),
+        )
+        far = np.fromiter(
+            (getattr(landmark, "is_far", False) for landmark in landmarks),
+            dtype=bool, count=len(landmarks),
+        )
+        octave_weights = _STEREO_OCTAVE_WEIGHTS[octave]
+        right = np.asarray(right_u, dtype=float).copy()
+        right[far] = np.nan
+        weights = np.ones((len(landmarks), 3), dtype=float)
+        weights[:, :2] = octave_weights[:, None]
+        weights[far, 2] = 0.0
+        stereo_rows = np.flatnonzero(np.isfinite(right))
+        disparities = pixels[stereo_rows, 0] - right[stereo_rows] - float(self.stereo.disparity_offset)
+        weights[stereo_rows, 2] = 0.2 * octave_weights[stereo_rows]
+        positive_depth = disparities > 0.5
+        depth_rows = stereo_rows[positive_depth]
+        baseline = float(self.stereo.baseline)
+        depths = float(self.K[0, 0]) * baseline / disparities[positive_depth]
+        weights[depth_rows, 2] = octave_weights[depth_rows] / np.sqrt(1.0 + (depths / (40.0 * baseline)) ** 2)
+        return right, weights
 
     def _cached_landmarks(self):
         # A correction and its revision must be observed as one snapshot. A
@@ -627,7 +734,7 @@ class SharedSlam:
                     bounds = (max(0., offset+bf/100.), min(96., offset+bf/.1))
                     if bounds[0] < bounds[1]:
                         measured, counters = self.profile.call(
-                            'stereo_depth_verification', verify_stereo_depth_candidates,
+                            'stereo_depth_verification', self._verify_stereo_candidates,
                             self.current_left_gray, self.current_right_gray,
                             np.asarray(pixels, float)[ids], self.stereo_search_config, bounds)
             for key, value in counters.items():
@@ -704,7 +811,7 @@ class SharedSlam:
                     bounds = (max(0., offset+bf/100), min(96., offset+bf/.1))
                     if bounds[0] < bounds[1]:
                         measured, counters = self.profile.call(
-                            'stereo_depth_verification', verify_stereo_depth_candidates,
+                            'stereo_depth_verification', self._verify_stereo_candidates,
                             self.current_left_gray, self.current_right_gray,
                             pixels[candidates], self.stereo_search_config, bounds)
                         for key, value in counters.items():
@@ -783,7 +890,7 @@ class SharedSlam:
             id(self.current_right_gray),
             bounds,
             self.stereo_search_config,
-            id(verify_stereo_depth_candidates),
+            id(getattr(self, "cuda_stereo_verifier", None) or verify_stereo_depth_candidates),
         )
         frame_cache = getattr(self, "_frame_verified_right_cache", None)
         if frame_cache is not None and isinstance(frame_cache, dict):
@@ -797,7 +904,7 @@ class SharedSlam:
                 _, uniq_idx, inv_idx = np.unique(packed, return_index=True, return_inverse=True)
                 unique_pts = query_px[uniq_idx]
                 unique_measured, result_counts = self.profile.call(
-                    'stereo_map_depth_verification', verify_stereo_depth_candidates,
+                    'stereo_map_depth_verification', self._verify_stereo_candidates,
                     self.current_left_gray, self.current_right_gray, unique_pts,
                     self.stereo_search_config, bounds)
                 measured = unique_measured[inv_idx]
@@ -833,7 +940,7 @@ class SharedSlam:
                 if miss_positions:
                     unique_pts = query_px[miss_positions]
                     unique_measured, result_counts = self.profile.call(
-                        'stereo_map_depth_verification', verify_stereo_depth_candidates,
+                        'stereo_map_depth_verification', self._verify_stereo_candidates,
                         self.current_left_gray, self.current_right_gray, unique_pts,
                         self.stereo_search_config, bounds)
                     for key, val in zip(miss_keys, unique_measured.tolist()):
@@ -850,7 +957,7 @@ class SharedSlam:
                     counters['verified'] = counters.get('verified', 0) + int(hit_verified)
         else:
             measured, result_counts = self.profile.call(
-                'stereo_map_depth_verification', verify_stereo_depth_candidates,
+                'stereo_map_depth_verification', self._verify_stereo_candidates,
                 self.current_left_gray, self.current_right_gray, pixels[ids],
                 self.stereo_search_config, bounds)
             for key, value in result_counts.items():
@@ -877,11 +984,21 @@ class SharedSlam:
         if (self.stereo is not None and right is not None
                 and self.config.stereo_depth_policy == 'verified_all'):
             right_gray = cv.cvtColor(right, cv.COLOR_BGR2GRAY) if right.ndim == 3 else right
-            self.current_left_gray = np.asarray(gray, np.float32)
-            self.current_right_gray = np.asarray(right_gray, np.float32)
-        if getattr(self.config, "use_grid_bucketing", False):
+        cuda_frontend = getattr(self, "cuda_frontend", None)
+        cuda_disparity = None
+        if cuda_frontend is not None:
+            stereo_input = None
+            if self.stereo is not None:
+                if right is None or right.shape[:2] != image.shape[:2]:
+                    raise ValueError("Stereo requires matching right image")
+                if self.config.stereo_depth_policy != "verified_all":
+                    right_gray = cv.cvtColor(right, cv.COLOR_BGR2GRAY) if right.ndim == 3 else right
+                    stereo_input = right_gray
+            pixels, desc, self._current_octaves, cuda_disparity = cuda_frontend.frame(gray, stereo_input)
+        elif getattr(self.config, "use_grid_bucketing", False):
             from frontend_features import extract_grid_bucketed_sift
 
+            sift_pyramid = getattr(self, "cuda_sift_pyramid", None)
             bucketed = extract_grid_bucketed_sift(
                 gray,
                 target_features=self.config.features,
@@ -890,6 +1007,8 @@ class SharedSlam:
                 contrast_threshold=self.config.stereo_feature_contrast_threshold,
                 detector=self._grid_detector,
                 build_cv_keypoints=False,
+                native_sift=None if sift_pyramid is None else sift_pyramid.extract,
+                detection_scale=self.config.sift_detection_scale,
             )
             pixels = bucketed.pixels
             desc = bucketed.descriptors
@@ -913,9 +1032,15 @@ class SharedSlam:
                     cv.cvtColor(right, cv.COLOR_BGR2GRAY) if right.ndim == 3 else right
                 )
             if self.config.stereo_depth_policy == 'verified_all':
-                self.current_left_gray = np.asarray(gray, np.float32)
-                self.current_right_gray = np.asarray(right_gray, np.float32)
+                if (getattr(self, "cuda_stereo_verifier", None) is not None
+                        and gray.dtype == right_gray.dtype == np.uint8):
+                    self.current_left_gray, self.current_right_gray = gray, right_gray
+                else:
+                    self.current_left_gray = np.asarray(gray, np.float32)
+                    self.current_right_gray = np.asarray(right_gray, np.float32)
                 self.current_disparity = None
+            elif cuda_frontend is not None:
+                self.current_disparity = cuda_disparity
             else:
                 from frontend_pipeline import _clone_half_sgbm, _compute_disparity_f32
 
@@ -1000,6 +1125,42 @@ class SharedSlam:
         except (AttributeError, KeyError, TypeError, ValueError, OverflowError):
             return None
 
+    def _insert_verified_stereo_landmarks(self, frame, pose, map_points, map_right_u,
+                                          groups, group_ids, blocked_groups):
+        first_rows = np.fromiter((members[0] for members in groups), dtype=np.intp, count=len(groups))
+        representative = first_rows[group_ids]
+        aliases = np.bincount(group_ids, minlength=len(groups)) > 1
+        valid = (frame.landmark_ids < 0) & np.isfinite(map_points).all(axis=1) & np.isfinite(map_right_u)
+        with np.errstate(invalid="ignore", over="ignore"):
+            point = map_points[representative]
+            right = map_right_u[representative]
+            valid &= (np.abs(map_points - point) <= 1e-6 + 1e-6 * np.abs(point)).all(axis=1)
+            valid &= np.abs(map_right_u - right) <= 1e-6 + 1e-6 * np.abs(right)
+            keep = np.ones(len(groups), dtype=bool)
+            keep[group_ids[~valid]] = False
+            if blocked_groups:
+                keep[list(blocked_groups)] = False
+            rows = first_rows[keep]
+            if not len(rows):
+                return
+            rotation, translation = pose[:3, :3], pose[:3, 3]
+            world = map_points @ rotation.T + translation
+            # The per-point projection for orientation aliases retains its scalar rounding.
+            for row in first_rows[keep & aliases]:
+                world[row] = rotation @ map_points[row] + translation
+
+        # The original singleton batch stores float32 pixels. Alias observations
+        # inserted individually keep their supplied dtype and share the float32 identity.
+        preserve_dtype = aliases[keep] if frame.pixels.dtype == np.float64 else None
+        new_ids = self.map.add_landmarks_batch(
+            world[rows], frame.descriptors[rows], frame.id, frame.pixels[rows], map_right_u[rows],
+            frame.octaves[rows], preserve_pixel_dtype=preserve_dtype,
+        )
+        by_group = np.empty(len(groups), dtype=np.intp)
+        by_group[keep] = new_ids
+        added = keep[group_ids]
+        frame.landmark_ids[added] = by_group[group_ids[added]]
+
     def _keyframe(self, index, pose, pixels, desc, points, right_u, associations,
                   frontend_seed_payload=None):
         frontend_seed_payload = self._consume_frontend_seed_payload(
@@ -1039,13 +1200,8 @@ class SharedSlam:
         # otherwise preserve the flow observation as its own row below.
         tracked_pixels = {int(lid): np.asarray(pixel).reshape(2) for lid, pixel in tracks}
         groups, group_ids = self._physical_pixel_groups(pixels)
-        physical_group_lookup = {
-            self._physical_pixel_key(pixels[members[0]]): group_id
-            for group_id, members in enumerate(groups)
-            if np.isfinite(pixels[members[0]]).all()
-        }
-        group_for_feature = {int(feature): int(group_ids[feature])
-                             for feature in range(len(pixels))}
+        physical_group_lookup = self._finite_physical_group_lookup(pixels, groups)
+        group_for_feature = group_ids.tolist()
         linked_groups = {}
         for feature, lid in associations.items():
             linked_groups.setdefault(lid, set()).add(group_for_feature[feature])
@@ -1113,16 +1269,21 @@ class SharedSlam:
         # Propagate a single existing identity across every SIFT orientation
         # row at that exact pixel. Conflicting IDs are ambiguous: leave that
         # pixel group unlinked and do not create a replacement landmark.
-        groups, group_ids = self._physical_pixel_groups(pixels)
-        physical_group_lookup = {
-            self._physical_pixel_key(pixels[members[0]]): group_id
-            for group_id, members in enumerate(groups)
-            if np.isfinite(pixels[members[0]]).all()
-        }
+        if appended_pixels:
+            groups, group_ids = self._physical_pixel_groups(pixels)
+            physical_group_lookup = self._finite_physical_group_lookup(pixels, groups)
+            group_for_feature = group_ids.tolist()
+        landmarks = self.map.landmarks
         clean_associations = {}
         for group_id, members in enumerate(groups):
+            if len(members) == 1:
+                feature = members[0]
+                lid = associations.get(feature)
+                if lid in landmarks:
+                    clean_associations[feature] = lid
+                continue
             ids = {associations[feature] for feature in members
-                   if feature in associations and associations[feature] in self.map.landmarks}
+                   if feature in associations and associations[feature] in landmarks}
             if len(ids) > 1:
                 blocked_groups.add(group_id)
                 continue
@@ -1135,7 +1296,7 @@ class SharedSlam:
         # measurement can select its own pixel; otherwise drop the ambiguous ID.
         associated_groups = {}
         for feature, lid in clean_associations.items():
-            associated_groups.setdefault(lid, set()).add(int(group_ids[feature]))
+            associated_groups.setdefault(lid, set()).add(group_for_feature[feature])
         for lid, linked in list(associated_groups.items()):
             if len(linked) <= 1:
                 continue
@@ -1148,7 +1309,7 @@ class SharedSlam:
             if keep is None:
                 blocked_groups.update(linked)
             clean_associations = {feature: value for feature, value in clean_associations.items()
-                                  if value != lid or int(group_ids[feature]) == keep}
+                                  if value != lid or group_for_feature[feature] == keep}
 
         # Track aliases are represented once for subsequent LK and prediction.
         self.accepted_tracks = self._unique_physical_tracks(tracks)
@@ -1224,134 +1385,154 @@ class SharedSlam:
                 lid, ident, OwnedObservation(observed_pixel.copy(), measured_right)
             )
         if self.stereo is not None:
-            _R_kf = pose[:3, :3]
-            _t_kf = pose[:3, 3]
-            with np.errstate(invalid="ignore", over="ignore"):
-                _world_map = map_points @ _R_kf.T + _t_kf
-            _lm_ids_arr = frame.landmark_ids
-            _n_oct = len(kf_octaves)
-            _add_lm = self.map.add_landmark
-            _add_lm_batch = self.map.add_landmarks_batch
-            _valid_single = (
-                (_lm_ids_arr < 0)
-                & np.isfinite(map_points).all(axis=1)
-                & np.isfinite(map_right_u)
-            ).tolist()
-            _batch_f0: list[int] = []
-
-            def _flush_batch():
-                if not _batch_f0:
-                    return
-                idx_arr = np.asarray(_batch_f0, dtype=np.intp)
-                if _n_oct >= len(pixels):
-                    octs = kf_octaves[idx_arr]
-                else:
-                    octs = [int(kf_octaves[f]) if f < _n_oct else 0 for f in _batch_f0]
-                lids = _add_lm_batch(
-                    _world_map[idx_arr],
-                    desc[idx_arr],
-                    ident,
-                    pixels[idx_arr],
-                    map_right_u[idx_arr],
-                    octs,
-                    is_far=False,
+            seed_fallback = (self.config.stereo_map_frontend_seed_fallback
+                             and frontend_seed_points is not None and frontend_seed_right_u is not None)
+            if (self.performance.cpu_optimizations and map_depth_verified and not seed_fallback
+                    and map_points.dtype == map_right_u.dtype == np.float64
+                    and pixels.dtype in (np.dtype(np.float32), np.dtype(np.float64))):
+                self._insert_verified_stereo_landmarks(
+                    frame, pose, map_points, map_right_u, groups, group_ids, blocked_groups,
                 )
-                _lm_ids_arr[idx_arr] = lids
-                _batch_f0.clear()
+            else:
+                _R_kf = pose[:3, :3]
+                _t_kf = pose[:3, 3]
+                with np.errstate(invalid="ignore", over="ignore"):
+                    _world_map = map_points @ _R_kf.T + _t_kf
+                _lm_ids_arr = frame.landmark_ids
+                _n_oct = len(kf_octaves)
+                _add_lm = self.map.add_landmark
+                _add_lm_batch = self.map.add_landmarks_batch
+                _valid_single = (
+                    (_lm_ids_arr < 0)
+                    & np.isfinite(map_points).all(axis=1)
+                    & np.isfinite(map_right_u)
+                ).tolist()
+                _batch_f0: list[int] = []
+                _batch_aliases: list[list[int]] = []
 
-            for group_id, members in enumerate(groups):
-                if group_id in blocked_groups:
-                    continue
-                if len(members) == 1:
-                    f0 = members[0]
-                    if _valid_single[f0]:
-                        _batch_f0.append(f0)
-                        continue
-                    if _lm_ids_arr[f0] >= 0:
-                        continue
-                    values = map_points[f0:f0 + 1]
-                    rights = map_right_u[f0:f0 + 1]
-                    seed_values = values
-                    seed_right = None
-                    verified_group = False
-                else:
-                    if any(_lm_ids_arr[feature] >= 0 for feature in members):
-                        continue
-                    values = map_points[members]
-                    rights = map_right_u[members]
-                    finite = np.isfinite(values).all(axis=1) & np.isfinite(rights)
-                    if finite.all():
-                        v0 = values[0]
-                        r0 = rights[0]
-                        verified_group = bool(
-                            np.all(np.abs(values - v0) <= 1e-6 + 1e-6 * np.abs(v0))
-                            and np.all(np.abs(rights - r0) <= 1e-6 + 1e-6 * abs(float(r0)))
-                        )
+                def _flush_batch():
+                    if not _batch_f0:
+                        return
+                    idx_arr = np.asarray(_batch_f0, dtype=np.intp)
+                    if _n_oct >= len(pixels):
+                        octs = kf_octaves[idx_arr]
                     else:
-                        verified_group = False
-                    seed_values = values
-                    seed_right = float(rights[0]) if verified_group else None
-                if not verified_group:
-                    # Only an all-NaN provider abstention may use the fresh
-                    # current-frame extraction as a point seed. Partial/Inf
-                    # output and alias disagreement remain fail-closed.
-                    if not (
-                        map_depth_verified
-                        and self.config.stereo_map_frontend_seed_fallback
-                        and frontend_seed_points is not None
-                        and frontend_seed_right_u is not None
-                    ):
+                        octs = [int(kf_octaves[f]) if f < _n_oct else 0 for f in _batch_f0]
+                    lids = _add_lm_batch(
+                        _world_map[idx_arr],
+                        desc[idx_arr],
+                        ident,
+                        pixels[idx_arr],
+                        map_right_u[idx_arr],
+                        octs,
+                        is_far=False,
+                    )
+                    _lm_ids_arr[idx_arr] = lids
+                    for members in _batch_aliases:
+                        _lm_ids_arr[members[1:]] = _lm_ids_arr[members[0]]
+                    _batch_f0.clear()
+                    _batch_aliases.clear()
+
+                for group_id, members in enumerate(groups):
+                    if group_id in blocked_groups:
                         continue
                     if len(members) == 1:
                         f0 = members[0]
-                        if not (np.isnan(values[0]).all() and np.isnan(rights[0])):
+                        if _valid_single[f0]:
+                            _batch_f0.append(f0)
                             continue
-                        sv0 = frontend_seed_points[f0]
-                        sr0 = frontend_seed_right_u[f0]
-                        sx, sy, sz = float(sv0[0]), float(sv0[1]), float(sv0[2])
-                        if not (
-                            _isfinite(sx) and _isfinite(sy) and _isfinite(sz)
-                            and _isfinite(float(sr0))
-                            and 0.1 < sz < 100.0
-                        ):
+                        if _lm_ids_arr[f0] >= 0:
                             continue
-                        seed_values = frontend_seed_points[f0:f0 + 1]
+                        values = map_points[f0:f0 + 1]
+                        rights = map_right_u[f0:f0 + 1]
+                        seed_values = values
+                        seed_right = None
+                        verified_group = False
                     else:
-                        if not (np.isnan(values).all() and np.isnan(rights).all()):
+                        if any(_lm_ids_arr[feature] >= 0 for feature in members):
                             continue
-                        seed_values = frontend_seed_points[members]
-                        seed_rights = frontend_seed_right_u[members]
-                        if (
-                            seed_values.shape != values.shape
-                            or seed_rights.shape != rights.shape
-                            or not np.isfinite(seed_values).all()
-                            or not np.isfinite(seed_rights).all()
-                            or np.any(seed_values[:, 2] <= 0.1)
-                            or np.any(seed_values[:, 2] >= 100.0)
-                            or not np.allclose(seed_values, seed_values[0],
-                                               rtol=1e-6, atol=1e-6)
-                            or not np.allclose(seed_rights, seed_rights[0],
-                                               rtol=1e-6, atol=1e-6)
+                        values = map_points[members]
+                        rights = map_right_u[members]
+                        finite = np.isfinite(values).all(axis=1) & np.isfinite(rights)
+                        if finite.all():
+                            v0 = values[0]
+                            r0 = rights[0]
+                            verified_group = bool(
+                                np.all(np.abs(values - v0) <= 1e-6 + 1e-6 * np.abs(v0))
+                                and np.all(np.abs(rights - r0) <= 1e-6 + 1e-6 * abs(float(r0)))
+                            )
+                        else:
+                            verified_group = False
+                        seed_values = values
+                        seed_right = float(rights[0]) if verified_group else None
+                    if not verified_group:
+                        # Only an all-NaN provider abstention may use the fresh
+                        # current-frame extraction as a point seed. Partial/Inf
+                        # output and alias disagreement remain fail-closed.
+                        if not (
+                            map_depth_verified
+                            and self.config.stereo_map_frontend_seed_fallback
+                            and frontend_seed_points is not None
+                            and frontend_seed_right_u is not None
                         ):
                             continue
+                        if len(members) == 1:
+                            f0 = members[0]
+                            if not (np.isnan(values[0]).all() and np.isnan(rights[0])):
+                                continue
+                            sv0 = frontend_seed_points[f0]
+                            sr0 = frontend_seed_right_u[f0]
+                            sx, sy, sz = float(sv0[0]), float(sv0[1]), float(sv0[2])
+                            if not (
+                                _isfinite(sx) and _isfinite(sy) and _isfinite(sz)
+                                and _isfinite(float(sr0))
+                                and 0.1 < sz < 100.0
+                            ):
+                                continue
+                            seed_values = frontend_seed_points[f0:f0 + 1]
+                        else:
+                            if not (np.isnan(values).all() and np.isnan(rights).all()):
+                                continue
+                            seed_values = frontend_seed_points[members]
+                            seed_rights = frontend_seed_right_u[members]
+                            if (
+                                seed_values.shape != values.shape
+                                or seed_rights.shape != rights.shape
+                                or not np.isfinite(seed_values).all()
+                                or not np.isfinite(seed_rights).all()
+                                or np.any(seed_values[:, 2] <= 0.1)
+                                or np.any(seed_values[:, 2] >= 100.0)
+                                or not np.allclose(seed_values, seed_values[0],
+                                                   rtol=1e-6, atol=1e-6)
+                                or not np.allclose(seed_rights, seed_rights[0],
+                                                   rtol=1e-6, atol=1e-6)
+                            ):
+                                continue
+                    feature = members[0]
+                    world = _R_kf @ seed_values[0] + _t_kf
+                    if verified_group and pixels.dtype == np.float32:
+                        # Keep the original per-point projection for orientation
+                        # aliases, then insert them in the same order as singletons.
+                        _world_map[feature] = world
+                        _batch_f0.append(feature)
+                        _batch_aliases.append(members)
+                        continue
+                    _flush_batch()
+                    lm_oct = int(kf_octaves[feature]) if feature < _n_oct else 0
+                    lid = _add_lm(
+                        world,
+                        desc[feature],
+                        ident,
+                        {
+                            ident: OwnedObservation(
+                                pixels[feature], seed_right
+                            )
+                        },
+                        octave=lm_oct,
+                        is_far=False,
+                    )
+                    _lm_ids_arr[members] = lid
                 _flush_batch()
-                feature = members[0]
-                world = _R_kf @ seed_values[0] + _t_kf
-                lm_oct = int(kf_octaves[feature]) if feature < _n_oct else 0
-                lid = _add_lm(
-                    world,
-                    desc[feature],
-                    ident,
-                    {
-                        ident: OwnedObservation(
-                            pixels[feature], seed_right
-                        )
-                    },
-                    octave=lm_oct,
-                    is_far=False,
-                )
-                _lm_ids_arr[members] = lid
-            _flush_batch()
             if getattr(self.config, "use_projective_tracking", False) and ident > 0:
                 from local_map_tracker import fuse_neighbor_landmarks
 
@@ -2122,7 +2303,10 @@ class SharedSlam:
                         }
                     cands = {int(lid): (pixels[fidx], int(fidx)) for lid, fidx in proj_map.items()}
             if not used_projective:
-                descriptors, descriptor_landmark_ids = self._landmark_descriptor_bank(landmarks)
+                if not relocalize and candidate_ids is None:
+                    descriptors, descriptor_landmark_ids = self._map_tracking_descriptor_bank(landmarks)
+                else:
+                    descriptors, descriptor_landmark_ids = self._landmark_descriptor_bank(landmarks)
                 pairs = self._match(descriptors, desc)
                 if arbitration is not None:
                     arbitration['excluded_landmarks'].update(
@@ -2202,53 +2386,21 @@ class SharedSlam:
                 and cached_lk[2] == id(self.current_gray)
                 and cv.calcOpticalFlowPyrLK is _ORIGINAL_CALC_OPTICAL_FLOW_PYR_LK
             ):
-                lk_map = cached_lk[3]
-                n_pt = len(previous_tracks)
-                hit_all = True
-                f_arr = np.empty((n_pt, 1, 2), dtype=np.float32)
-                ok_arr = np.empty((n_pt, 1), dtype=np.uint8)
-                rev_arr = np.empty((n_pt, 1, 2), dtype=np.float32)
-                bok_arr = np.empty((n_pt, 1), dtype=np.uint8)
-                for j, (lid, _) in enumerate(previous_tracks):
-                    entry = lk_map.get(lid)
-                    if entry is None:
-                        hit_all = False
-                        break
-                    f_arr[j, 0] = entry[0]
-                    ok_arr[j, 0] = entry[1]
-                    rev_arr[j, 0] = entry[2]
-                    bok_arr[j, 0] = entry[3]
-                if hit_all:
-                    flowed, ok, reversed_pixels, back_ok = f_arr, ok_arr, rev_arr, bok_arr
+                cached_tracks, forward, forward_ok, backward, backward_ok = cached_lk[3:]
+                row_for_landmark = {lid: row for row, (lid, _) in enumerate(cached_tracks)}
+                rows = [row_for_landmark.get(lid, -1) for lid, _ in previous_tracks]
+                if -1 not in rows:
+                    flowed = forward[rows].astype(np.float32, copy=False)
+                    ok = forward_ok[rows].astype(np.uint8, copy=False).reshape(-1, 1)
+                    reversed_pixels = backward[rows].astype(np.float32, copy=False)
+                    back_ok = backward_ok[rows].astype(np.uint8, copy=False).reshape(-1, 1)
                     used_fast_lk = True
             if not used_fast_lk and cv.calcOpticalFlowPyrLK is _ORIGINAL_CALC_OPTICAL_FLOW_PYR_LK:
                 try:
-                    from native_accel import build_lk_pyramid_avx512, track_lk_pyramids_avx512
-                    prev_pyr = getattr(self, "previous_lk_pyramid", None)
-                    curr_pyr = getattr(self, "current_lk_pyramid", None)
-                    if (prev_pyr is None or prev_pyr.source_gray is not self.previous_gray
-                            or prev_pyr.max_level < lk_levels):
-                        prev_pyr = build_lk_pyramid_avx512(self.previous_gray, max_level=lk_levels)
-                        self.previous_lk_pyramid = prev_pyr
-                    if (curr_pyr is None or curr_pyr.source_gray is not self.current_gray
-                            or curr_pyr.max_level < lk_levels):
-                        curr_pyr = build_lk_pyramid_avx512(self.current_gray, max_level=lk_levels)
-                        self.current_lk_pyramid = curr_pyr
-                    if prev_pyr is not None and curr_pyr is not None:
-                        res_fwd = track_lk_pyramids_avx512(
-                            prev_pyr, curr_pyr, old_pixels, predicted_pixels,
-                            max_level=lk_levels, use_initial_flow=True,
-                        )
-                        if res_fwd is not None:
-                            flowed, ok = res_fwd
-                            res_bwd = track_lk_pyramids_avx512(
-                                curr_pyr, prev_pyr, flowed,
-                                old_pixels if lk_levels >= 4 else None,
-                                max_level=lk_levels, use_initial_flow=(lk_levels >= 4),
-                            )
-                            if res_bwd is not None:
-                                reversed_pixels, back_ok = res_bwd
-                                used_fast_lk = True
+                    pair = self._track_pyramid_pair(old_pixels, predicted_pixels, lk_levels)
+                    if pair is not None:
+                        flowed, ok, reversed_pixels, back_ok = pair
+                        used_fast_lk = True
                 except Exception:
                     used_fast_lk = False
 
@@ -2301,7 +2453,14 @@ class SharedSlam:
                     landmarks_map = self.map.landmarks
                     n_pixels = len(pixels)
                     valid_j_list = valid_j.tolist()
-                    if n_pixels and valid_j_list:
+                    nearest_rows = None
+                    if n_pixels and self.performance.cpu_optimizations:
+                        from native_accel import nearest_lk_detector_rows
+
+                        rows = nearest_lk_detector_rows(pixels, flowed_pts[valid_j])
+                        if rows is not None:
+                            nearest_rows = rows.tolist()
+                    if n_pixels and nearest_rows is None:
                         px_order = np.argsort(pixels[:, 0], kind="mergesort")
                         px_sx = pixels[px_order, 0]
                         px_sy = pixels[px_order, 1]
@@ -2335,7 +2494,9 @@ class SharedSlam:
                                 flow_conflicts += 1
                                 continue
                         feature = -1
-                        if n_pixels:
+                        if nearest_rows is not None:
+                            feature = nearest_rows[idx_pos]
+                        elif n_pixels:
                             lo = lo_list[idx_pos]
                             hi = hi_list[idx_pos]
                             if hi > lo:
@@ -2399,6 +2560,7 @@ class SharedSlam:
                 self.config.min_inliers if not relocalize else 20,
                 initial_pose=seed,
                 diagnostics=diagnostics,
+                **self._pose_refinement_options,
             )
             measured_right = None
             if solution is not None and self.stereo is not None:
@@ -2408,28 +2570,9 @@ class SharedSlam:
                     right_for_refine = measured_right
                     weights_uv_uR = None
                     if use_hetero:
-                        right_for_refine = np.asarray(measured_right, dtype=float).copy()
-                        weights_uv_uR = np.ones((len(identifiers), 3), dtype=float)
-                        fx_val = float(self.K[0, 0])
-                        bl_val = float(self.stereo.baseline)
-                        doff_val = float(self.stereo.disparity_offset)
-                        z_close = 40.0 * bl_val
-                        for row_i, lid in enumerate(identifiers):
-                            lm_obj = self.map.landmarks.get(lid)
-                            oct_v = int(getattr(lm_obj, "octave", 0)) if lm_obj is not None else 0
-                            w_oct = 1.0 / (1.15 ** min(max(oct_v, 0), 5))
-                            weights_uv_uR[row_i, 0] = w_oct
-                            weights_uv_uR[row_i, 1] = w_oct
-                            if lm_obj is not None and getattr(lm_obj, "is_far", False):
-                                right_for_refine[row_i] = np.nan
-                                weights_uv_uR[row_i, 2] = 0.0
-                            elif np.isfinite(right_for_refine[row_i]):
-                                disp = float(observations[row_i, 0] - right_for_refine[row_i] - doff_val)
-                                if disp > 0.5:
-                                    z_est = fx_val * bl_val / disp
-                                    weights_uv_uR[row_i, 2] = w_oct / float(np.sqrt(1.0 + (z_est / z_close) ** 2))
-                                else:
-                                    weights_uv_uR[row_i, 2] = 0.2 * w_oct
+                        right_for_refine, weights_uv_uR = self._stereo_pose_weights(
+                            identifiers, observations, measured_right,
+                        )
                     solution, stereo_diagnostics = refine_stereo_map_pose(
                         solution, positions, observations, right_for_refine, self.K,
                         self.stereo.baseline, size,
@@ -2739,6 +2882,16 @@ class SharedSlam:
             x, y = pixel.tolist()
             return (x, y)
         return tuple(np.asarray(pixel, np.float32).tolist())
+
+    @classmethod
+    def _finite_physical_group_lookup(cls, pixels, groups):
+        representatives = pixels[[members[0] for members in groups]]
+        finite_groups = np.flatnonzero(np.isfinite(representatives).all(axis=1))
+        if cls._physical_pixel_key is _ORIGINAL_PHYSICAL_PIXEL_KEY:
+            values = representatives[finite_groups].astype(np.float32, copy=False).tolist()
+            return {tuple(pixel): group for group, pixel in zip(finite_groups.tolist(), values)}
+        return {cls._physical_pixel_key(representatives[group]): group
+                for group in finite_groups.tolist()}
 
     @classmethod
     def _physical_pixel_groups(cls, pixels, *, need_groups=True):
@@ -3243,7 +3396,9 @@ class SharedSlam:
         n_target = len(target_pixels)
         use_fast_key = (cls._physical_pixel_key is _ORIGINAL_PHYSICAL_PIXEL_KEY)
         target_list = target_pixels.tolist() if use_fast_key else None
-        group_claims, candidate_groups, feature_claims = {}, {}, {}
+        rays, candidate_groups, first_feature_claim = {}, {}, {}
+        conflicts = set()
+        competing_features = {}
         for landmark_id, (pixel, feature) in candidates.items():
             # The LK measurement is the geometry observation. Its nearest SIFT
             # row is only an appearance association and may be shared by nearby
@@ -3256,24 +3411,23 @@ class SharedSlam:
             else:
                 key = cls._physical_pixel_key(np.asarray(pixel, np.float32).reshape(2))
             candidate_groups[lid] = key
-            g_set = group_claims.get(key)
-            if g_set is None:
-                group_claims[key] = {lid}
-            else:
-                g_set.add(lid)
+            if rays.setdefault(key, lid) != lid:
+                conflicts.add(key)
             if 0 <= feat < n_target:
                 if use_fast_key:
                     trow = target_list[feat]
                     detector_key = (trow[0], trow[1])
                 else:
                     detector_key = cls._physical_pixel_key(target_pixels[feat])
-                f_list = feature_claims.get(detector_key)
-                if f_list is None:
-                    feature_claims[detector_key] = [lid]
+                first = first_feature_claim.get(detector_key)
+                if first is None:
+                    first_feature_claim[detector_key] = lid
                 else:
-                    f_list.append(lid)
-        conflicts = {key for key, identifiers in group_claims.items()
-                     if len(identifiers) > 1}
+                    group = competing_features.get(detector_key)
+                    if group is None:
+                        competing_features[detector_key] = [first, lid]
+                    else:
+                        group.append(lid)
         if not conflicts:
             kept = {int(landmark_id): value for landmark_id, value in candidates.items()}
         else:
@@ -3282,9 +3436,7 @@ class SharedSlam:
         # Two different physical observations cannot both claim the same
         # detector identity. Preserve their actual coordinates as flow-only
         # rows; keep an exact-pixel claimant linked when it is unambiguous.
-        for detector_key, identifiers in feature_claims.items():
-            if len(identifiers) <= 1:
-                continue
+        for detector_key, identifiers in competing_features.items():
             identifiers = [landmark_id for landmark_id in identifiers if landmark_id in kept]
             keys = {candidate_groups[landmark_id] for landmark_id in identifiers}
             if len(keys) <= 1:
@@ -3300,6 +3452,12 @@ class SharedSlam:
         return kept
 
     def _invalidate_kf_descriptor_cache(self, kf_id=None):
+        tracked = getattr(self, "_tracking_descriptor_rows", None)
+        if tracked is not None and tracked.map is self.map:
+            if kf_id is None:
+                tracked.clear()
+            else:
+                tracked.keyframe_changed(kf_id)
         cache = getattr(self, "_kf_landmark_row_cache", None)
         gen = getattr(self, "_kf_landmark_row_gen", None)
         lm_cache = getattr(self, "_lm_desc_cache", None)
@@ -3319,6 +3477,21 @@ class SharedSlam:
             cache.pop(kf_id, None)
         if gen is not None:
             gen[kf_id] = gen.get(kf_id, 0) + 1
+
+    def _map_tracking_descriptor_bank(self, landmarks):
+        if (len(landmarks) < 64 or not getattr(self, "_lazy_stereo_geometry_enabled", False)
+                or self.matcher.requested != "cuda" or not self.config.use_incremental_map_index
+                or len(self.map.index) != len(self.map.landmarks)):
+            return self._landmark_descriptor_bank(landmarks)
+        tracked = getattr(self, "_tracking_descriptor_rows", None)
+        if tracked is None or tracked.map is not self.map:
+            from tracking_descriptor_rows import TrackingDescriptorRows
+
+            tracked = self._tracking_descriptor_rows = TrackingDescriptorRows(
+                self.map, SharedSlam._landmark_descriptor_bank, SharedSlam._invalidate_kf_descriptor_cache,
+            )
+            self.map.index._tracking_descriptor_rows = tracked
+        return tracked.bank(landmarks)
 
     def _landmark_descriptor_bank(self, landmarks):
         """Use anchor/latest linked SIFT rows without retaining a dense map copy."""
@@ -4095,12 +4268,14 @@ class SharedSlam:
                 source_frame, target_frame, self.K, min_inliers=minimum,
                 initial_pose=None, matcher=lambda first, second: fit.copy(),
                 capture_rows=True,
+                **self._pose_refinement_options,
             )
         else:
             verified = self.profile.call(
                 'stereo_pose_arbitration_fit', estimate_stereo_reference,
                 source_frame, target_frame, self.K, min_inliers=minimum,
-                initial_pose=None, matcher=lambda first, second: fit.copy())
+                initial_pose=None, matcher=lambda first, second: fit.copy(),
+                **self._pose_refinement_options)
         if verified is None or not verified['reverse_checked']:
             report['reason'] = 'independent_training_failed'
             return None, report
@@ -4889,7 +5064,8 @@ class SharedSlam:
                  else 'stereo_pose_full_supported_fallback_fit'), estimate_stereo_reference,
                 source_frame, target_frame, self.K,
                 min_inliers=self.config.min_inliers, initial_pose=None,
-                matcher=lambda first, second: pairs.copy())
+                matcher=lambda first, second: pairs.copy(),
+                **self._pose_refinement_options)
         except (cv.error, np.linalg.LinAlgError, TypeError, ValueError, IndexError):
             return None, {**report, 'eligible': False,
                           'reason': 'full_supported_reference_fit_error'}
@@ -7115,18 +7291,30 @@ class SharedSlam:
         while keeping intermediate non-keyframes lightweight.
         """
         idx = int(next_index)
+        use_refresh = getattr(self, "_lazy_stereo_geometry_enabled", False)
+        refresh = self._lazy_stereo_geometry if use_refresh else None
+        minimum_tracks = 61 if use_refresh else 92
         if (
             self.stereo is None
             or not self.performance.cpu_optimizations
             or idx < 2
             or len(self.map.keyframes) < 2
-            or len(self.previous_tracks) < 92
+            or (len(self.previous_tracks) < minimum_tracks and (
+                refresh is None or not refresh.active(idx, self.last_keyframe, require_previous=False)
+            ))
         ):
             self._last_eager_prefetch_index = idx
             return True
         last_kf_id = max(self.map.keyframes)
         last_kf = self.map.keyframes[last_kf_id]
         if idx - int(last_kf.frame) >= int(self.config.keyframe_interval):
+            if self.performance.coalesce_prefetch:
+                pending = getattr(self, "_scheduled_keyframe_prefetch", None)
+                if pending is not None and pending[0] == last_kf_id and pending[1] >= len(self.map.poses):
+                    # One pending frame already covers this keyframe deadline.
+                    # If a later frame needs extraction, its LK guard still materializes it.
+                    return False
+                self._scheduled_keyframe_prefetch = (last_kf_id, idx)
             self._last_eager_prefetch_index = idx
             return True
         if len(self.map.poses) >= 2:
@@ -7147,6 +7335,51 @@ class SharedSlam:
                     return True
         return False
 
+    def _build_tracking_pyramid(self, gray, max_level):
+        from native_accel import build_lk_pyramid_avx512
+
+        backend = getattr(self, "cuda_optical_flow", None)
+        if backend is not None:
+            prepared = backend.prepare(gray, max_level)
+            if prepared is not None:
+                return prepared
+        return build_lk_pyramid_avx512(gray, max_level=max_level)
+
+    def _track_pyramid_pair(self, old_pixels, predicted_pixels, levels):
+        from native_accel import track_lk_pyramids_avx512
+
+        previous = getattr(self, "previous_lk_pyramid", None)
+        current = getattr(self, "current_lk_pyramid", None)
+        if (previous is None or previous.source_gray is not self.previous_gray
+                or previous.max_level < levels):
+            previous = self._build_tracking_pyramid(self.previous_gray, levels)
+            self.previous_lk_pyramid = previous
+        if (current is None or current.source_gray is not self.current_gray
+                or current.max_level < levels):
+            current = self._build_tracking_pyramid(self.current_gray, levels)
+            self.current_lk_pyramid = current
+        if previous is None or current is None:
+            return None
+        backend = getattr(self, "cuda_optical_flow", None)
+        if backend is not None:
+            pair = backend.track_pair(previous, current, old_pixels, predicted_pixels, levels)
+            if pair is not None:
+                return pair
+            from cuda_optical_flow import CudaLkPyramid
+
+            previous = previous.native() if isinstance(previous, CudaLkPyramid) else previous
+            current = current.native() if isinstance(current, CudaLkPyramid) else current
+        forward = track_lk_pyramids_avx512(previous, current, old_pixels, predicted_pixels,
+                                          max_level=levels, use_initial_flow=True)
+        if forward is None:
+            return None
+        backward = track_lk_pyramids_avx512(current, previous, forward[0],
+                                           old_pixels if levels >= 4 else None,
+                                           max_level=levels, use_initial_flow=levels >= 4)
+        if backward is None:
+            return None
+        return (*forward, *backward)
+
     def _try_lk_only_non_keyframe(self, index, extracted):
         """Track a strong intermediate non-keyframe via forward-backward LK + stereo-refined PnP.
 
@@ -7154,12 +7387,16 @@ class SharedSlam:
         coverage, and parallax are all well within safe non-keyframe bounds. Otherwise
         returns ``None`` so the caller materializes full SIFT + StereoSGBM extraction.
         """
+        use_refresh = getattr(self, "_lazy_stereo_geometry_enabled", False)
+        refresh = self._lazy_stereo_geometry if use_refresh else None
+        if refresh is not None and not refresh.active(index, self.last_keyframe):
+            refresh = None
         if (
             self.stereo is None
             or not self.performance.cpu_optimizations
             or len(self.map.keyframes) < 2
             or self.previous_gray is None
-            or len(self.previous_tracks) < 90
+            or len(self.previous_tracks) < (MIN_PERSISTENT_TRACKS if use_refresh else 90)
             or self._tracking_trace_enabled(index)
             or bool(getattr(self.config, "bundle_diagnostic_frames", ()))
             or self.config.stereo_owned_image_bundle
@@ -7189,11 +7426,17 @@ class SharedSlam:
             (lid, p) for lid, p in self.previous_tracks
             if lid in landmarks_map and lid not in ambiguous_landmarks
         ]
-        if len(prev_tracks) < 85:
+        primary_count = len(prev_tracks)
+        if primary_count < (MIN_PERSISTENT_TRACKS if use_refresh else 85):
             return None
 
         old_pixels = np.array([p for _, p in prev_tracks], np.float32).reshape(-1, 1, 2)
         world_all = np.array([landmarks_map[lid].position for lid, _ in prev_tracks], np.float64)
+        if primary_count >= 112:
+            refresh = None
+        if refresh is not None:
+            old_pixels = np.concatenate((old_pixels, refresh.pixels[:, None, :]))
+            world_all = np.concatenate((world_all, refresh.world_points(last_kf.pose)))
         seed = self._motion_prediction()
         prev_pose = self.map.poses[-1]
         step_trans_m = float(np.linalg.norm((np.linalg.inv(prev_pose) @ seed)[:3, 3]))
@@ -7206,56 +7449,28 @@ class SharedSlam:
             & (projected[:, 0] >= 0.0) & (projected[:, 0] < size[0])
             & (projected[:, 1] >= 0.0) & (projected[:, 1] < size[1])
         )
-        if int(flow_visible.sum()) < 85:
+        if int(flow_visible.sum()) < (58 if use_refresh and refresh is None else 85):
             return None
         predicted_pixels = old_pixels.copy()
         predicted_pixels[flow_visible, 0] = projected[flow_visible]
 
         lk_levels = 4 if getattr(self.config, "use_projective_tracking", False) else 3
         try:
-            from native_accel import build_lk_pyramid_avx512, track_lk_pyramids_avx512
-            prev_pyr = getattr(self, "previous_lk_pyramid", None)
-            curr_pyr = self.current_lk_pyramid
-            if (prev_pyr is None or prev_pyr.source_gray is not self.previous_gray
-                    or prev_pyr.max_level < lk_levels):
-                prev_pyr = build_lk_pyramid_avx512(self.previous_gray, max_level=lk_levels)
-                self.previous_lk_pyramid = prev_pyr
-            if (curr_pyr is None or curr_pyr.source_gray is not self.current_gray
-                    or curr_pyr.max_level < lk_levels):
-                curr_pyr = build_lk_pyramid_avx512(self.current_gray, max_level=lk_levels)
-                self.current_lk_pyramid = curr_pyr
-            if prev_pyr is None or curr_pyr is None:
+            pair = self._track_pyramid_pair(old_pixels, predicted_pixels, lk_levels)
+            if pair is None:
                 return None
-            res_fwd = track_lk_pyramids_avx512(
-                prev_pyr, curr_pyr, old_pixels, predicted_pixels,
-                max_level=lk_levels, use_initial_flow=True,
-            )
-            if res_fwd is None:
-                return None
-            flowed, ok = res_fwd
-            res_bwd = track_lk_pyramids_avx512(
-                curr_pyr, prev_pyr, flowed,
-                old_pixels if lk_levels >= 4 else None,
-                max_level=lk_levels, use_initial_flow=(lk_levels >= 4),
-            )
-            if res_bwd is None:
-                return None
-            reversed_pixels, back_ok = res_bwd
+            flowed, ok, reversed_pixels, back_ok = pair
         except Exception:
             return None
 
         flowed_pts = flowed[:, 0]
         rev_pts = reversed_pixels[:, 0]
-        ok_flat = ok.ravel()
-        bok_flat = back_ok.ravel()
+        # Only fallback tracking consumes this cache. Gather the needed rows then.
+        # The expanded LK batch can include stereo geometry that has no map ID.
         self._cached_lk_flow = (
-            int(index),
-            id(self.previous_gray),
-            id(self.current_gray),
-            {
-                prev_tracks[j][0]: (flowed_pts[j], ok_flat[j], rev_pts[j], bok_flat[j])
-                for j in range(len(prev_tracks))
-            },
+            int(index), id(self.previous_gray), id(self.current_gray), prev_tracks,
+            flowed[:primary_count], ok[:primary_count],
+            reversed_pixels[:primary_count], back_ok[:primary_count],
         )
         fb_err = np.linalg.norm(rev_pts - old_pixels[:, 0], axis=1)
         lk_valid = (
@@ -7267,21 +7482,32 @@ class SharedSlam:
             & (flowed_pts[:, 1] >= 0.0) & (flowed_pts[:, 1] < size[1])
         )
         valid_j = np.flatnonzero(lk_valid)
-        if len(valid_j) < 80:
+        # LK rows are ordered with persistent landmarks first.
+        common_count = len(valid_j)
+        if refresh is not None:
+            common_count = int(np.searchsorted(valid_j, primary_count))
+            if common_count >= 94:
+                valid_j = valid_j[:common_count]
+                refresh = None
+            elif common_count < MIN_PERSISTENT_TRACKS:
+                return None
+        fit_minimum = MIN_REFRESH_SUPPORT if use_refresh and refresh is None else 80
+        if len(valid_j) < fit_minimum:
             return None
 
-        cand_ids = [prev_tracks[j][0] for j in valid_j.tolist()]
+        cand_ids = [prev_tracks[j][0] for j in valid_j[:common_count].tolist()]
         cand_pos = world_all[valid_j]
         cand_obs = flowed_pts[valid_j].astype(np.float64, copy=False)
         diag = {}
         solution = estimate_pose(
             cand_pos, cand_obs, self.K, size,
             self.config.min_inliers, initial_pose=seed, diagnostics=diag,
+            **self._pose_refinement_options,
         )
         if solution is None:
             return None
         pose, inlier_idx, med_err = solution
-        if (len(inlier_idx) < 80 or med_err > 0.85
+        if (len(inlier_idx) < fit_minimum or med_err > 0.85
                 or diag.get("candidate_feature_cells", 0) < 6):
             return None
 
@@ -7294,39 +7520,28 @@ class SharedSlam:
         right_for_refine = measured_right
         weights_uv_uR = None
         if use_hetero:
-            right_for_refine = np.asarray(measured_right, dtype=float).copy()
-            weights_uv_uR = np.ones((len(cand_ids), 3), dtype=float)
-            fx_val = float(self.K[0, 0])
-            bl_val = float(self.stereo.baseline)
-            doff_val = float(self.stereo.disparity_offset)
-            z_close = 40.0 * bl_val
-            for row_i, lid in enumerate(cand_ids):
-                lm_obj = landmarks_map.get(lid)
-                oct_v = int(getattr(lm_obj, "octave", 0)) if lm_obj is not None else 0
-                w_oct = 1.0 / (1.15 ** min(max(oct_v, 0), 5))
-                weights_uv_uR[row_i, 0] = w_oct
-                weights_uv_uR[row_i, 1] = w_oct
-                if lm_obj is not None and getattr(lm_obj, "is_far", False):
-                    right_for_refine[row_i] = np.nan
-                    weights_uv_uR[row_i, 2] = 0.0
-                elif np.isfinite(right_for_refine[row_i]):
-                    disp = float(cand_obs[row_i, 0] - right_for_refine[row_i] - doff_val)
-                    if disp > 0.5:
-                        z_est = fx_val * bl_val / disp
-                        weights_uv_uR[row_i, 2] = w_oct / float(np.sqrt(1.0 + (z_est / z_close) ** 2))
-                    else:
-                        weights_uv_uR[row_i, 2] = 0.2 * w_oct
-        refined, stereo_diag = refine_stereo_map_pose(
-            solution, cand_pos, cand_obs, right_for_refine, self.K,
-            self.stereo.baseline, size, self.config.min_inliers,
-            self.stereo.disparity_offset,
-            use_analytic=True,
-            weights_uv_uR=weights_uv_uR,
-        )
+            right_for_refine, weights_uv_uR = self._stereo_pose_weights(
+                cand_ids, cand_obs[:common_count], measured_right[:common_count],
+            )
+            if refresh is not None:
+                right_for_refine = np.concatenate((right_for_refine, measured_right[common_count:]))
+                weights_uv_uR = np.pad(weights_uv_uR, ((0, len(cand_obs) - common_count), (0, 0)),
+                                       constant_values=1.0)
+        if refresh is None:
+            refined, _ = refine_stereo_map_pose(
+                solution, cand_pos, cand_obs, right_for_refine, self.K,
+                self.stereo.baseline, size, self.config.min_inliers,
+                self.stereo.disparity_offset, use_analytic=True, weights_uv_uR=weights_uv_uR,
+            )
+        else:
+            refined = refine_with_lazy_stereo_geometry(
+                solution, cand_pos, cand_obs, right_for_refine, common_count, self.K,
+                self.stereo, size, self.config.min_inliers, weights_uv_uR,
+            )
         if refined is None:
             return None
         pose, inlier_idx, med_err = refined
-        if (len(inlier_idx) < 80 or med_err > 0.85
+        if (len(inlier_idx) < fit_minimum or med_err > 0.85
                 or int(np.isfinite(measured_right[inlier_idx]).sum()) < 40):
             return None
 
@@ -7340,10 +7555,25 @@ class SharedSlam:
             if kf_trans_m >= 12.0 or kf_rot_deg >= 12.0:
                 return None
 
+        if refresh is not None:
+            keep = valid_j[inlier_idx[inlier_idx >= common_count]]
+            self._lazy_stereo_geometry = refresh.advance(index, keep - primary_count, flowed_pts[keep])
+        elif use_refresh and len(inlier_idx) < 80:
+            tracked_pixels = cand_obs[inlier_idx]
+            if len(inlier_idx) / len(cand_obs) < .72 or coverage(tracked_pixels, size) < 6:
+                return None
+            seeded = seed_lazy_stereo_geometry(index, last_kf, pose, self.current_gray, tracked_pixels,
+                                              size, self._measure_map_stereo_pixels)
+            if seeded is None:
+                return None
+            self._lazy_stereo_geometry = seeded
+
         # Commit non-keyframe tracking state and landmark miss aging.
         inlier_id_set = set()
         accepted_tracks = []
         for idx_i in inlier_idx.tolist():
+            if idx_i >= common_count:
+                continue
             lid = int(cand_ids[idx_i])
             inlier_id_set.add(lid)
             accepted_tracks.append((lid, flowed_pts[valid_j[idx_i]].copy()))
@@ -7398,7 +7628,7 @@ class SharedSlam:
                 self.map.revision += 1
                 self.map.geometry_revision += 1
         info = {
-            "num_matches": len(cand_ids),
+            "num_matches": len(cand_obs),
             "num_inliers": len(inlier_idx),
             "reprojection_error": float(med_err),
             "tracking_ok": True,
@@ -7703,6 +7933,7 @@ class SharedSlam:
                         initial_pose=prior,
                         matcher=reference_matcher,
                         **retry_arguments,
+                        **self._pose_refinement_options,
                     ))
                     if (verified is None and arbitration is None
                             and self.config.stereo_raw_reference_retry):
@@ -8642,7 +8873,8 @@ class SharedSlam:
                     )
                     if getattr(self.config, "use_covisible_ba", False) and anchor is not None:
                         covis_window = self._covisibility.select_ba_window(
-                            self.map, anchor, max_keyframes=8, min_shared=8
+                            self.map, anchor,
+                            max_keyframes=self.config.covisible_bundle_max_keyframes, min_shared=8,
                         )
                         bundle_kwargs["selected_keyframes"] = covis_window
                         bundle_kwargs["max_landmarks"] = 350

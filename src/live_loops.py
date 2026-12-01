@@ -195,6 +195,8 @@ class LiveLoopWorker:
         max_keyframes=300,
         use_weighted_pgo=False,
         use_vlad_retrieval=False,
+        min_schedule_frame_gap=20,
+        thread_initializer=None,
     ):
         if mode not in ("off", "live", "offline"):
             raise ValueError("Loop mode must be off, live or offline")
@@ -210,6 +212,7 @@ class LiveLoopWorker:
         self.max_keyframes = int(max_keyframes)
         self.use_weighted_pgo = bool(use_weighted_pgo)
         self.use_vlad_retrieval = bool(use_vlad_retrieval)
+        self.min_schedule_frame_gap = min_schedule_frame_gap
         self.retrieval = KeyframeRetrieval() if retrieval == "current" else None
         self.retrieval_index = KeyframeIndex() if retrieval == "indexed" else None
         self.cpu_optimizations = bool(getattr(performance, "cpu_optimizations", False))
@@ -221,7 +224,7 @@ class LiveLoopWorker:
         self.matrix = matrix.copy()
         self.metric = metric
         self.executor = ThreadPoolExecutor(
-            max_workers=1, thread_name_prefix="loop-optimization"
+            max_workers=1, thread_name_prefix="loop-optimization", initializer=thread_initializer,
         )
         self.future = None
         self.last_scheduled_keyframe = None
@@ -340,7 +343,7 @@ class LiveLoopWorker:
             if (
                 not self.pending_loops
                 and not self.finalizing
-                and (latest.frame - last_sched_frame) < 20
+                and (latest.frame - last_sched_frame) < self.min_schedule_frame_gap
             ):
                 return
             self._last_scheduled_frame = int(latest.frame)
@@ -415,9 +418,10 @@ class LiveLoopWorker:
         self.profiler.count("loop_keyframes_matched", len(shortlisted))
         candidates = []
         precomputed_pairs = {}
+        loop_matcher = getattr(self.matcher, "match_loop", self.matcher)
         for i in shortlisted:
             matched_pairs = self.profiler.call(
-                "loop_matching", self.matcher, measured_descriptors(keyframes[i]), query
+                "loop_matching", loop_matcher, measured_descriptors(keyframes[i]), query
             )
             candidates.append((len(matched_pairs), i))
             precomputed_pairs[(i, current)] = matched_pairs

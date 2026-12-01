@@ -1,6 +1,9 @@
 """Optional exact CUDA L2 search; CPU remains the default and tie arbiter."""
 
+import ctypes
+from pathlib import Path
 import platform
+import sys
 from threading import Lock
 from time import perf_counter
 
@@ -8,6 +11,9 @@ import cv2 as cv
 import numpy as np
 
 from mapping_geometry import match_descriptors
+
+
+_NATIVE_LOOP_PAIR_LIMIT = 250_000
 
 
 class DescriptorMatcher:
@@ -32,7 +38,11 @@ class DescriptorMatcher:
         self.cuda_device_capability = None
         self.auto_decisions = {}
         self.cuda_calls = 0
+        self.cuda_integer_calls = 0
+        self.cuda_fused_rank_calls = 0
+        self._cuda_rank_kernel = None
         self.cpu_calls = 0
+        self.cpu_native_loop_calls = 0
         self.ambiguous_rows = 0
         self.init_elapsed_s = 0.0
         self.cuda_transfer_s = 0.0
@@ -67,6 +77,18 @@ class DescriptorMatcher:
                 except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
                     # Provenance should not disable an otherwise usable CUDA path.
                     pass
+                if sys.platform == "win32" and self.cuda_device_index is not None:
+                    from cuda_kernels import load_cuda_kernels
+
+                    device = torch.device("cuda", self.cuda_device_index)
+                    path = Path(__file__).with_name("native_kernels") / "cuda_descriptor_rank.cu"
+                    try:
+                        kernels, launch = load_cuda_kernels(
+                            torch, device, path, ("rank_descriptor_dots",), (b"--std=c++17",),
+                        )
+                        self._cuda_rank_kernel = kernels["rank_descriptor_dots"], launch
+                    except (OSError, RuntimeError):
+                        pass
             except (ImportError, OSError, RuntimeError) as error:
                 self.reason = str(error)
                 if backend == "cuda":
@@ -78,6 +100,26 @@ class DescriptorMatcher:
         with self._lock:
             self.cpu_calls += 1
         return match_descriptors(first, second, ratio)
+
+    def match_loop(self, first, second, ratio=0.7):
+        """Avoid GPU transfers for small, exact background loop matches."""
+        if (
+            self.requested == "cuda"
+            and all(isinstance(a, np.ndarray) and a.dtype == np.float32
+                    and a.ndim == 2 and a.shape[1] == 128 and len(a) >= 2
+                    for a in (first, second))
+            and len(first) * len(second) <= _NATIVE_LOOP_PAIR_LIMIT
+            and 0 < ratio < 1
+        ):
+            from native_accel import match_sift_mutual_vnni
+
+            pairs = match_sift_mutual_vnni(first, second, ratio)
+            if pairs is not None:
+                with self._lock:
+                    self.cpu_calls += 1
+                    self.cpu_native_loop_calls += 1
+                return pairs
+        return self(first, second, ratio)
 
     def __call__(self, first, second, ratio=0.7):
         if first is None or second is None or len(first) < 2 or len(second) < 2:
@@ -174,16 +216,107 @@ class DescriptorMatcher:
             self.cuda_compute_s += max(comp_dt, 0.0)
         return mappings
 
+    def _rank_quantized_dots(self, dots, query_norm, train_norm, stream):
+        from cuda_kernels import _VOID, _check
+
+        rows, columns = dots.shape
+        compact = self.torch.empty((rows + columns, 3), dtype=self.torch.int32, device=dots.device)
+        arguments = [
+            *(_VOID(tensor.data_ptr()) for tensor in (dots, query_norm, train_norm, compact)),
+            ctypes.c_int(rows), ctypes.c_int(columns),
+        ]
+        parameters = (_VOID * len(arguments))(*(ctypes.addressof(value) for value in arguments))
+        kernel, launch = self._cuda_rank_kernel
+        _check(launch(kernel, rows + (columns + 15) // 16, 1, 1, 128, 1, 1, 0,
+                      stream.cuda_stream, parameters, None), "cuLaunchKernel")
+        return compact
+
+    def _integer_directions(self, first, second, ratio):
+        """Use one exact squared-distance matrix for quantized SIFT descriptors."""
+        if (
+            first.ndim != 2 or second.ndim != 2
+            or first.shape[1] != 128 or second.shape[1] != 128
+            or len(first) * len(second) > 4_000_000 or not 0 < ratio < 1
+        ):
+            return None
+        if any(not np.all((a >= 0) & (a <= 255) & (a == np.rint(a))) for a in (first, second)):
+            return None
+
+        torch = self.torch
+
+        def upload(array):
+            array = np.ascontiguousarray(array)
+            # PyTorch cannot borrow read-only extraction buffers safely.
+            host = (
+                torch.from_numpy(array)
+                if array.flags.writeable
+                else torch.tensor(array, device="cpu")
+            )
+            return host.to("cuda", non_blocking=True)
+
+        tx_start = perf_counter()
+        query = upload(first)
+        train = upload(second)
+        query_norm = upload(np.einsum("ij,ij->i", first, first))
+        train_norm = upload(np.einsum("ij,ij->i", second, second))
+        compute_start = perf_counter()
+        # All products, sums and differences are integers with magnitude
+        # below 2**24. Float32 GEMM therefore gives exact squared distances.
+        dots = query @ train.T
+        stream = torch.cuda.current_stream(device=dots.device)
+        use_fused_rank = self._cuda_rank_kernel is not None and dots.device.index == self.cuda_device_index
+        if use_fused_rank:
+            compact = self._rank_quantized_dots(dots, query_norm, train_norm, stream)
+        else:
+            squared = dots.mul_(-2).add_(query_norm[:, None]).add_(train_norm[None, :])
+            ranks = [matrix.topk(2, dim=1, largest=False, sorted=True) for matrix in (squared, squared.T)]
+        copy_start = perf_counter()
+        if use_fused_rank:
+            host_ranks = compact.to("cpu", non_blocking=True)
+        else:
+            host_ranks = [(values.to("cpu", non_blocking=True), ids.to("cpu", non_blocking=True))
+                          for values, ids in ranks]
+        copy_end = perf_counter()
+        # The CPU ratio check may read the results only after these copies complete.
+        stream.synchronize()
+        sync_end = perf_counter()
+        with self._lock:
+            self.cuda_transfer_s += compute_start - tx_start + copy_end - copy_start
+            self.cuda_compute_s += copy_start - compute_start
+            self.cuda_sync_s += sync_end - copy_end
+            self.cuda_fused_rank_calls += int(use_fused_rank)
+
+        if use_fused_rank:
+            host = host_ranks.numpy()
+            directions = ((part[:, :2].astype(np.float32), part[:, 2])
+                          for part in (host[:len(first)], host[len(first):]))
+        else:
+            directions = ((values.numpy(), ids.numpy()[:, 0]) for values, ids in host_ranks)
+        mappings = []
+        for values, best_ids in directions:
+            distances = np.sqrt(values).astype(np.float64)
+            limit = ratio * distances[:, 1]
+            # The OpenCV decision may differ within one float32 rounding step.
+            # Exact zero-distance ties reject directly for any ratio below one.
+            near_limit = (distances[:, 1] > 0) & (
+                np.abs(distances[:, 0] - limit) <= 2 * np.finfo(np.float32).eps * distances[:, 1]
+            )
+            if near_limit.any():
+                return None
+            mappings.append(np.where(distances[:, 0] < limit, best_ids, -1))
+        return mappings
+
     def _cuda(self, first, second, ratio):
         with self.torch.inference_mode():
-            forward = self._direction(first, second, ratio)
-            backward = self._direction(second, first, ratio)
-            t_sync = perf_counter()
-            self.torch.cuda.synchronize()
-            sync_dt = max(perf_counter() - t_sync, 0.0)
+            integer_directions = self._integer_directions(first, second, ratio)
+            if integer_directions is None:
+                forward = self._direction(first, second, ratio)
+                backward = self._direction(second, first, ratio)
+            else:
+                forward, backward = integer_directions
         with self._lock:
             self.cuda_calls += 1
-            self.cuda_sync_s += sync_dt
+            self.cuda_integer_calls += int(integer_directions is not None)
         rows = np.flatnonzero(forward >= 0)
         rows = rows[backward[forward[rows]] == rows]
         return np.column_stack([rows, forward[rows]]).astype(int)
@@ -201,7 +334,10 @@ class DescriptorMatcher:
                 "cuda_device_name": self.cuda_device_name,
                 "cuda_device_capability": self.cuda_device_capability,
                 "cuda_calls": self.cuda_calls,
+                "cuda_integer_calls": self.cuda_integer_calls,
+                "cuda_fused_rank_calls": self.cuda_fused_rank_calls,
                 "cpu_calls": self.cpu_calls,
+                "cpu_native_loop_calls": self.cpu_native_loop_calls,
                 "ambiguous_rows_on_cpu": self.ambiguous_rows,
                 "init_elapsed_s": float(self.init_elapsed_s),
                 "cuda_transfer_s": float(self.cuda_transfer_s),

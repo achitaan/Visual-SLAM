@@ -1,4 +1,4 @@
-"""Opt-in controls for retrieval, descriptor matching, and profiling."""
+"""Opt-in acceleration and profiling controls for the estimator."""
 
 from dataclasses import dataclass
 from functools import wraps
@@ -6,6 +6,9 @@ from functools import wraps
 import numpy as np
 
 from stage_profile import StageProfile
+
+
+SIFT_PYRAMID_BACKENDS = ("cpu", "cuda", "cuda-compact")
 
 
 @dataclass(frozen=True)
@@ -17,12 +20,25 @@ class PerformanceConfig:
     cpu_optimizations: bool = True
     profile: bool = False
     pipeline_extraction: bool = False
+    frontend_backend: str = "cpu"
+    coalesce_prefetch: bool = False
+    stereo_verification_backend: str = "cpu"
+    optical_flow_backend: str = "cpu"
+    sift_pyramid_backend: str = "cpu"
 
     def __post_init__(self):
         if self.retrieval not in ("current", "indexed", "exhaustive"):
             raise ValueError("Retrieval must be current, indexed or exhaustive")
         if self.matching_backend not in ("cpu", "cuda", "auto"):
             raise ValueError("Matching backend must be cpu, cuda or auto")
+        if self.frontend_backend not in ("cpu", "cuda"):
+            raise ValueError("Frontend backend must be cpu or cuda")
+        if self.stereo_verification_backend not in ("cpu", "cuda"):
+            raise ValueError("Stereo verification backend must be cpu or cuda")
+        if self.optical_flow_backend not in ("cpu", "cuda"):
+            raise ValueError("Optical flow backend must be cpu or cuda")
+        if self.sift_pyramid_backend not in SIFT_PYRAMID_BACKENDS:
+            raise ValueError("SIFT pyramid backend must be cpu, cuda or cuda-compact")
 
 
 # Keep the old import available without maintaining a second profiler.

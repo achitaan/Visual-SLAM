@@ -29,7 +29,7 @@ class IncrementalMapIndex:
     on every tracking frame or local bundle adjustment.
     """
 
-    def __init__(self, initial_capacity: int = 2048) -> None:
+    def __init__(self, initial_capacity: int = 2048, *, deferred_position_lock=None) -> None:
         cap = max(16, int(initial_capacity))
         self._capacity = cap
         self._size = 0
@@ -40,6 +40,13 @@ class IncrementalMapIndex:
         self._num_obs = np.zeros(cap, dtype=np.int32)
         self._is_conflicted = np.zeros(cap, dtype=bool)
         self._id_to_slot: dict[int, int] = {}
+        self._tracking_descriptor_rows = None
+        self._deferred_position_lock = deferred_position_lock
+        self._position_epoch = 0
+        self._position_stamps = (
+            np.zeros(cap, dtype=np.uint64) if deferred_position_lock is not None else None
+        )
+        self._position_landmarks = {} if deferred_position_lock is not None else None
 
         # (keyframe_id, pixel_key) -> set of landmark_ids claiming that exact pixel
         self._pixel_claims: dict[tuple[int, tuple[int, int]], set[int]] = {}
@@ -57,6 +64,7 @@ class IncrementalMapIndex:
         # Reverse anchor index: anchor_keyframe_id -> set of landmark_ids anchored there
         self._anchor_landmarks: dict[int, set[int]] = {}
         self._landmark_anchor: dict[int, int] = {}
+        self._anchor_correction_slots: dict[int, tuple[list[int], np.ndarray]] = {}
 
         # Visibility/found counters for stale single-view pruning
         self._visible_counts: dict[int, int] = {}
@@ -92,6 +100,36 @@ class IncrementalMapIndex:
         self._num_obs = new_num_obs
         self._is_conflicted = new_conflicted
         self._capacity = new_cap
+        if self._position_stamps is not None:
+            stamps = np.zeros(new_cap, dtype=self._position_stamps.dtype)
+            stamps[: self._size] = self._position_stamps[: self._size]
+            self._position_stamps = stamps
+
+    def _bind_landmark_position(self, landmark) -> None:
+        self._position_landmarks[landmark.id] = landmark
+        landmark._bind_position(self)
+
+    def defer_landmark_positions(self, updates, landmark_count: int) -> bool:
+        """Commit indexed positions now and refresh landmark objects on demand."""
+        stamps = self._position_stamps
+        if (stamps is None or len(self._position_landmarks) != landmark_count
+                or sum(len(slots) for _, slots, _ in updates) < 12_000):
+            return False
+        next_epoch = self._position_epoch + 1
+        for _, slots, positions in updates:
+            self._positions[slots] = positions
+            stamps[slots] = next_epoch
+        self._position_epoch = next_epoch
+        return True
+
+    def _correction_slots_for_anchor(self, anchor_id: int) -> tuple[list[int], np.ndarray]:
+        cached = self._anchor_correction_slots.get(anchor_id)
+        if cached is None:
+            identities = list(self._anchor_landmarks[anchor_id])
+            slots = np.fromiter((self._id_to_slot[i] for i in identities), np.intp, count=len(identities))
+            cached = identities, slots
+            self._anchor_correction_slots[anchor_id] = cached
+        return cached
 
     def _add_claim(self, landmark_id: int, keyframe_id: int, pixel: Any) -> None:
         pkey = _pixel_identity_key(pixel)
@@ -166,6 +204,11 @@ class IncrementalMapIndex:
         lm_id = landmark.id
         if type(lm_id) is not int:
             lm_id = int(lm_id)
+        cached_slots = self._anchor_correction_slots
+        if cached_slots:
+            cached_slots.pop(self._landmark_anchor.get(lm_id), None)
+            if landmark.anchor is not None:
+                cached_slots.pop(int(landmark.anchor), None)
         raw_pos = landmark.position
         if type(raw_pos) is np.ndarray and raw_pos.dtype == np.float64 and raw_pos.shape == (3,):
             pos = raw_pos
@@ -175,6 +218,8 @@ class IncrementalMapIndex:
         id_to_slot = self._id_to_slot
         slot = id_to_slot.get(lm_id)
         is_new = slot is None
+        if not is_new and self._tracking_descriptor_rows is not None:
+            self._tracking_descriptor_rows.discard_landmark(lm_id)
         if is_new:
             if self._size >= self._capacity:
                 self._grow()
@@ -285,6 +330,7 @@ class IncrementalMapIndex:
         count = len(ids_list)
         if count == 0:
             return
+        self._anchor_correction_slots.pop(anchor_id, None)
         start = self._size
         end = start + count
         while end > self._capacity:
@@ -371,6 +417,8 @@ class IncrementalMapIndex:
             self._num_obs[slot] = len(lm_kfs)
             if kf_id > self._max_obs_kf[slot]:
                 self._max_obs_kf[slot] = kf_id
+                if self._tracking_descriptor_rows is not None:
+                    self._tracking_descriptor_rows.invalidate_landmark(lm_id)
         self._found_counts[lm_id] = self._found_counts.get(lm_id, 0) + 1
         pid_i32 = getattr(actual_obs, "_pixel_id_i32", None)
         if pid_i32 is not None and getattr(actual_obs, "_identity_owned", False):
@@ -407,12 +455,16 @@ class IncrementalMapIndex:
         slot = self._id_to_slot.get(lm_id)
         if slot is not None:
             if not lm_kfs:
+                if self._max_obs_kf[slot] != -1 and self._tracking_descriptor_rows is not None:
+                    self._tracking_descriptor_rows.invalidate_landmark(lm_id)
                 self._num_obs[slot] = 0
                 self._max_obs_kf[slot] = -1
             else:
                 self._num_obs[slot] = len(lm_kfs)
                 if kf_id == self._max_obs_kf[slot]:
                     self._max_obs_kf[slot] = max(lm_kfs)
+                    if self._tracking_descriptor_rows is not None:
+                        self._tracking_descriptor_rows.invalidate_landmark(lm_id)
 
         lm_keys = self._landmark_pixel_keys.get(lm_id)
         if lm_keys:
@@ -462,13 +514,26 @@ class IncrementalMapIndex:
 
     def on_landmark_removed(self, landmark_id: int) -> None:
         lm_id = int(landmark_id)
+        if self._tracking_descriptor_rows is not None:
+            self._tracking_descriptor_rows.discard_landmark(lm_id)
+        cached_slots = self._anchor_correction_slots
+        if cached_slots:
+            cached_slots.pop(self._landmark_anchor.get(lm_id), None)
+        if self._position_landmarks is not None:
+            landmark = self._position_landmarks.pop(lm_id, None)
+            if landmark is not None:
+                landmark._unbind_position()
         slot = self._id_to_slot.pop(lm_id, None)
         if slot is not None:
             last = self._size - 1
             if slot != last:
                 moved_id = int(self._ids[last])
+                if cached_slots:
+                    cached_slots.pop(self._landmark_anchor.get(moved_id), None)
                 self._ids[slot] = moved_id
                 self._positions[slot] = self._positions[last]
+                if self._position_stamps is not None:
+                    self._position_stamps[slot] = self._position_stamps[last]
                 self._is_far[slot] = self._is_far[last]
                 self._max_obs_kf[slot] = self._max_obs_kf[last]
                 self._num_obs[slot] = self._num_obs[last]
@@ -545,15 +610,18 @@ class IncrementalMapIndex:
         ):
             return self._recent_kf_slots
         recent_kfs = sorted(self._kf_landmarks.keys(), reverse=True)[:window]
-        id_to_slot = self._id_to_slot
-        slot_set: set[int] = set()
-        for kf_id in recent_kfs:
-            for lm_id in self._kf_landmarks[kf_id]:
-                slot = id_to_slot.get(lm_id)
-                if slot is not None:
-                    slot_set.add(slot)
-        slots = np.fromiter(slot_set, dtype=np.int64, count=len(slot_set))
-        slots.sort()
+        memberships = sum(len(self._kf_landmarks[key]) for key in recent_kfs)
+        if recent_kfs and recent_kfs[-1] >= 0 and self._size <= 32 * memberships:
+            # A live slot carries the greatest keyframe ID of its observations.
+            slots = np.flatnonzero(self._max_obs_kf[:self._size] >= recent_kfs[-1]).astype(
+                np.int64, copy=False,
+            )
+        else:
+            # Keep the sparse lookup for very large maps and negative IDs,
+            # since the array uses -1 for missing observations.
+            slot_set = {self._id_to_slot[lid] for key in recent_kfs
+                        for lid in self._kf_landmarks[key] if lid in self._id_to_slot}
+            slots = np.asarray(sorted(slot_set), dtype=np.int64)
         self._recent_kf_cache_version = self._struct_version
         self._recent_kf_cache_window = window
         self._recent_kf_slots = slots
@@ -763,6 +831,15 @@ class IncrementalMapIndex:
 
     def rebuild_from_map(self, map_state: Any) -> None:
         """Synchronize index completely from a MapState (e.g., after external edits)."""
+        if self._tracking_descriptor_rows is not None:
+            self._tracking_descriptor_rows.clear()
+        self._anchor_correction_slots.clear()
+        bound = self._position_landmarks
+        if bound is not None:
+            for landmark in bound.values():
+                landmark._unbind_position()
+            self._position_landmarks = {}
+            self._position_stamps.fill(0)
         self._size = 0
         self._id_to_slot.clear()
         self._pixel_claims.clear()
@@ -780,3 +857,5 @@ class IncrementalMapIndex:
         self._recent_kf_slots = None
         for lm in map_state.landmarks.values():
             self.on_landmark_added(lm)
+            if bound is not None and bound.get(lm.id) is lm:
+                self._bind_landmark_position(lm)

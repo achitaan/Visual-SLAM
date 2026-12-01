@@ -65,6 +65,155 @@ python -m venv .venv
 
 On Linux or macOS, use `.venv/bin/python`. The default input is a bundled monocular sample; it is a smoke test without ground-truth accuracy measurements.
 
+### Native kernels on Windows
+
+Build the optional native DLLs with a recent x64 MinGW-w64 compiler, such as
+GCC from the MSYS2 UCRT64 environment:
+
+```powershell
+.\.venv\Scripts\python scripts/build_native.py --cxx C:/msys64/ucrt64/bin/g++.exe
+```
+
+The build writes DLLs into `src/native_kernels`. Windows checks the required
+AVX-512 features at build and load time. On an AVX2-only host, SIFT, matching,
+LK, and ZNCC use their existing fallbacks. The bundle and pose-graph kernels
+can still run natively on x64.
+
+For the throughput-tuned Windows stereo harness, use native-resolution SIFT,
+one pending scheduled keyframe prefetch, and CUDA descriptor matching:
+
+```powershell
+$env:VISUAL_SLAM_SIFT_FIRST_OCTAVE = '0'
+.\.venv\Scripts\python src/loop_harness.py --tier custom --sequences 00 --data-root .datasets/kitti --output-dir results/win_native_cuda_00 --openblas-threads 1 --opencv-threads 2 --pipeline-extraction --pipeline-buffer 4 --coalesce-prefetch --matching-backend cuda --no-profile
+Remove-Item Env:VISUAL_SLAM_SIFT_FIRST_OCTAVE
+```
+
+Starting at octave 0 changes native SIFT detections. Compare the harness's
+trajectory metrics when applying this configuration to other sequences.
+CUDA matching can rank both descriptor directions with one kernel on Windows.
+The `cuda_fused_rank_calls` counter in `run.json` records calls that used it.
+Small loop-closure batches can use the native CPU matcher to avoid GPU
+synchronization while tracking uses CUDA. The `cpu_native_loop_calls` counter
+records matches routed this way.
+
+For sparse depth on Windows, add `--stereo-depth-policy verified_all
+--stereo-verification-backend cuda` to that command. This policy computes
+stereo depth at feature coordinates. The CUDA verifier uses NVRTC from
+CUDA PyTorch for standard 11 × 11 grayscale batches of at least 256
+points. Smaller batches, other search settings, and unavailable CUDA
+use the CPU verifier. Check `stereo_verification_backend` in `run.json`
+for GPU batch counts and any fallback reason.
+
+Add `--optical-flow-backend cuda` to use fused forward-backward Lucas–Kanade
+for stereo tracking with `--pipeline-extraction`. The CUDA backend uses
+NVRTC from the same PyTorch installation. Unavailable CUDA falls back to
+the existing CPU path. `optical_flow_backend` in `run.json` records fused
+pair counts and any fallback reason.
+
+Add `--sift-pyramid-backend cuda` to build the native SIFT scale space on the
+GPU. Rebuild `fast_sift` with the command above and use the CUDA-enabled
+PyTorch installation on Windows. The AVX-512 kernel reads the fixed-point
+pyramid and extracts the same keypoints and descriptors as the CPU path at
+the selected octave. If the DLL or CUDA is unavailable, extraction uses the
+usual CPU path. Check `sift_pyramid_backend` in `run.json` for the number of
+GPU extractions and any fallback reason.
+
+For the 900-feature KITTI 00 benchmark, use the native CPU SIFT pyramid with
+CUDA matching, sparse stereo verification, and optical flow.
+
+```powershell
+$env:VISUAL_SLAM_SIFT_FIRST_OCTAVE = '0'
+.\.venv\Scripts\python src/loop_harness.py --tier custom --sequences 00 --data-root .datasets/kitti --output-dir results/win_native_cuda_00_900 --openblas-threads 1 --opencv-threads 2 --pipeline-extraction --pipeline-buffer 4 --coalesce-prefetch --no-profile --matching-backend cuda --stereo-depth-policy verified_all --stereo-verification-backend cuda --optical-flow-backend cuda --sift-pyramid-backend cpu --features 900
+Remove-Item Env:VISUAL_SLAM_SIFT_FIRST_OCTAVE
+```
+
+On a Core i5-11400F with a GTX 1660 SUPER, the paired runs processed all 4,541
+frames with live loop closure and zero lost frames.
+
+| Feature budget | FPS | SE(3) ATE | Translation drift |
+| ---: | ---: | ---: | ---: |
+| 1,500 | 41.06 | 2.42 m | 1.028% |
+| 900 | 44.52 | 2.43 m | 1.024% |
+
+To use a smaller covisible bundle adjustment window, append
+`--config-overrides '{"covisible_bundle_max_keyframes":5}'` to the 900-feature
+command. In a matched full KITTI 00 trial, five keyframes reached 47.31 FPS
+with 2.50 m ATE and 1.042% translation drift. Eight reached 44.54 FPS with
+2.43 m ATE and 1.024% drift. A regular harness rerun with five keyframes reached
+47.67 FPS, 2.33 m ATE, and 0.986% drift. All three runs lost zero frames.
+
+With native routing for small loop matches, a five-keyframe window reached
+48.38 FPS on KITTI 00. Two full runs with a three-keyframe window reached
+49.91–50.10 FPS with 2.23–2.34 m ATE, 0.970–1.001% translation drift, and zero
+lost frames. To reproduce that configuration, append
+`--config-overrides '{"covisible_bundle_max_keyframes":3}'`
+to the 900-feature command.
+
+For faster SIFT detection on KITTI 00, use `--sift-pyramid-backend cuda` and
+`--config-overrides '{"covisible_bundle_max_keyframes":3,"sift_detection_scale":0.78}'`
+with the 900-feature command. The scale applies to the grid-bucketed SIFT
+detector. The frontend maps detections back to the original pixel grid before
+stereo verification and pose estimation. It retries detection on the original
+image when the reduced image has too few features. Compare trajectory metrics
+when applying this setting to other sequences.
+
+Two full KITTI 00 runs at this scale reached 55.90–55.97 FPS with 2.25–2.26 m
+ATE, 0.967–0.983% translation drift, and zero lost frames. Over the first 1,200
+frames, ATE was 1.45 m at this scale and 1.23 m at full resolution.
+
+To use the native CPU refiner for seeded PnP, keep the same CUDA backends and pass
+`--config-overrides '{"covisible_bundle_max_keyframes":3,"sift_detection_scale":0.78,"native_seeded_pnp":true}'`.
+The `fast_ba` kernel refines eligible pose estimates using image-coordinate residuals.
+OpenCV handles the refinement if the kernel is unavailable or declines a fit.
+In a paired full KITTI 00 benchmark, the option raised throughput from 55.23 to
+56.52 FPS. ATE went from 2.34 m to 2.23 m, translation drift went from 0.995% to
+0.971%, and both runs lost zero frames.
+
+For compact SIFT on Windows, rebuild `fast_sift` and replace
+`--sift-pyramid-backend cuda` with `--sift-pyramid-backend cuda-compact` in the
+900-feature command with seeded PnP. This backend finds extrema and builds
+descriptors on CUDA. The CPU selects grid-bucketed keypoints, and the pipelined
+frontend overlaps descriptor readback with stereo verification. Use the same
+AVX-512 CPU and CUDA-enabled PyTorch requirements as for `cuda`. Descriptor
+rounding can differ between CUDA and the native CPU extractor.
+
+Check `sift_pyramid_backend.compact_frames` in `run.json` to verify that the
+compact path ran. Frames that exceed the compact extrema buffer use the
+regular CUDA pyramid. If the compact backend is unavailable or fails, feature
+extraction falls back to the CPU.
+
+In a full KITTI 00 comparison on the GTX 1660 SUPER, compact SIFT reached
+57.31 FPS versus 54.34 FPS with the regular CUDA pyramid. Both runs processed
+all 4,541 frames with zero lost frames. ATE was 2.29 m with compact SIFT and
+2.34 m with the regular pyramid.
+
+Add `"use_lazy_stereo_geometry":true` to the same `--config-overrides` JSON to
+let the CUDA optical-flow path try short-lived, stereo-verified corners when
+persistent landmark support is low. Persistent landmarks constrain the refined
+pose, and the extra corners expire after three frames. This option also checks
+for live loop closures more frequently. It requires pipelined CUDA optical flow
+and verified stereo depth, and is off by default.
+
+On full KITTI 00, the option reached 60.34 FPS versus 59.43 FPS and reduced
+live translation drift from 1.32% to 1.09%. Final aligned ATE moved from
+2.30 m to 2.36 m, with zero lost frames in both runs.
+
+On Windows, try `--windows-core-placement split` with the pipelined CUDA
+command. It assigns the tracking, extraction, and loop workers to separate
+physical cores in the benchmark worker. Check `windows_core_placement` in
+`run.json` for the applied thread masks and any placement error.
+`--windows-core-placement isolated` also limits the estimator process to one
+logical processor per physical core, so its other threads avoid using the
+tracking and extraction cores' simultaneous multithreading (SMT) siblings.
+
+On an i5-11400F with a GTX 1660 SUPER, split placement raised full KITTI 00
+throughput from 63.95 to 68.72 FPS with the compact SIFT and lazy stereo
+settings above. Both runs had zero tracking losses. Final aligned ATE went
+from 2.31 to 2.24 m, and live translation drift went from 1.10% to 1.18%.
+In a later paired run, `isolated` reached 71.01 FPS versus 69.56 FPS with
+`split`. Both runs had zero tracking losses and 2.26 m final aligned ATE.
+Live translation drift went from 1.20% to 1.06%.
+
 Start the dashboard in a second terminal:
 
 ```sh
@@ -157,6 +306,65 @@ Refresh the dashboard's saved results after a new batch:
 Telemetry schema v1 publishes `pose_T_wc`, frame index, timestamp, mode, matches/inliers, keyframe/map-point counts and optional camera image, features, events, FPS and run metadata.
 
 Original mathematical notes are available in [VisualOdometry.tex](VisualOdometry.tex). They describe the early project background rather than the current stereo implementation.
+
+## Local NVIDIA GPU frontend (experimental)
+
+Use a Windows or Linux Python environment with a CUDA-capable NVIDIA GPU and a
+compatible driver. Install the normal project dependencies first, then install
+the CUDA extras in the same environment:
+
+```sh
+python -m pip install -r requirement.txt
+python -m pip install -r requirements-performance-gpu.txt
+python -m pip install -r requirements-local-gpu.txt
+python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"
+```
+
+The pinned example uses PyTorch 2.7.1 with CUDA 12.6. If that wheel does not
+support your Python version or GPU, use the [PyTorch installation selector](https://pytorch.org/get-started/locally/)
+to choose a compatible CUDA build, then install the Kornia extras. Allow several
+GB of free disk space for the download and installation. The
+verification command should end in `True`. CuPy, CUDA-enabled OpenCV, and a
+separate CUDA toolkit are not needed with the prebuilt PyTorch wheel. The CPU
+path needs neither PyTorch nor Kornia.
+
+```sh
+# Synthetic rectified stereo at KITTI 00 resolution (1241 x 376), no download
+python scripts/bench_local_gpu.py
+
+# Run both backends on identical decoded KITTI pairs and emit JSON
+python scripts/bench_local_gpu.py --backend both --kitti-root /path/to/KITTI/sequences/00 --json
+
+# Opt into the local CUDA frontend in SharedSlam
+python src/main.py --slam --stereo --data-root /path/to/KITTI --sequence 00 --frontend-backend cuda --matching-backend auto
+
+# Benchmark CUDA full extraction with the lazy SLAM pipeline
+python src/loop_harness.py --tier custom --sequences 00 --data-root /path/to/KITTI --frontend-backend cuda --pipeline-extraction --pipeline-buffer 4 --no-profile
+
+# Run frontend checks (CUDA cases skip if PyTorch cannot access a CUDA device)
+python -m pytest -q tests/test_local_gpu_frontend.py
+```
+
+The benchmark detects the CUDA device name, compute capability, and VRAM.
+Its default `auto` mode uses the OpenCV CPU path if CUDA or Kornia cannot be
+initialized; `--backend cpu` skips GPU detection, and explicit `cuda` or
+`both` modes fail if CUDA is unavailable. The timings include the gradient
+pyramid, SIFT extraction, matching against the previous left frame, disparity,
+and CPU/GPU transfers for the feature, match, and disparity outputs. They exclude
+file decoding and warm-up, synchronize CUDA before recording each sample, and
+report mean, median, and p95 latency and effective sequential FPS. They do not
+measure SLAM trajectory accuracy or full-pipeline FPS.
+
+When running SLAM, `--frontend-backend cuda` falls back to the unchanged CPU
+frontend with a message if CUDA cannot initialize. Once active, it uses Kornia
+scale-space SIFT and rectified SAD block disparity in place of OpenCV SIFT and
+StereoSGBM. The CUDA disparity uses a uniqueness check but not SGBM's
+smoothness model. Features and disparities can differ from the CPU versions,
+so trajectories can differ too. `--matching-backend auto` uses the
+existing CUDA descriptor matcher only when it is both faster and agrees with
+the CPU matcher on its initial comparison. The separate `verified_all` stereo
+policy still uses its original CPU correspondence verifier instead of a dense
+disparity map. Tracking, optimization, and other back-end work stay on CPU.
 
 ## Shared mapping pipeline (experimental)
 

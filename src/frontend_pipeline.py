@@ -12,13 +12,16 @@ from dataclasses import dataclass
 import queue
 import threading
 import time
-from typing import Any, Callable
+from typing import TYPE_CHECKING, Any, Callable
 
 import cv2 as cv
 import numpy as np
 
-from frontend_features import extract_grid_bucketed_sift, unpack_sift_octave
+from frontend_features import SiftDescriptorReadback, extract_grid_bucketed_sift, unpack_sift_octave
 from stereo_depth import verify_stereo_depth_candidates
+
+if TYPE_CHECKING:
+    from local_gpu_frontend import TensorFrontend
 
 
 @dataclass(frozen=True)
@@ -106,12 +109,14 @@ def _measure_stereo_pixels_owned(
     stereo_depth_policy: str,
     stereo_search_config: Any,
     capture_supported: bool,
+    stereo_verifier=None,
 ) -> tuple[np.ndarray, np.ndarray, tuple[np.ndarray, np.ndarray] | None, dict[str, int]]:
     """Pure equivalent of SharedSlam._measure_stereo_pixels without mutating self."""
     points = np.full((len(pixels), 3), np.nan)
     right_u = np.full(len(pixels), np.nan)
     supported_extraction = None
     verification_counts: dict[str, int] = {}
+    verify = stereo_verifier or verify_stereo_depth_candidates
 
     if not len(pixels):
         return points, right_u, supported_extraction, verification_counts
@@ -166,7 +171,7 @@ def _measure_stereo_pixels_owned(
                 bf, offset = q23 / q32, -float(q[3, 3]) / q32
                 bounds = (max(0.0, offset + bf / 100.0), min(96.0, offset + bf / 0.1))
                 if bounds[0] < bounds[1]:
-                    measured, counters = verify_stereo_depth_candidates(
+                    measured, counters = verify(
                         left_gray_f32,
                         right_gray_f32,
                         np.asarray(pixels, float)[ids],
@@ -254,7 +259,7 @@ def _measure_stereo_pixels_owned(
                 bf, offset = Q[2, 3] / Q[3, 2], -Q[3, 3] / Q[3, 2]
                 bounds = (max(0.0, offset + bf / 100), min(96.0, offset + bf / 0.1))
                 if bounds[0] < bounds[1]:
-                    measured, counters = verify_stereo_depth_candidates(
+                    measured, counters = verify(
                         left_gray_f32,
                         right_gray_f32,
                         pixels[candidates],
@@ -318,6 +323,10 @@ def extract_frame_owned(
     sgbm_executor: ThreadPoolExecutor | None = None,
     io_elapsed_s: float = 0.0,
     precomputed_lk_pyramid: Any = None,
+    cuda_frontend: TensorFrontend | None = None,
+    stereo_verifier=None,
+    pyramid_builder=None,
+    native_sift=None,
 ) -> ExtractedFrame:
     """Run frontend extraction purely on frame inputs without mutating shared SLAM state."""
     if image is None:
@@ -327,7 +336,7 @@ def extract_frame_owned(
     gray = cv.cvtColor(image, cv.COLOR_BGR2GRAY) if image.ndim == 3 else image
     image_size = (int(image.shape[1]), int(image.shape[0]))
     has_stereo = stereo_Q is not None
-    need_sgbm = has_stereo and (config.stereo_depth_policy != "verified_all")
+    need_disparity = has_stereo and config.stereo_depth_policy != "verified_all"
     need_f32_pair = has_stereo and (
         config.stereo_depth_policy in ("verified_fallback", "verified_all")
         or getattr(config, "stereo_map_depth_policy", "inherit") == "verified"
@@ -339,18 +348,18 @@ def extract_frame_owned(
     if has_stereo:
         if right is None or right.shape[:2] != image.shape[:2]:
             raise ValueError("Stereo requires matching right image")
-        if need_sgbm and sgbm is None:
+        if need_disparity and sgbm is None and cuda_frontend is None:
             raise ValueError("Stereo extraction requires a StereoSGBM matcher instance")
         right_gray = cv.cvtColor(right, cv.COLOR_BGR2GRAY) if right.ndim == 3 else right
-        if need_sgbm and sgbm_executor is not None:
+        if need_disparity and sgbm_executor is not None and cuda_frontend is None:
             # Launch StereoSGBM concurrently on its own single-thread executor while
             # SIFT runs on the calling extraction thread (both OpenCV calls release the GIL).
             sgbm_future = sgbm_executor.submit(
                 _compute_disparity_f32, sgbm, gray, right_gray, half_sgbm=half_sgbm
             )
 
-    if getattr(config, "use_grid_bucketing", False):
-        bucketed = extract_grid_bucketed_sift(
+    def grid_sift(extractor):
+        return extract_grid_bucketed_sift(
             gray,
             target_features=config.features,
             grid_cols=16,
@@ -358,10 +367,16 @@ def extract_frame_owned(
             contrast_threshold=config.stereo_feature_contrast_threshold,
             detector=detector,
             build_cv_keypoints=False,
+            native_sift=extractor,
+            detection_scale=getattr(config, "sift_detection_scale", 1.0),
         )
-        pixels = bucketed.pixels
-        desc = bucketed.descriptors
-        octaves = bucketed.octaves
+
+    cuda_disparity = None
+    if cuda_frontend is not None:
+        pixels, desc, octaves, cuda_disparity = cuda_frontend.frame(gray, right_gray if need_disparity else None)
+    elif getattr(config, "use_grid_bucketing", False):
+        bucketed = grid_sift(native_sift)
+        pixels, desc, octaves = bucketed.pixels, bucketed.descriptors, bucketed.octaves
     else:
         keypoints, desc = detector.detectAndCompute(gray, None)
         pixels = np.array([k.pt for k in keypoints], np.float32).reshape(-1, 2)
@@ -384,34 +399,54 @@ def extract_frame_owned(
             else:
                 left_gray_f32 = np.asarray(gray, np.float32)
                 right_gray_f32 = np.asarray(right_gray, np.float32)
-        if need_sgbm:
-            if sgbm_future is not None:
+        if need_disparity:
+            if cuda_frontend is not None:
+                disparity = cuda_disparity
+            elif sgbm_future is not None:
                 disparity = sgbm_future.result()
             else:
                 disparity = _compute_disparity_f32(sgbm, gray, right_gray, half_sgbm=half_sgbm)
         capture_supported = bool(
             config.stereo_pose_arbitration or config.stereo_raw_reference_retry
         )
-        points, right_u, supported_extraction, verification_counts = _measure_stereo_pixels_owned(
-            pixels,
-            disparity_map=disparity,
-            left_gray_f32=left_gray_f32,
-            right_gray_f32=right_gray_f32,
-            Q=stereo_Q,
-            inverse_K=inverse_K,
-            stereo_depth_policy=config.stereo_depth_policy,
-            stereo_search_config=stereo_search_config,
-            capture_supported=capture_supported,
-        )
+
+        def measure_stereo(image_pixels):
+            return _measure_stereo_pixels_owned(
+                image_pixels,
+                disparity_map=disparity,
+                left_gray_f32=left_gray_f32,
+                right_gray_f32=right_gray_f32,
+                Q=stereo_Q,
+                inverse_K=inverse_K,
+                stereo_depth_policy=config.stereo_depth_policy,
+                stereo_search_config=stereo_search_config,
+                capture_supported=capture_supported,
+                stereo_verifier=stereo_verifier,
+            )
+
+        points, right_u, supported_extraction, verification_counts = measure_stereo(pixels)
 
     lk_pyramid = precomputed_lk_pyramid
     if lk_pyramid is None:
         try:
             from native_accel import build_lk_pyramid_avx512
             lk_levels = 4 if getattr(config, "use_projective_tracking", False) else 3
-            lk_pyramid = build_lk_pyramid_avx512(gray, max_level=lk_levels)
+            builder = pyramid_builder or build_lk_pyramid_avx512
+            lk_pyramid = builder(gray, max_level=lk_levels)
         except Exception:
             lk_pyramid = None
+
+    if isinstance(desc, SiftDescriptorReadback):
+        desc = desc.finish()
+        if desc is None:
+            # The CPU detector can select different pixels. Bind depth to those rows.
+            bucketed = grid_sift(None)
+            pixels, desc, octaves = bucketed.pixels, bucketed.descriptors, bucketed.octaves
+            if has_stereo:
+                points, right_u, supported_extraction, verification_counts = measure_stereo(pixels)
+            else:
+                points = np.full((len(pixels), 3), np.nan)
+                right_u = np.full(len(pixels), np.nan)
 
     for _arr in (pixels, desc):
         if isinstance(_arr, np.ndarray) and _arr.base is None:
@@ -463,6 +498,7 @@ class FrontendExtractionPipeline:
         buffer_size: int = 2,
         concurrent_stereo: bool = True,
         lazy_extraction: bool = False,
+        worker_initializer: Callable[[], None] | None = None,
     ) -> None:
         if buffer_size < 1:
             raise ValueError("buffer_size must be >= 1")
@@ -470,6 +506,13 @@ class FrontendExtractionPipeline:
         self._inverse_K = slam.inverse_K.copy()
         self._stereo_Q = slam.stereo.Q.copy() if slam.stereo is not None else None
         self._stereo_search_config = slam.stereo_search_config
+        self._cuda_frontend = getattr(slam, "cuda_frontend", None)
+        sift_pyramid = getattr(slam, "cuda_sift_pyramid", None)
+        self._native_sift = (None if sift_pyramid is None else
+                             getattr(sift_pyramid, "extract_deferred", sift_pyramid.extract))
+        self._stereo_verifier = getattr(slam, "cuda_stereo_verifier", None)
+        self._pyramid_builder = (slam._build_tracking_pyramid
+                                 if getattr(slam, "cuda_optical_flow", None) is not None else None)
         self._lazy_extraction = bool(lazy_extraction and slam.stereo is not None)
         self._detector = _clone_sift(slam.config, has_stereo=slam.stereo is not None)
         src_sgbm = (
@@ -505,6 +548,7 @@ class FrontendExtractionPipeline:
         self._closed = False
         self._next_submit_index = 0
         self._next_get_index = 0
+        self._worker_initializer = worker_initializer
         self._thread = threading.Thread(
             target=self._worker_loop,
             name="frontend-extraction",
@@ -531,7 +575,8 @@ class FrontendExtractionPipeline:
         try:
             from native_accel import build_lk_pyramid_avx512
             lk_levels = 4 if getattr(self._config, "use_projective_tracking", False) else 3
-            lk_pyramid = build_lk_pyramid_avx512(gray, max_level=lk_levels)
+            builder = self._pyramid_builder or build_lk_pyramid_avx512
+            lk_pyramid = builder(gray, max_level=lk_levels)
         except Exception:
             lk_pyramid = None
         left_f32 = gray if gray.dtype == np.uint8 else np.asarray(gray, np.float32)
@@ -557,6 +602,9 @@ class FrontendExtractionPipeline:
                 sgbm_executor=self._lazy_sgbm_executor,
                 io_elapsed_s=io_dt,
                 precomputed_lk_pyramid=lk_pyramid,
+                cuda_frontend=self._cuda_frontend,
+                stereo_verifier=self._stereo_verifier,
+                native_sift=self._native_sift,
             )
 
         return ExtractedFrame(
@@ -581,6 +629,8 @@ class FrontendExtractionPipeline:
 
     def _worker_loop(self) -> None:
         try:
+            if self._worker_initializer is not None:
+                self._worker_initializer()
             while not self._stop_event.is_set():
                 try:
                     item = self._in_q.get(timeout=0.05)
@@ -621,6 +671,10 @@ class FrontendExtractionPipeline:
                             half_sgbm=self._half_sgbm,
                             sgbm_executor=self._sgbm_executor,
                             io_elapsed_s=io_dt,
+                            cuda_frontend=self._cuda_frontend,
+                            stereo_verifier=self._stereo_verifier,
+                            pyramid_builder=self._pyramid_builder,
+                            native_sift=self._native_sift,
                         )
                     self._put_output((index, extracted, None))
                 except BaseException as exc:

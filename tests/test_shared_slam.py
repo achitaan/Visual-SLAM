@@ -1,6 +1,7 @@
 import numpy as np
 import cv2 as cv
 import pytest
+import slam_state
 from slam_state import MapState, MappingKeyframe, Observation
 from shared_slam import SharedSlam, MappingConfig, StereoCamera
 from mapping_geometry import (
@@ -27,6 +28,39 @@ def pose(x):
     result = np.eye(4)
     result[0, 3] = x
     return result
+
+
+@pytest.mark.parametrize("native_available", [True, False])
+def test_seeded_pnp_native_refinement_and_cpu_fallback(monkeypatch, native_available):
+    import native_accel
+
+    points = scene()
+    target = pose(0.24)
+    pixels, _ = project(points, target, K)
+    initial = pose(0.20)
+    reference = estimate_pose(points, pixels, K, (640, 480), initial_pose=initial)
+    assert reference is not None
+    calls = []
+
+    def refine(rotation, translation, world, observed, weights, mask, *calibration):
+        calls.append(len(world))
+        assert observed.shape == weights.shape == mask.shape == (len(world), 3)
+        assert np.all(mask[:, :2] == 1) and not np.any(mask[:, 2])
+        assert calibration[4:6] == (0.0, 0.0)
+        if native_available:
+            return np.eye(3), -target[:3, 3], 1.0, 0.0, True, np.eye(6)
+        return None
+
+    monkeypatch.setattr(native_accel, "refine_stereo_pose_lm_cpp", refine)
+    candidate = estimate_pose(points, pixels, K, (640, 480), initial_pose=initial,
+                              native_seeded_pnp=True)
+    assert candidate is not None and len(calls) == 2
+    if native_available:
+        assert np.allclose(candidate[0], target, atol=1e-12)
+    else:
+        np.testing.assert_array_equal(candidate[0], reference[0])
+        np.testing.assert_array_equal(candidate[1], reference[1])
+        assert candidate[2] == reference[2]
 
 
 def test_monocular_initialization_and_degenerate_rotation():
@@ -526,6 +560,47 @@ def test_atomic_corrections_and_stale_revision():
     assert np.allclose(state.landmarks[lid].position, [4, 0, 10])
     assert np.allclose(state.poses[0][:3, 3], [3, 0, 0])
     assert state.revision == 1
+
+
+def test_batch_metric_pose_corrections_match_scalar_path(monkeypatch):
+    rng = np.random.default_rng(184)
+    reference, candidate = MapState(metric=True), MapState(metric=True)
+    corrected, scales = {}, {}
+    for anchor in range(21):
+        key_pose = pose(float(anchor))
+        key_pose[:3, :3] = cv.Rodrigues(rng.normal(0.0, 0.06, 3))[0]
+        for state in (reference, candidate):
+            state.keyframes[anchor] = MappingKeyframe(
+                anchor, 4 * anchor, key_pose.copy(), np.empty((0, 2)),
+                np.empty((0, 128)), np.empty(0, dtype=int),
+            )
+        for frame in range(4):
+            frame_pose = key_pose @ pose(frame * 0.3)
+            reference.record(frame_pose, "tracking", anchor)
+            candidate.record(frame_pose, "tracking", anchor)
+        scales[anchor] = 1.0 if anchor == 0 else 1.0 + 0.0001 * anchor
+        updated = key_pose.copy()
+        if anchor:
+            updated[:3, :3] = cv.Rodrigues(rng.normal(0.0, 0.01, 3))[0] @ key_pose[:3, :3]
+            updated[:3, 3] += rng.normal(0.0, 0.04, 3)
+        corrected[anchor] = updated
+
+    batch = slam_state._batch_metric_frame_corrections
+    monkeypatch.setattr(slam_state, "_batch_metric_frame_corrections", lambda *_: None)
+    assert reference.apply_corrections(0, corrected, scales)
+
+    def check_batch(*args):
+        derived = batch(*args)
+        assert derived is not None and len(derived[0]) == 80
+        return derived
+
+    monkeypatch.setattr(slam_state, "_batch_metric_frame_corrections", check_batch)
+    assert candidate.apply_corrections(0, corrected, scales)
+    for attr in ("poses", "relative_poses"):
+        expected = np.asarray(getattr(reference, attr)).view(np.uint64)
+        actual = np.asarray(getattr(candidate, attr)).view(np.uint64)
+        np.testing.assert_array_equal(actual, expected)
+    assert candidate.revision == reference.revision == 1
 
 
 def test_pnp_rejects_outliers_and_negative_depth():

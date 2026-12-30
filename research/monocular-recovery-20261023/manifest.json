@@ -1,0 +1,43 @@
+{
+  "date": "2026-10-23",
+  "status": "unexecuted_research_candidate",
+  "repository_head": "6e7e384d36491242c12727624ee7cfc68f3b70c3",
+  "runtime_verification": "not performed by user instruction",
+  "files": [
+    {
+      "target": "src/shared_slam.py",
+      "baseline_sha256": "64B6E5360E60752DAFA8A42E72B6183C9CEECFFF5D5BAD376365A7344FE06939",
+      "candidate_sha256": "EDBA40491A9C8F61287CAB3DB666808B22A794EEB5613EF8430C58AFEC34C381",
+      "live_source_unchanged": true
+    },
+    {
+      "target": "src/mapping_geometry.py",
+      "baseline_sha256": "7206F1474CC995D04990CA7A62F7C6F21D4016DB9D8A0944D7E0B6D750ED5413",
+      "candidate_sha256": "236EC7545FDBC01F7DCA312D7D0D286D7ED63B269D09247FF51C0048F13F4578",
+      "live_source_unchanged": true
+    },
+    {
+      "target": "scripts/evaluate_shared_slam.py",
+      "baseline_sha256": "2C061A17F360A0AFBC050C5C7A8F99DED74FD15E8CA8D3DB51FB9258A90B9E7E",
+      "candidate_sha256": "39F0AAD9DC1A2B2C0E2F000D5E25E9F129CD9781B5D8DEC803EB45DDF653F2EC",
+      "live_source_unchanged": true
+    }
+  ],
+  "patch_sha256": "8E3DE47E16E82993395914E074860C62661C655DBC00D286710F3ABE5A2A2F27",
+  "followup_review": "Manual source review only. Preserved disabled solver calls, added recovery phase/outcome diagnostics, honored the configured input floor, and required reciprocal current observation membership. Plan and handoff document unverified behavior and the separate triangulation scale issue. No candidate execution or independent consultant review.",
+  "implementation_plan": "IMPLEMENTATION_PLAN.md",
+  "documents": [
+    {
+      "path": "README.md",
+      "sha256": "65EDE92D9FD1D20CC3B155E4EEE6A5A05B933B179573BDB0AF0ABAD07F74769E"
+    },
+    {
+      "path": "IMPLEMENTATION_PLAN.md",
+      "sha256": "8686A4145636BC60FD0B8EF37703FABC7DF14CD4CE58F9ADB8363DA38D1405C2"
+    },
+    {
+      "path": "HANDOFF.md",
+      "sha256": "24FC6295154F9F8A21F0FB0A156112877E35C26F59C8B6E5BF087895165D3D66"
+    }
+  ]
+}

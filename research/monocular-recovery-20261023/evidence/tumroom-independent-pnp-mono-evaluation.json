@@ -1,0 +1,1914 @@
+{
+  "sequence": "fr1-room",
+  "dataset": "tum",
+  "frames": 1362,
+  "stereo": false,
+  "translation_scale": "arbitrary",
+  "states": {
+    "initializing": 6,
+    "tracking": 383,
+    "lost": 970,
+    "relocalized": 3
+  },
+  "lost_frames": 970,
+  "initializing_frames": 6,
+  "relocalized_frames": 3,
+  "initialization_frame": 6,
+  "keyframes": 118,
+  "landmarks": 5519,
+  "elapsed_s": 2403.8432904,
+  "processing_fps": 0.5665926749215682,
+  "peak_memory_mb": 242.26171875,
+  "loops": 0,
+  "loop_events": [
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 0,
+          "second_keyframe": 39,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 184
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 2,
+          "second_keyframe": 40,
+          "appearance_matches": 4,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 0,
+          "second_keyframe": 40,
+          "appearance_matches": 3,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 1,
+          "second_keyframe": 40,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 190
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 2,
+          "second_keyframe": 41,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 1,
+          "second_keyframe": 41,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 0,
+          "second_keyframe": 41,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 192
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 2,
+          "second_keyframe": 42,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 1,
+          "second_keyframe": 42,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 0,
+          "second_keyframe": 42,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 194
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 2,
+          "second_keyframe": 43,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 1,
+          "second_keyframe": 43,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 0,
+          "second_keyframe": 43,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 197
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 3,
+          "second_keyframe": 44,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 2,
+          "second_keyframe": 44,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 0,
+          "second_keyframe": 44,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 201
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 2,
+          "second_keyframe": 45,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 1,
+          "second_keyframe": 45,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 3,
+          "second_keyframe": 45,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 207
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 3,
+          "second_keyframe": 46,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 0,
+          "second_keyframe": 46,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 2,
+          "second_keyframe": 46,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 211
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 3,
+          "second_keyframe": 47,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 1,
+          "second_keyframe": 47,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 2,
+          "second_keyframe": 47,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 214
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 3,
+          "second_keyframe": 48,
+          "appearance_matches": 3,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 4,
+          "second_keyframe": 48,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 2,
+          "second_keyframe": 48,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 218
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 4,
+          "second_keyframe": 49,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 1,
+          "second_keyframe": 49,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 0,
+          "second_keyframe": 49,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 222
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 4,
+          "second_keyframe": 50,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 1,
+          "second_keyframe": 50,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 0,
+          "second_keyframe": 50,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 226
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 5,
+          "second_keyframe": 51,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 4,
+          "second_keyframe": 51,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 3,
+          "second_keyframe": 51,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 230
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 2,
+          "second_keyframe": 52,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 0,
+          "second_keyframe": 52,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 6,
+          "second_keyframe": 52,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 233
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 2,
+          "second_keyframe": 53,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 7,
+          "second_keyframe": 53,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 6,
+          "second_keyframe": 53,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 237
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 8,
+          "second_keyframe": 54,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 7,
+          "second_keyframe": 54,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 6,
+          "second_keyframe": 54,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 241
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 9,
+          "second_keyframe": 55,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 8,
+          "second_keyframe": 55,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 7,
+          "second_keyframe": 55,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 243
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 5,
+          "second_keyframe": 56,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 1,
+          "second_keyframe": 56,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 8,
+          "second_keyframe": 56,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 246
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 11,
+          "second_keyframe": 57,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 10,
+          "second_keyframe": 57,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 9,
+          "second_keyframe": 57,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 249
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 11,
+          "second_keyframe": 58,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 10,
+          "second_keyframe": 58,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 9,
+          "second_keyframe": 58,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 251
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 3,
+          "second_keyframe": 59,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 12,
+          "second_keyframe": 59,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 10,
+          "second_keyframe": 59,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 253
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 5,
+          "second_keyframe": 60,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 13,
+          "second_keyframe": 60,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 12,
+          "second_keyframe": 60,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 256
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 6,
+          "second_keyframe": 61,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 14,
+          "second_keyframe": 61,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 13,
+          "second_keyframe": 61,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 260
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 12,
+          "second_keyframe": 62,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 11,
+          "second_keyframe": 62,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 10,
+          "second_keyframe": 62,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 264
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 62,
+          "second_keyframe": 63,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 61,
+          "second_keyframe": 63,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 60,
+          "second_keyframe": 63,
+          "appearance_matches": 0,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 267
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 56,
+          "second_keyframe": 64,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 55,
+          "second_keyframe": 64,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 5,
+          "second_keyframe": 64,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 271
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 5,
+          "second_keyframe": 65,
+          "appearance_matches": 26,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 4,
+          "second_keyframe": 65,
+          "appearance_matches": 23,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 3,
+          "second_keyframe": 65,
+          "appearance_matches": 19,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 275
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 4,
+          "second_keyframe": 66,
+          "appearance_matches": 20,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 5,
+          "second_keyframe": 66,
+          "appearance_matches": 19,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 3,
+          "second_keyframe": 66,
+          "appearance_matches": 17,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 279
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 4,
+          "second_keyframe": 67,
+          "appearance_matches": 15,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 5,
+          "second_keyframe": 67,
+          "appearance_matches": 14,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 19,
+          "second_keyframe": 67,
+          "appearance_matches": 12,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 283
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 3,
+          "second_keyframe": 68,
+          "appearance_matches": 6,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 1,
+          "second_keyframe": 68,
+          "appearance_matches": 6,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 5,
+          "second_keyframe": 68,
+          "appearance_matches": 5,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 287
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 5,
+          "second_keyframe": 69,
+          "appearance_matches": 5,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 51,
+          "second_keyframe": 69,
+          "appearance_matches": 3,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 49,
+          "second_keyframe": 69,
+          "appearance_matches": 3,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 292
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 18,
+          "second_keyframe": 70,
+          "appearance_matches": 3,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 4,
+          "second_keyframe": 70,
+          "appearance_matches": 3,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 28,
+          "second_keyframe": 70,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 296
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 3,
+          "second_keyframe": 71,
+          "appearance_matches": 7,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 2,
+          "second_keyframe": 71,
+          "appearance_matches": 6,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 5,
+          "second_keyframe": 71,
+          "appearance_matches": 4,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 300
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 48,
+          "second_keyframe": 72,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 60,
+          "second_keyframe": 72,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 57,
+          "second_keyframe": 72,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 304
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 29,
+          "second_keyframe": 73,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 10,
+          "second_keyframe": 73,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 8,
+          "second_keyframe": 73,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 308
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 3,
+          "second_keyframe": 74,
+          "appearance_matches": 7,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 26,
+          "second_keyframe": 74,
+          "appearance_matches": 6,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 1,
+          "second_keyframe": 74,
+          "appearance_matches": 6,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 312
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 0,
+          "second_keyframe": 75,
+          "appearance_matches": 8,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 1,
+          "second_keyframe": 75,
+          "appearance_matches": 7,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 3,
+          "second_keyframe": 75,
+          "appearance_matches": 6,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 316
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 30,
+          "second_keyframe": 76,
+          "appearance_matches": 5,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 3,
+          "second_keyframe": 76,
+          "appearance_matches": 5,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 0,
+          "second_keyframe": 76,
+          "appearance_matches": 5,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 319
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 25,
+          "second_keyframe": 77,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 4,
+          "second_keyframe": 77,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 3,
+          "second_keyframe": 77,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 323
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 2,
+          "second_keyframe": 78,
+          "appearance_matches": 6,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 28,
+          "second_keyframe": 78,
+          "appearance_matches": 5,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 23,
+          "second_keyframe": 78,
+          "appearance_matches": 5,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 327
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 47,
+          "second_keyframe": 79,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 51,
+          "second_keyframe": 79,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 46,
+          "second_keyframe": 79,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 331
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 54,
+          "second_keyframe": 80,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 52,
+          "second_keyframe": 80,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 50,
+          "second_keyframe": 80,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 335
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 59,
+          "second_keyframe": 81,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 58,
+          "second_keyframe": 81,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 57,
+          "second_keyframe": 81,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 338
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 49,
+          "second_keyframe": 82,
+          "appearance_matches": 5,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 1,
+          "second_keyframe": 82,
+          "appearance_matches": 3,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 57,
+          "second_keyframe": 82,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 341
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 2,
+          "second_keyframe": 83,
+          "appearance_matches": 6,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 3,
+          "second_keyframe": 83,
+          "appearance_matches": 5,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 31,
+          "second_keyframe": 83,
+          "appearance_matches": 4,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 345
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 3,
+          "second_keyframe": 84,
+          "appearance_matches": 6,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 2,
+          "second_keyframe": 84,
+          "appearance_matches": 6,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 0,
+          "second_keyframe": 84,
+          "appearance_matches": 5,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 349
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 2,
+          "second_keyframe": 85,
+          "appearance_matches": 5,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 28,
+          "second_keyframe": 85,
+          "appearance_matches": 4,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 34,
+          "second_keyframe": 85,
+          "appearance_matches": 3,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 353
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 1,
+          "second_keyframe": 86,
+          "appearance_matches": 3,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 36,
+          "second_keyframe": 86,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 26,
+          "second_keyframe": 86,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 357
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 14,
+          "second_keyframe": 87,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 12,
+          "second_keyframe": 87,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 62,
+          "second_keyframe": 87,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 361
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 62,
+          "second_keyframe": 88,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 61,
+          "second_keyframe": 88,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 58,
+          "second_keyframe": 88,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 365
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 2,
+          "second_keyframe": 89,
+          "appearance_matches": 4,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 1,
+          "second_keyframe": 89,
+          "appearance_matches": 4,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 44,
+          "second_keyframe": 89,
+          "appearance_matches": 3,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 368
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 31,
+          "second_keyframe": 90,
+          "appearance_matches": 4,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 30,
+          "second_keyframe": 90,
+          "appearance_matches": 3,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 29,
+          "second_keyframe": 90,
+          "appearance_matches": 3,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 372
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 31,
+          "second_keyframe": 91,
+          "appearance_matches": 4,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 29,
+          "second_keyframe": 91,
+          "appearance_matches": 4,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 22,
+          "second_keyframe": 91,
+          "appearance_matches": 4,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 374
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 32,
+          "second_keyframe": 92,
+          "appearance_matches": 6,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 31,
+          "second_keyframe": 92,
+          "appearance_matches": 6,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 34,
+          "second_keyframe": 92,
+          "appearance_matches": 5,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 378
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 34,
+          "second_keyframe": 93,
+          "appearance_matches": 31,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 35,
+          "second_keyframe": 93,
+          "appearance_matches": 29,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 33,
+          "second_keyframe": 93,
+          "appearance_matches": 22,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 381
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 34,
+          "second_keyframe": 94,
+          "appearance_matches": 11,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 35,
+          "second_keyframe": 94,
+          "appearance_matches": 9,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 33,
+          "second_keyframe": 94,
+          "appearance_matches": 7,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 385
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 34,
+          "second_keyframe": 95,
+          "appearance_matches": 41,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 35,
+          "second_keyframe": 95,
+          "appearance_matches": 38,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 36,
+          "second_keyframe": 95,
+          "appearance_matches": 32,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 389
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 35,
+          "second_keyframe": 96,
+          "appearance_matches": 41,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 36,
+          "second_keyframe": 96,
+          "appearance_matches": 33,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 34,
+          "second_keyframe": 96,
+          "appearance_matches": 32,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 398
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 36,
+          "second_keyframe": 97,
+          "appearance_matches": 38,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 37,
+          "second_keyframe": 97,
+          "appearance_matches": 37,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 35,
+          "second_keyframe": 97,
+          "appearance_matches": 31,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 410
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 37,
+          "second_keyframe": 98,
+          "appearance_matches": 76,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 36,
+          "second_keyframe": 98,
+          "appearance_matches": 70,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 38,
+          "second_keyframe": 98,
+          "appearance_matches": 58,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 422
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 37,
+          "second_keyframe": 99,
+          "appearance_matches": 79,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 38,
+          "second_keyframe": 99,
+          "appearance_matches": 72,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 36,
+          "second_keyframe": 99,
+          "appearance_matches": 56,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 432
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 38,
+          "second_keyframe": 100,
+          "appearance_matches": 77,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 39,
+          "second_keyframe": 100,
+          "appearance_matches": 56,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 37,
+          "second_keyframe": 100,
+          "appearance_matches": 39,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 443
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 39,
+          "second_keyframe": 101,
+          "appearance_matches": 95,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 38,
+          "second_keyframe": 101,
+          "appearance_matches": 95,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 40,
+          "second_keyframe": 101,
+          "appearance_matches": 60,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 455
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 39,
+          "second_keyframe": 102,
+          "appearance_matches": 53,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 38,
+          "second_keyframe": 102,
+          "appearance_matches": 45,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 42,
+          "second_keyframe": 102,
+          "appearance_matches": 39,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 464
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 42,
+          "second_keyframe": 103,
+          "appearance_matches": 67,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 39,
+          "second_keyframe": 103,
+          "appearance_matches": 64,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 43,
+          "second_keyframe": 103,
+          "appearance_matches": 60,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 471
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 42,
+          "second_keyframe": 104,
+          "appearance_matches": 45,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 43,
+          "second_keyframe": 104,
+          "appearance_matches": 43,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 39,
+          "second_keyframe": 104,
+          "appearance_matches": 37,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 477
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 39,
+          "second_keyframe": 106,
+          "appearance_matches": 25,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 42,
+          "second_keyframe": 106,
+          "appearance_matches": 22,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 40,
+          "second_keyframe": 106,
+          "appearance_matches": 22,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 488
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 39,
+          "second_keyframe": 107,
+          "appearance_matches": 23,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 40,
+          "second_keyframe": 107,
+          "appearance_matches": 20,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 42,
+          "second_keyframe": 107,
+          "appearance_matches": 16,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 492
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 39,
+          "second_keyframe": 108,
+          "appearance_matches": 16,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 40,
+          "second_keyframe": 108,
+          "appearance_matches": 12,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 42,
+          "second_keyframe": 108,
+          "appearance_matches": 9,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 502
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 39,
+          "second_keyframe": 109,
+          "appearance_matches": 13,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 40,
+          "second_keyframe": 109,
+          "appearance_matches": 11,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 42,
+          "second_keyframe": 109,
+          "appearance_matches": 8,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 507
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 40,
+          "second_keyframe": 110,
+          "appearance_matches": 10,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 39,
+          "second_keyframe": 110,
+          "appearance_matches": 8,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 43,
+          "second_keyframe": 110,
+          "appearance_matches": 6,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 513
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 43,
+          "second_keyframe": 112,
+          "appearance_matches": 4,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 42,
+          "second_keyframe": 112,
+          "appearance_matches": 4,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 40,
+          "second_keyframe": 112,
+          "appearance_matches": 4,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 519
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 44,
+          "second_keyframe": 114,
+          "appearance_matches": 3,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 59,
+          "second_keyframe": 114,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 43,
+          "second_keyframe": 114,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 523
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 31,
+          "second_keyframe": 115,
+          "appearance_matches": 4,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 32,
+          "second_keyframe": 115,
+          "appearance_matches": 3,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 29,
+          "second_keyframe": 115,
+          "appearance_matches": 3,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 525
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 17,
+          "second_keyframe": 116,
+          "appearance_matches": 3,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 60,
+          "second_keyframe": 116,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 56,
+          "second_keyframe": 116,
+          "appearance_matches": 2,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 528
+    },
+    {
+      "type": "loop_verification",
+      "attempts": [
+        {
+          "first_keyframe": 76,
+          "second_keyframe": 117,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 75,
+          "second_keyframe": 117,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        },
+        {
+          "first_keyframe": 53,
+          "second_keyframe": 117,
+          "appearance_matches": 1,
+          "geometrically_verified": false
+        }
+      ],
+      "snapshot_revision": 531
+    }
+  ],
+  "configuration": {
+    "features": 1500,
+    "min_inliers": 15,
+    "keyframe_interval": 10,
+    "max_landmarks": 2000,
+    "bundle_window": 5
+  },
+  "coverage": "full",
+  "ground_truth_used_for_estimation": false,
+  "source_sha256": {
+    "CameraCalib.py": "708a3f97895f7ff9371866d0fa217e717e7b049695229941202a7b5d5c07dd70",
+    "config.py": "ed89040a1e1bac76d135e97ecdb86fa80b889893c6e000446199f955b4f6e13d",
+    "eval_kitti.py": "d5eeb3f2c36c45645d9be0a0ba5de55eda55554c3fe88b47556ed657a0b4320b",
+    "eval_pose_graph.py": "b0cbd50f2305a706805026f2c87c8298efcc165fd76c4c8b46d47a15bd68642f",
+    "image_sequence.py": "a4e63ed213d8007487e9ef7e021f43ffe7ff0a11e8be4f733b8275505e6b0e68",
+    "kitti.py": "876d452f638fcc2d0321d6997cc2900c90184e05debe57b33056c4c67a59c2f9",
+    "live_loops.py": "2f21fe4527908339e40e8afa31569cb7ae5044a4293b827d60968f7f4ac7c0c4",
+    "local_bundle.py": "bd1a866068a48798d6ab36e1fdda83365816511dd8884a40ec0a2fdc4acfd9c1",
+    "LoopClosure.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "loop_geometry.py": "331525fdb9e21bf77b43dad6dfee2d2c8b882a76eef79ae2d3aed844423cda21",
+    "main.py": "f9324bc349f250d5dc920ce43befc3ae506bbde12f53a30cdff0216af773a969",
+    "map.py": "b18e602f50958dd18b05d2ad7d1957010a691490fe16bb30b537bcafbe683b5a",
+    "mapping_geometry.py": "9d3364a25f3950b163f7acbf50594ee35fcb963e7c8280c44b33a027894dd9dd",
+    "metrics.py": "400e35601a8981ee5f7b9ad9dfad6156d0e7ad0a295b2be2a17476224da91b7b",
+    "pose_graph.py": "87f243f2e1e70684609b8c2b7a2fad6beef0cdd7cf35fe5fda19274f90f12e69",
+    "reconstruction.py": "f523130eb06577afacf54373195822be8bf4eeecaa3797bf657545156a348eb1",
+    "shared_slam.py": "af95984fcfeef9301b8a5721952691dc0ec70535357bad033a0af0afa1c8d297",
+    "SLAM.py": "7ff290fa4d6317ab1c29658a4ac0cc313fa4a6973e06bb956d95645ef35e5bb6",
+    "slam_backend.py": "f438ba11ec7f081d4f33ea0040169116f4d2c10df97e0415c1694c72e60f08a0",
+    "slam_state.py": "efe8bc2e9fd12e6afb3dcb6664b91301ce74b7cb401bbdb45559ad264d8886db",
+    "StereoVisualOdometry.py": "60fcf475d952af8a6d2e575ac916c9f8665feef5d9d4789e71f0538ab0387988",
+    "telemetry.py": "438a4c8d14f293b3e9591c08bb1e61477b30a72ec3c49d660fa7f2f17d255328",
+    "VisualOdometry.py": "bfb9b2b9b85569b521589d8c8a7e42b17247454effb4728fa41e8fbe6d599739",
+    "__init__.py": "408f77bfe9253dd4f17ec413680c67fdbb0009c40b3c874acb2f9b4ac0965478"
+  },
+  "evaluator_sha256": "eb016c6236bf8eb5363f67750eb7390a5174d7c0bc2e04d6f9b741a24c069816",
+  "storage_guard": {
+    "minimum_free_mb": 512,
+    "interruption": null
+  },
+  "input_source": "local_images",
+  "initialization_elapsed_s": 1.4454826000001049,
+  "status": "completed_with_tracking_loss",
+  "lost_intervals": [
+    {
+      "first_frame": 197,
+      "last_frame": 201,
+      "recovered": true
+    },
+    {
+      "first_frame": 204,
+      "last_frame": 205,
+      "recovered": true
+    },
+    {
+      "first_frame": 213,
+      "last_frame": 1002,
+      "recovered": true
+    },
+    {
+      "first_frame": 1189,
+      "last_frame": 1361,
+      "recovered": false
+    }
+  ],
+  "median_tracking_reprojection_px": 0.8142392671650951,
+  "bundle_adjustments_applied": 116,
+  "metrics": {
+    "frames": 1362,
+    "ate_alignment": "sim3",
+    "alignment_scale": 0.0836972334089434,
+    "ate_rmse_m": 0.803369046603848,
+    "raw_ate_rmse_m": null,
+    "segment_count": 0,
+    "translation_percent": null,
+    "rotation_deg_per_m": null
+  }
+}

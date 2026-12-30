@@ -1,0 +1,90 @@
+{
+  "sequence": "room",
+  "dataset": "tum",
+  "frames": 1362,
+  "stereo": false,
+  "translation_scale": "arbitrary",
+  "states": {
+    "initializing": 6,
+    "tracking": 869,
+    "lost": 482,
+    "relocalized": 5
+  },
+  "lost_frames": 482,
+  "initializing_frames": 6,
+  "relocalized_frames": 5,
+  "initialization_frame": 6,
+  "keyframes": 289,
+  "landmarks": 14685,
+  "elapsed_s": 2474.2653702999996,
+  "processing_fps": 0.5504664197902347,
+  "peak_memory_mb": 467.48828125,
+  "loops": 0,
+  "loop_events": [],
+  "configuration": {
+    "features": 1500,
+    "min_inliers": 15,
+    "keyframe_interval": 10,
+    "max_landmarks": 2000,
+    "bundle_window": 5
+  },
+  "coverage": "full",
+  "ground_truth_used_for_estimation": false,
+  "source_sha256": {
+    "CameraCalib.py": "708a3f97895f7ff9371866d0fa217e717e7b049695229941202a7b5d5c07dd70",
+    "config.py": "ed89040a1e1bac76d135e97ecdb86fa80b889893c6e000446199f955b4f6e13d",
+    "eval_kitti.py": "d5eeb3f2c36c45645d9be0a0ba5de55eda55554c3fe88b47556ed657a0b4320b",
+    "eval_pose_graph.py": "b0cbd50f2305a706805026f2c87c8298efcc165fd76c4c8b46d47a15bd68642f",
+    "image_sequence.py": "a4e63ed213d8007487e9ef7e021f43ffe7ff0a11e8be4f733b8275505e6b0e68",
+    "kitti.py": "876d452f638fcc2d0321d6997cc2900c90184e05debe57b33056c4c67a59c2f9",
+    "live_loops.py": "105e6caaacbaea5e571333fd68cf3127cab5851d334f9a68ebbbfd92bfd2b5c9",
+    "local_bundle.py": "b7b64ddbb1bab1eb140ebd36c125aea67376ac88b12034f623aa0be74cf248dd",
+    "LoopClosure.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "loop_geometry.py": "8957e02047dd63d010c5975760a0714c5f850d7d542a58343e5d5cc11b2ac26b",
+    "main.py": "7331cd6f0f3c0cdd10d2cd688cbbaac4e7ffc8d7a06cf46aaece2a95dfbb65b6",
+    "map.py": "b18e602f50958dd18b05d2ad7d1957010a691490fe16bb30b537bcafbe683b5a",
+    "mapping_geometry.py": "9af147f5e4b6f9d41a0e1e6e32f4257227194fef15c393e3d662b681d6beb469",
+    "metrics.py": "400e35601a8981ee5f7b9ad9dfad6156d0e7ad0a295b2be2a17476224da91b7b",
+    "pose_graph.py": "87f243f2e1e70684609b8c2b7a2fad6beef0cdd7cf35fe5fda19274f90f12e69",
+    "reconstruction.py": "9bee6c2af5c7d2ab58734b7e79763dc5d05319c6a866cfce58d2e95c9ab6c57e",
+    "shared_slam.py": "cadb9750ab1c9cd6033b7105134bc49b8628d3a82a8c69cc5840ffddcb11118b",
+    "SLAM.py": "7ff290fa4d6317ab1c29658a4ac0cc313fa4a6973e06bb956d95645ef35e5bb6",
+    "slam_backend.py": "f438ba11ec7f081d4f33ea0040169116f4d2c10df97e0415c1694c72e60f08a0",
+    "slam_state.py": "efe8bc2e9fd12e6afb3dcb6664b91301ce74b7cb401bbdb45559ad264d8886db",
+    "StereoVisualOdometry.py": "60fcf475d952af8a6d2e575ac916c9f8665feef5d9d4789e71f0538ab0387988",
+    "telemetry.py": "438a4c8d14f293b3e9591c08bb1e61477b30a72ec3c49d660fa7f2f17d255328",
+    "VisualOdometry.py": "bfb9b2b9b85569b521589d8c8a7e42b17247454effb4728fa41e8fbe6d599739",
+    "__init__.py": "408f77bfe9253dd4f17ec413680c67fdbb0009c40b3c874acb2f9b4ac0965478"
+  },
+  "input_source": "local_images",
+  "initialization_elapsed_s": 0.9835235000027751,
+  "lost_intervals": [
+    {
+      "first_frame": 505,
+      "last_frame": 505,
+      "recovered": true
+    },
+    {
+      "first_frame": 536,
+      "last_frame": 1003,
+      "recovered": true
+    },
+    {
+      "first_frame": 1191,
+      "last_frame": 1203,
+      "recovered": true
+    }
+  ],
+  "median_tracking_reprojection_px": 0.8560746191239038,
+  "bundle_adjustments_applied": 287,
+  "metrics": {
+    "frames": 1362,
+    "ate_alignment": "sim3",
+    "alignment_scale": 0.057508660084747455,
+    "ate_rmse_m": 0.791576646147918,
+    "raw_ate_rmse_m": null,
+    "segment_count": 0,
+    "translation_percent": null,
+    "rotation_deg_per_m": null
+  }
+}

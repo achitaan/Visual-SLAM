@@ -1,0 +1,43 @@
+{
+  "sequence": "desk",
+  "dataset": "tum",
+  "frames": 613,
+  "stereo": false,
+  "translation_scale": "arbitrary",
+  "states": {
+    "initializing": 4,
+    "tracking": 460,
+    "lost": 148,
+    "relocalized": 1
+  },
+  "lost_frames": 148,
+  "initializing_frames": 4,
+  "relocalized_frames": 1,
+  "initialization_frame": 4,
+  "keyframes": 148,
+  "landmarks": 1973,
+  "elapsed_s": 243.67230330000166,
+  "processing_fps": 2.515673680177323,
+  "peak_memory_mb": 339.01953125,
+  "loops": 0,
+  "loop_events": [],
+  "configuration": {
+    "features": 1500,
+    "min_inliers": 15,
+    "keyframe_interval": 10,
+    "max_landmarks": 2000,
+    "bundle_window": 5
+  },
+  "coverage": "full",
+  "ground_truth_used_for_estimation": false,
+  "metrics": {
+    "frames": 613,
+    "ate_alignment": "sim3",
+    "alignment_scale": 0.010756941248213412,
+    "ate_rmse_m": 0.7836563661805549,
+    "raw_ate_rmse_m": null,
+    "segment_count": 0,
+    "translation_percent": null,
+    "rotation_deg_per_m": null
+  }
+}
